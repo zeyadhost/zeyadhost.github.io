@@ -161,7 +161,7 @@ const head = ({ title, description, root, path, type = 'website', image = 'home'
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${esc(title)}</title>
     <meta name="description" content="${esc(description)}" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#181817" />
     <link rel="canonical" href="${SITE_URL}/${path}" />
     <meta property="og:type" content="${type}" />
     <meta property="og:site_name" content="${SITE_NAME}" />
@@ -177,8 +177,8 @@ const head = ({ title, description, root, path, type = 'website', image = 'home'
     <link rel="icon" href="${root}favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="${root}apple-touch-icon.png" />
     <link rel="alternate" type="application/rss+xml" title="${SITE_NAME}" href="${root}feed.xml" />
-    <link rel="preload" href="${root}fonts/dejavu-sans-mono.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="${root}fonts/mansalva.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="${root}fonts/manrope.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="${root}fonts/google-sans-flex-rounded-900.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="${root}style.css" />
     <link rel="stylesheet" href="${root}icons.css" />${home ? `
     <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Person', name: AUTHOR, url: `${SITE_URL}/`, sameAs: SAME_AS })}</script>
@@ -187,15 +187,24 @@ const head = ({ title, description, root, path, type = 'website', image = 'home'
 
 const page = (opts, body) => `${head(opts)}
   <body>
-    <main>
+    <header class="site-header">
       <a class="brand" href="${opts.root}">zeyad</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="${opts.root}#work">Work</a>
+        <a href="${opts.root}blog/">Writing</a>
+        <a href="${opts.root}#about">About</a>
+      </nav>
+    </header>
+    <main class="detail">
 ${body}
     </main>
   </body>
 </html>
 `;
 
-const links = (list, root) => list.map(l => `<a href="${/^https?:/.test(l.href) ? l.href : root + l.href}">${esc(l.label)}</a>`).join(' - ');
+const actionLinks = (list, root) => list.map(({ label, href }) =>
+  `<a class="button${label === 'try it' ? ' button-primary' : ''}" href="${/^https?:/.test(href) ? href : root + href}">${esc(label)}</a>`,
+).join('');
 
 function projectPage(project, i) {
   const root = '../../';
@@ -203,7 +212,7 @@ function projectPage(project, i) {
   const next = work[i + 1];
   const [first, ...rest] = project.images || [];
   const figure = (image, lazy = true) =>
-    `<figure>${img(image.src, image.alt, root, { lazy, cls: image.pixelated ? 'pixelated' : undefined })}<figcaption>${esc(image.caption)}</figcaption></figure>`;
+    `<figure${lazy ? '' : ' class="project-lead"'}>${img(image.src, image.alt, root, { lazy, cls: image.pixelated ? 'pixelated' : undefined })}<figcaption>${esc(image.caption)}</figcaption></figure>`;
   const table = project.table
     ? `<table><caption>${esc(project.table.caption)}</caption><thead><tr>${project.table.head.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${project.table.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
     : '';
@@ -215,10 +224,13 @@ function projectPage(project, i) {
     { title: `${project.title}: ${project.tagline} - ${SITE_NAME}`, description: project.summary, root, path: `p/${project.slug}/`, image: project.slug },
     `      <p class="crumbs"><a href="${root}">home</a> / <a href="${root}#work">work</a> / ${esc(project.name)}</p>
       <article>
-        <h1 class="post-title">${esc(project.name)}</h1>
-        <p class="post-meta">${project.date} - ${esc(project.status)}</p>
-        <p class="lede">${esc(project.line)}</p>
-        <p class="go">${links(project.links, root)}</p>${project.note ? `\n        <p class="note">${esc(project.note)}</p>` : ''}
+        <header class="project-intro">
+          <h1 class="post-title">${esc(project.title)}</h1>
+          <p class="post-meta">${project.date} · ${esc(project.status)}</p>
+          <p class="lede">${esc(project.line)}</p>
+          <div class="actions">${actionLinks(project.links, root)}</div>
+          ${project.note ? `<p class="note">${esc(project.note)}</p>` : ''}
+        </header>
         <div class="prose">
           ${first ? figure(first, false) : ''}
 ${markdown(project.body.join('\n\n'), root)}
@@ -314,13 +326,16 @@ function workItem(project, i) {
   const shot = project.thumb
     ? `<a class="shot" href="${href}" tabindex="-1">${img(project.thumb.src, project.thumb.alt, '', { lazy: i > 0 })}</a>`
     : `<ul class="shot spec">${project.spec.map(([k, v]) => `<li><span class="dim">${esc(k)}</span> ${esc(v)}</li>`).join('')}</ul>`;
-  return `        <article class="work">
-          <h3><a href="${href}">${esc(project.name)}</a></h3>
-          <p class="meta">${project.date} - ${esc(project.status)}</p>
-          ${shot}
-          <p>${esc(project.line)}</p>
-          <p class="go">${links([...project.links, { label: 'details', href }], '')}</p>
-        </article>`;
+  const featured = project.slug === 'cupertab';
+  return `          <article class="work${featured ? ' work-feature' : ''}">
+            <div class="work-copy">
+              <h3><a href="${href}">${esc(project.title)}</a></h3>
+              <p class="meta">${project.date} · ${esc(project.status)}</p>
+              <p>${esc(project.line)}</p>
+              <div class="actions">${actionLinks([...project.links, { label: 'details', href }], '')}</div>
+            </div>
+            ${shot}
+          </article>`;
 }
 
 function section(html, id, body) {
@@ -328,27 +343,32 @@ function section(html, id, body) {
   const start = html.indexOf(open);
   const end = html.indexOf('</section>', start);
   if (start === -1 || end === -1) throw new Error(`index.html needs a ${open}`);
-  return html.slice(0, start) + `${open}\n${body}\n      ` + html.slice(end);
+  const indent = html.slice(html.lastIndexOf('\n', start) + 1, start);
+  const content = body.replace(/^ {6}/gm, indent);
+  return html.slice(0, start) + `${open}\n${content}\n${indent}` + html.slice(end);
 }
 
 function updateHome() {
   const file = join(ROOT, 'index.html');
   let html = readFileSync(file, 'utf8');
   html = head({ title: HOME_TITLE, description: HOME_DESCRIPTION, root: '', path: '', home: true }) + html.slice(html.indexOf('</head>') + '</head>'.length);
-  html = section(html, 'work', `        <h2>Work</h2>\n${work.map(workItem).join('\n')}`);
+  html = section(html, 'work', `        <h2>Work</h2>
+        <div class="work-grid">
+${work.map(workItem).join('\n')}
+        </div>`);
   html = section(html, 'more', `        <h2>More</h2>
         <ul>
 ${more.map(m => `          <li><a href="${m.href}">${esc(m.name)}</a> - ${esc(m.line)}</li>`).join('\n')}
         </ul>`);
   const items = posts
     .slice(0, HOME_COUNT)
-    .map(p => `          <li>${p.date} - <a href="blog/${p.slug}/">${esc(p.title)}</a></li>`)
+    .map(p => `          <li><time datetime="${p.date}">${p.date}</time><a href="blog/${p.slug}/">${esc(p.title)}</a></li>`)
     .join('\n');
   html = section(html, 'writing', `        <h2>Writing</h2>
         <ul>
 ${items || '          <li>nothing yet</li>'}
         </ul>
-        <p><a href="blog/">all posts</a> - <a href="feed.xml">rss</a></p>`);
+        <div class="actions"><a class="button" href="blog/">all posts</a><a class="button" href="feed.xml">rss</a></div>`);
   writeFileSync(file, html);
 }
 
