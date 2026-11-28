@@ -165,7 +165,7 @@ a:hover {
   padding-inline: 1.05rem;
 }
 
-.button:not(.card-source):hover {
+.button:hover {
   background: rgb(255 255 255 / 9%);
 }
 
@@ -277,6 +277,7 @@ a:hover {
   padding: .55rem;
   border-radius: 2rem;
   background: var(--surface-container);
+  transition: box-shadow .18s ease-out;
 }
 
 .work-copy {
@@ -291,6 +292,12 @@ a:hover {
   font-size: clamp(1.35rem, 2.8vw, 1.85rem);
 }
 
+.card-source {
+  display: inline-flex;
+  border-radius: 100vw;
+  text-decoration: none;
+}
+
 .card-source::after {
   position: absolute;
   z-index: 1;
@@ -298,9 +305,15 @@ a:hover {
   content: "";
 }
 
-.work .button:not(.card-source) {
+.work .button {
   position: relative;
   z-index: 2;
+}
+
+.work:hover {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--primary) 42%, transparent),
+    0 0 1.5rem color-mix(in srgb, var(--primary) 22%, transparent);
 }
 
 .work:has(:focus-visible) {
@@ -806,7 +819,8 @@ time {
 
 @media (prefers-reduced-motion: reduce) {
   .button,
-  .site-nav a {
+  .site-nav a,
+  .work {
     transition: none;
   }
 }
