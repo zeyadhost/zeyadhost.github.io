@@ -33,7 +33,7 @@ function hidePreview() {
   previewAnchor = null;
 }
 
-function showPreview(link, point) {
+function showPreview(link) {
   previewAnchor = link;
   previewTitle.textContent = new URL(link.href).pathname.replace(/^\/|\/$/g, '');
   previewImage.src = link.dataset.repoPreview;
@@ -41,9 +41,7 @@ function showPreview(link, point) {
   if (!preview.isConnected) document.body.append(preview);
   preview.hidden = false;
 
-  const anchor = point && link.classList.contains('card-source')
-    ? { left: point.clientX, top: point.clientY, bottom: point.clientY }
-    : link.getBoundingClientRect();
+  const anchor = link.getBoundingClientRect();
   const gap = 10;
   const width = document.documentElement.clientWidth;
   const left = Math.max(gap, Math.min(anchor.left, width - preview.offsetWidth - gap));
@@ -55,10 +53,10 @@ function showPreview(link, point) {
   preview.style.top = `${top}px`;
 }
 
-function schedulePreview(link, point) {
+function schedulePreview(link, delay) {
   hidePreview();
   previewAnchor = link;
-  previewTimer = setTimeout(() => showPreview(link, point), point ? 440 : 180);
+  previewTimer = setTimeout(() => showPreview(link), delay);
 }
 
 function scheduleHide(link) {
@@ -69,11 +67,11 @@ function scheduleHide(link) {
 
 for (const link of document.querySelectorAll('a[data-repo-preview]')) {
   link.addEventListener('pointerenter', event => {
-    if (event.pointerType === 'mouse') schedulePreview(link, event);
+    if (event.pointerType === 'mouse') schedulePreview(link, 440);
   });
   link.addEventListener('pointerleave', () => scheduleHide(link));
   link.addEventListener('focus', () => {
-    if (link.matches(':focus-visible')) schedulePreview(link);
+    if (link.matches(':focus-visible')) schedulePreview(link, 180);
   });
   link.addEventListener('blur', () => scheduleHide(link));
 }
@@ -87,3 +85,73 @@ window.addEventListener('scroll', () => {
   if (!preview.hidden) hidePreview();
 }, { passive: true });
 window.addEventListener('resize', hidePreview);
+
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let scrollFrame = 0;
+let scrollDestination = 0;
+let scrollPosition = 0;
+let lastAppliedScroll = 0;
+let lastScrollTime = 0;
+
+function stopWheelScroll() {
+  cancelAnimationFrame(scrollFrame);
+  scrollFrame = 0;
+}
+
+function animateWheelScroll(now) {
+  if (Math.abs(window.scrollY - lastAppliedScroll) > 1) {
+    stopWheelScroll();
+    return;
+  }
+
+  const elapsed = Math.max(0, Math.min(now - lastScrollTime, 50));
+  lastScrollTime = now;
+  scrollPosition += (scrollDestination - scrollPosition) * (1 - Math.exp(-elapsed / 85));
+  const settling = Math.abs(scrollDestination - scrollPosition) < 1;
+  window.scrollTo({ top: settling ? scrollDestination : scrollPosition, behavior: 'instant' });
+  lastAppliedScroll = window.scrollY;
+  scrollFrame = settling ? 0 : requestAnimationFrame(animateWheelScroll);
+}
+
+function hasNestedScroll(event) {
+  return event.composedPath().some(element => (
+    element instanceof HTMLElement
+    && element !== document.scrollingElement
+    && element !== document.body
+    && (
+      element.matches('input, select, textarea, [contenteditable]')
+      || (element.scrollHeight > element.clientHeight && /^(auto|scroll|overlay)$/.test(getComputedStyle(element).overflowY))
+    )
+  ));
+}
+
+window.addEventListener('wheel', event => {
+  if (reducedMotion.matches || event.defaultPrevented || !event.cancelable || !event.deltaY
+    || event.deltaX || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || hasNestedScroll(event)) return;
+
+  const y = window.scrollY;
+  const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16
+    : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? window.innerHeight : 1;
+  const delta = event.deltaY * unit;
+  const sameDirection = Math.sign(scrollDestination - y) === Math.sign(delta);
+  const continuing = scrollFrame && Math.abs(y - lastAppliedScroll) <= 1 && sameDirection;
+  const start = continuing ? scrollDestination : y;
+  const page = document.scrollingElement;
+  const limit = page.scrollHeight - page.clientHeight;
+  const destination = Math.max(0, Math.min(start + delta, limit));
+  if (!continuing && destination === y) return;
+
+  event.preventDefault();
+  scrollDestination = destination;
+  if (!continuing) {
+    stopWheelScroll();
+    scrollPosition = lastAppliedScroll = y;
+    lastScrollTime = performance.now();
+    scrollFrame = requestAnimationFrame(animateWheelScroll);
+  }
+}, { passive: false });
+
+for (const event of ['keydown', 'pointerdown', 'touchstart', 'hashchange']) {
+  window.addEventListener(event, stopWheelScroll, { passive: true });
+}
+reducedMotion.addEventListener('change', stopWheelScroll);

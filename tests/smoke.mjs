@@ -63,12 +63,12 @@ async function check(view, path) {
   const report = await tab.evaluate(async (required, mobile) => {
     await document.fonts.ready;
     for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight / 2) {
-      scrollTo(0, y);
+      scrollTo({ top: y, behavior: 'instant' });
       await new Promise(r => setTimeout(r, 30));
     }
     await Promise.all([...document.images].map(img => img.complete || new Promise(r => (img.onload = img.onerror = r))));
     await new Promise(r => setTimeout(r, 300));
-    scrollTo(0, 0);
+    scrollTo({ top: 0, behavior: 'instant' });
     const out = { errors: [], links: [] };
     if (!document.title.trim()) out.errors.push('empty <title>');
     for (const [selector, attr] of required) if (!document.querySelector(selector)?.getAttribute(attr)) out.errors.push(`missing ${selector}`);

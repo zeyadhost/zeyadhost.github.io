@@ -187,7 +187,7 @@ const head = ({ title, description, root, path, type = 'website', image = 'home'
 function addRepositoryPreviews(html, root = '') {
   return html.replace(/<a\b[^>]*\bhref="https:\/\/github\.com\/([\w-]+)\/([\w.-]+)\/?"[^>]*>/gi, (tag, owner, repo) => {
     const preview = `media/repo-previews/${owner.toLowerCase()}--${repo.toLowerCase()}.webp`;
-    if (tag.includes(' data-repo-preview=') || !existsSync(join(ROOT, preview))) return tag;
+    if (/class="[^"]*\bcard-source\b/.test(tag) || tag.includes(' data-repo-preview=') || !existsSync(join(ROOT, preview))) return tag;
     return tag.slice(0, -1) + ` data-repo-preview="${root}${preview}">`;
   });
 }
@@ -198,7 +198,7 @@ const page = (opts, body) => addRepositoryPreviews(`${head(opts)}
       <a class="brand" href="${opts.root}">zeyad</a>
       <nav class="site-nav" aria-label="Main">
         <a href="${opts.root}#work">Work</a>
-        <a href="${opts.root}blog/">Writing</a>
+        <a href="${opts.root}#writing">Writing</a>
         <a href="${opts.root}#about">About</a>
       </nav>
     </header>
