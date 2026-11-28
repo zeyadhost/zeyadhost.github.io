@@ -24,8 +24,8 @@
         ["runs", "apps for iphone os 2.x, 3.x and ios 4.0.x"],
         ["boots", "ios 4.2.1 for the iphone 3g (8C148), the only firmware tested so far"],
         ["cpu", "a rust interpreter, plus an opt-in webassembly jit (?jit=on)"],
-        ["guest memory", "a 1 GiB window per process"],
-        ["memory needed", "about 1.2 GB to start, past 2 GB to boot ios 4"],
+        ["guest memory", "a 512 MiB window per guest process in the web build"],
+        ["measured Wasm heap", "1.34 GB at the iOS 4 home screen after a full boot in Chromium"],
         ["tested in", "desktop chromium"],
         ["based on", "touchhle by hikari_no_yume and contributors"],
         ["licence", "mpl 2.0 for the source, gpl 3 or later for binaries"]
