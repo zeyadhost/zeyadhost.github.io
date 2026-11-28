@@ -277,6 +277,7 @@ a:hover {
   padding: .55rem;
   border-radius: 2rem;
   background: var(--surface-container);
+  transition: box-shadow .18s ease-out;
 }
 
 .work-copy {
@@ -301,6 +302,12 @@ a:hover {
 .work .button:not(.card-source) {
   position: relative;
   z-index: 2;
+}
+
+.work:hover {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--primary) 42%, transparent),
+    0 0 1.5rem color-mix(in srgb, var(--primary) 22%, transparent);
 }
 
 .work:has(:focus-visible) {
@@ -806,7 +813,8 @@ time {
 
 @media (prefers-reduced-motion: reduce) {
   .button,
-  .site-nav a {
+  .site-nav a,
+  .work {
     transition: none;
   }
 }
