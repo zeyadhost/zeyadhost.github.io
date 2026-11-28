@@ -178,14 +178,21 @@ const head = ({ title, description, root, path, type = 'website', image = 'home'
     <link rel="apple-touch-icon" href="${root}apple-touch-icon.png" />
     <link rel="alternate" type="application/rss+xml" title="${SITE_NAME}" href="${root}feed.xml" />
     <link rel="preload" href="${root}fonts/manrope.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="${root}fonts/google-sans-flex-rounded-900.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="${root}fonts/google-sans-flex-rounded.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="${root}style.css" />
-    <link rel="stylesheet" href="${root}icons.css" />${home ? `
-    <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Person', name: AUTHOR, url: `${SITE_URL}/`, sameAs: SAME_AS })}</script>
-    <script src="main.js" defer></script>` : ''}
+    <script src="${root}main.js" defer></script>${home ? `
+    <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Person', name: AUTHOR, url: `${SITE_URL}/`, sameAs: SAME_AS })}</script>` : ''}
   </head>`;
 
-const page = (opts, body) => `${head(opts)}
+function addRepositoryPreviews(html, root = '') {
+  return html.replace(/<a\b[^>]*\bhref="https:\/\/github\.com\/([\w-]+)\/([\w.-]+)\/?"[^>]*>/gi, (tag, owner, repo) => {
+    const preview = `media/repo-previews/${owner.toLowerCase()}--${repo.toLowerCase()}.webp`;
+    if (tag.includes(' data-repo-preview=') || !existsSync(join(ROOT, preview))) return tag;
+    return tag.slice(0, -1) + ` data-repo-preview="${root}${preview}">`;
+  });
+}
+
+const page = (opts, body) => addRepositoryPreviews(`${head(opts)}
   <body>
     <header class="site-header">
       <a class="brand" href="${opts.root}">zeyad</a>
@@ -200,11 +207,13 @@ ${body}
     </main>
   </body>
 </html>
-`;
+`, opts.root);
 
-const actionLinks = (list, root) => list.map(({ label, href }) =>
-  `<a class="button${label === 'try it' ? ' button-primary' : ''}" href="${/^https?:/.test(href) ? href : root + href}">${esc(label)}</a>`,
-).join('');
+const actionLinks = (list, root, cardTitle = '') => list.map(({ label, href }) => {
+  const primary = label === 'try it' ? ' button-primary' : '';
+  const source = cardTitle && label === 'source';
+  return `<a class="button${primary}${source ? ' card-source' : ''}" href="${/^https?:/.test(href) ? href : root + href}"${source ? ` aria-label="${esc(cardTitle)} source code on GitHub"` : ''}>${esc(label)}</a>`;
+}).join('');
 
 function projectPage(project, i) {
   const root = '../../';
@@ -322,17 +331,16 @@ ${posts
 `;
 
 function workItem(project, i) {
-  const href = `p/${project.slug}/`;
   const shot = project.thumb
-    ? `<a class="shot" href="${href}" tabindex="-1">${img(project.thumb.src, project.thumb.alt, '', { lazy: i > 0 })}</a>`
+    ? `<div class="shot">${img(project.thumb.src, project.thumb.alt, '', { lazy: i > 0 })}</div>`
     : `<ul class="shot spec">${project.spec.map(([k, v]) => `<li><span class="dim">${esc(k)}</span> ${esc(v)}</li>`).join('')}</ul>`;
   const featured = project.slug === 'cupertab';
   return `          <article class="work${featured ? ' work-feature' : ''}">
             <div class="work-copy">
-              <h3><a href="${href}">${esc(project.title)}</a></h3>
+              <h3>${esc(project.title)}</h3>
               <p class="meta">${project.date} · ${esc(project.status)}</p>
               <p>${esc(project.line)}</p>
-              <div class="actions">${actionLinks([...project.links, { label: 'details', href }], '')}</div>
+              <div class="actions">${actionLinks(project.links, '', project.title)}</div>
             </div>
             ${shot}
           </article>`;
@@ -369,7 +377,7 @@ ${more.map(m => `          <li><a href="${m.href}">${esc(m.name)}</a> - ${esc(m.
 ${items || '          <li>nothing yet</li>'}
         </ul>
         <div class="actions"><a class="button" href="blog/">all posts</a><a class="button" href="feed.xml">rss</a></div>`);
-  writeFileSync(file, html);
+  writeFileSync(file, addRepositoryPreviews(html));
 }
 
 const sitemap = () => {
@@ -386,148 +394,23 @@ ${urls.map(([path, date]) => `  <url><loc>${SITE_URL}/${path}</loc>${date ? `<la
 `;
 };
 
-const ICON_DIR = join(ROOT, 'media', 'icons');
-const CHIP_DIR = join(ICON_DIR, 'chips');
-const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
-const ICON_TYPES = { 'image/svg+xml': 'svg', 'image/png': 'png', 'image/x-icon': 'ico', 'image/vnd.microsoft.icon': 'ico', 'image/webp': 'webp', 'image/jpeg': 'jpg' };
-const MIME = { svg: 'image/svg+xml', png: 'image/png', ico: 'image/x-icon', webp: 'image/webp', jpg: 'image/jpeg' };
-
-const attr = (tag, name) => tag.match(new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i'))?.slice(1).find(v => v !== undefined);
-const get = (url, ms = 8000) => fetch(url, { headers: { 'user-agent': UA }, redirect: 'follow', signal: AbortSignal.timeout(ms) });
-const dataUri = (body, ext) => `data:${MIME[ext]};base64,${Buffer.from(body).toString('base64')}`;
-
-async function findIcon(host) {
-  const candidates = [];
-  try {
-    const res = await get(`https://${host}/`);
-    const html = await res.text();
-    for (const tag of html.match(/<link\b[^>]*>/gi) || []) {
-      const rel = attr(tag, 'rel') || '';
-      const href = attr(tag, 'href');
-      if (!href || !/(^|\s)icon(\s|$)/i.test(rel)) continue;
-      const svg = /svg/i.test(attr(tag, 'type') || '') || /\.svg(\?|$)/i.test(href);
-      const size = Math.max(16, ...(attr(tag, 'sizes') || '').split(/\s+/).map(s => parseInt(s, 10) || 0));
-      candidates.push({ url: new URL(href.replace(/&amp;/g, '&'), res.url).href, score: svg ? 1e4 : size });
-    }
-  } catch {}
-
-  candidates.sort((a, b) => b.score - a.score);
-  candidates.push({ url: `https://${host}/favicon.ico` }, { url: `https://www.google.com/s2/favicons?domain=${host}&sz=64` });
-
-  for (const { url } of candidates) {
-    try {
-      const res = await get(url);
-      const type = (res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
-      const ext = ICON_TYPES[type] || (/\.ico(\?|$)/i.test(url) && type === 'application/octet-stream' ? 'ico' : null);
-      const body = Buffer.from(await res.arrayBuffer());
-      if (res.ok && ext && body.length > 60) return { body, ext, url };
-    } catch {}
-  }
-  return null;
-}
-
-const GLOBE = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="#222" stroke-width="1.3"><circle cx="8" cy="8" r="6.2"/><ellipse cx="8" cy="8" rx="2.6" ry="6.2"/><path d="M2 8h12M3.2 4.6h9.6M3.2 11.4h9.6"/></svg>';
-const ENVELOPE = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5" fill="none" stroke="#222" stroke-width="1.4"/><path d="M2.5 4.8 8 9l5.5-4.2" fill="none" stroke="#222" stroke-width="1.4" stroke-linejoin="round"/></svg>';
-
-const chip = icon => `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="16" height="16" viewBox="0 0 16 16">
-  <defs>
-    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f6f6"/><stop offset="1" stop-color="#cbcbcb"/></linearGradient>
-    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient>
-    <clipPath id="round"><rect width="16" height="16" rx="4"/></clipPath>
-  </defs>
-  <g clip-path="url(#round)">
-    <rect width="16" height="16" fill="url(#tile)"/>
-    <rect width="16" height="8" fill="url(#gloss)"/>
-    <rect y="15" width="16" height="1" fill="#000" opacity=".12"/>
-  </g>
-  <image x="3" y="3" width="10" height="10" preserveAspectRatio="xMidYMid meet" href="${icon}" xlink:href="${icon}"/>
-  <rect x=".25" y=".25" width="15.5" height="15.5" rx="3.75" fill="none" stroke="#000" stroke-opacity=".38" stroke-width=".5"/>
-</svg>
-`;
-
-async function buildIcons(pages) {
-  mkdirSync(ICON_DIR, { recursive: true });
-  const own = new URL(SITE_URL).host;
-  const linked = pages.flatMap(html => [...html.matchAll(/href="https:\/\/([^/"?#]+)/g)].map(m => m[1].toLowerCase()));
-  const hosts = [...new Set(linked)].filter(h => h !== own).sort();
-  const cached = readdirSync(ICON_DIR);
-  const icons = [];
-
-  for (const host of hosts) {
-    let file = cached.find(f => f.slice(0, f.lastIndexOf('.')) === host);
-    if (!file) {
-      const icon = await findIcon(host);
-      if (!icon) {
-        console.warn(`  no favicon found for ${host}, using the globe (checked again next build)`);
-        icons.push({ host, file: null });
-        continue;
-      }
-      file = `${host}.${icon.ext}`;
-      writeFileSync(join(ICON_DIR, file), icon.body);
-      console.log(`  favicon ${host} <- ${icon.url}`);
-    }
-    icons.push({ host, file });
-  }
-
-  rmSync(CHIP_DIR, { recursive: true, force: true });
-  mkdirSync(CHIP_DIR, { recursive: true });
-  writeFileSync(join(CHIP_DIR, '_globe.svg'), chip(dataUri(GLOBE, 'svg')));
-  writeFileSync(join(CHIP_DIR, '_mail.svg'), chip(dataUri(ENVELOPE, 'svg')));
-  for (const { host, file } of icons.filter(i => i.file)) {
-    writeFileSync(join(CHIP_DIR, `${host}.svg`), chip(dataUri(readFileSync(join(ICON_DIR, file)), file.split('.').pop())));
-  }
-
-  const selector = host => `a[href^="https://${host}/"], a[href="https://${host}"]`;
-  const all = [...icons.map(i => selector(i.host)), 'a[href^="mailto:"]'];
-  const css = `:is(${all.join(',\n    ')})::before {
-  content: "";
-  display: inline-block;
-  width: 16px;
-  height: 16px;
-  margin-right: 0.55ch;
-  vertical-align: middle;
-  border-radius: 4px;
-  background: var(--chip) center / 100% 100% no-repeat;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
-}
-
-${icons.map(i => `${selector(i.host)} {\n  --chip: url("media/icons/chips/${i.file ? i.host : '_globe'}.svg");\n}`).join('\n\n')}
-
-a[href^="mailto:"] {
-  --chip: url("media/icons/chips/_mail.svg");
-}
-`;
-  writeFileSync(join(ROOT, 'icons.css'), css);
-  return icons.filter(i => i.file).length;
-}
-
 rmSync(join(ROOT, 'blog'), { recursive: true, force: true });
 rmSync(join(ROOT, 'p'), { recursive: true, force: true });
-const pages = [];
-
 posts.forEach((post, i) => {
   const dir = join(ROOT, 'blog', post.slug);
   mkdirSync(dir, { recursive: true });
-  const html = postPage(post, i);
-  writeFileSync(join(dir, 'index.html'), html);
-  pages.push(html);
+  writeFileSync(join(dir, 'index.html'), postPage(post, i));
 });
 
 work.forEach((project, i) => {
   const dir = join(ROOT, 'p', project.slug);
   mkdirSync(dir, { recursive: true });
-  const html = projectPage(project, i);
-  writeFileSync(join(dir, 'index.html'), html);
-  pages.push(html);
+  writeFileSync(join(dir, 'index.html'), projectPage(project, i));
 });
 
 mkdirSync(join(ROOT, 'blog'), { recursive: true });
-pages.push(indexPage());
-writeFileSync(join(ROOT, 'blog', 'index.html'), pages.at(-1));
+writeFileSync(join(ROOT, 'blog', 'index.html'), indexPage());
 writeFileSync(join(ROOT, 'feed.xml'), feed());
 writeFileSync(join(ROOT, 'sitemap.xml'), sitemap());
 updateHome();
-pages.push(readFileSync(join(ROOT, 'index.html'), 'utf8'));
-
-const iconCount = await buildIcons(pages);
-console.log(`built ${posts.length} post${posts.length === 1 ? '' : 's'} and ${work.length} project pages; ${iconCount} favicons${PREVIEW ? '; preview: draft lines shown' : ''}`);
+console.log(`built ${posts.length} post${posts.length === 1 ? '' : 's'} and ${work.length} project pages${PREVIEW ? '; preview: draft lines shown' : ''}`);
