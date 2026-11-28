@@ -210,9 +210,12 @@ ${body}
 `, opts.root);
 
 const actionLinks = (list, root, cardTitle = '') => list.map(({ label, href }) => {
+  const url = /^https?:/.test(href) ? href : root + href;
+  if (cardTitle && label === 'source') {
+    return `<a class="card-source" href="${url}" aria-label="${esc(cardTitle)} source code on GitHub"><span class="button">${esc(label)}</span></a>`;
+  }
   const primary = label === 'try it' ? ' button-primary' : '';
-  const source = cardTitle && label === 'source';
-  return `<a class="button${primary}${source ? ' card-source' : ''}" href="${/^https?:/.test(href) ? href : root + href}"${source ? ` aria-label="${esc(cardTitle)} source code on GitHub"` : ''}>${esc(label)}</a>`;
+  return `<a class="button${primary}" href="${url}">${esc(label)}</a>`;
 }).join('');
 
 function projectPage(project, i) {
