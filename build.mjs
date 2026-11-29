@@ -23,7 +23,7 @@ const HOME_EMBED = {
         type: 1,
         components: [
           { type: 2, style: 5, label: 'github', url: SAME_AS[0] },
-          { type: 2, style: 5, label: 'email', emoji: { name: '✉️' }, url: `${SITE_URL}/email/` },
+          { type: 2, style: 5, label: 'email', url: `${SITE_URL}/email/` },
         ],
       },
     ],
