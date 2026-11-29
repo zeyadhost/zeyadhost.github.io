@@ -233,6 +233,7 @@ a:hover {
 }
 
 .hello .button {
+  gap: .5rem;
   border-color: #627da0;
 }
 

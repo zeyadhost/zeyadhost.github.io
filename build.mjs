@@ -10,7 +10,25 @@ const AUTHOR = 'Zeyad Bekhet';
 const HOME_COUNT = 3;
 const HOME_TITLE = 'Zeyad Bekhet (zeyadhost): emulators, browser tools and circuit boards';
 const HOME_DESCRIPTION = 'Zeyad Bekhet builds emulators and browser tools and designs circuit boards: Cupertab, PicoGB, plistcheck, Verispeed and more.';
+const HOME_IMAGE = `${SITE_URL}/media/share/home.jpg?v=2`;
+const HOME_IMAGE_ALT = 'Zeyad’s rounded wordmark on a powder-blue card, beside PicoGB, plistcheck and Verispeed. Emulators, browser tools and circuit boards.';
 const SAME_AS = ['https://github.com/zeyadhost', 'https://x.com/zeyadhost'];
+const HOME_EMBED = {
+  component: {
+    type: 17,
+    accent_color: 0xc1d8ff,
+    components: [
+      { type: 12, items: [{ media: { url: HOME_IMAGE }, description: HOME_IMAGE_ALT }] },
+      {
+        type: 1,
+        components: [
+          { type: 2, style: 5, label: 'github', url: SAME_AS[0] },
+          { type: 2, style: 5, label: 'email', emoji: { name: '✉️' }, url: `${SITE_URL}/email/` },
+        ],
+      },
+    ],
+  },
+};
 const { work, more, how_i_made_it: made } = JSON.parse(readFileSync(join(ROOT, 'projects.json'), 'utf8'));
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -154,7 +172,9 @@ const posts = readdirSync(join(ROOT, 'posts'))
 
 const share = name => (existsSync(join(ROOT, 'media', 'share', `${name}.jpg`)) ? name : 'home');
 
-const head = ({ title, description, root, path, type = 'website', image = 'home', home = false }) => `<!doctype html>
+const head = ({ title, description, root, path, type = 'website', image = 'home', home = false }) => {
+  const imageUrl = home ? HOME_IMAGE : `${SITE_URL}/media/share/${share(image)}.jpg`;
+  return `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -168,11 +188,17 @@ const head = ({ title, description, root, path, type = 'website', image = 'home'
     <meta property="og:title" content="${esc(title)}" />
     <meta property="og:description" content="${esc(description)}" />
     <meta property="og:url" content="${SITE_URL}/${path}" />
-    <meta property="og:image" content="${SITE_URL}/media/share/${share(image)}.jpg" />
+    <meta property="og:image" content="${imageUrl}" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="${SITE_URL}/media/share/${share(image)}.jpg" />
+    <meta name="twitter:image" content="${imageUrl}" />${home ? `
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:alt" content="${esc(HOME_IMAGE_ALT)}" />
+    <meta name="twitter:title" content="${esc(title)}" />
+    <meta name="twitter:description" content="${esc(description)}" />
+    <meta name="twitter:image:alt" content="${esc(HOME_IMAGE_ALT)}" />
+    <script id="discord:component-embed" type="application/json">${JSON.stringify(HOME_EMBED)}</script>` : ''}
     <link rel="icon" href="${root}favicon.ico" sizes="32x32" />
     <link rel="icon" href="${root}favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="${root}apple-touch-icon.png" />
@@ -183,6 +209,7 @@ const head = ({ title, description, root, path, type = 'website', image = 'home'
     <script src="${root}main.js" defer></script>${home ? `
     <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Person', name: AUTHOR, url: `${SITE_URL}/`, sameAs: SAME_AS })}</script>` : ''}
   </head>`;
+};
 
 function addRepositoryPreviews(html, root = '') {
   return html.replace(/<a\b[^>]*\bhref="https:\/\/github\.com\/([\w-]+)\/([\w.-]+)\/?"[^>]*>/gi, (tag, owner, repo) => {
