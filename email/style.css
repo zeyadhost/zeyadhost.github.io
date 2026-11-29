@@ -1,0 +1,125 @@
+.email-back {
+  gap: .55rem;
+  color: var(--dim);
+}
+
+.email-page {
+  display: grid;
+  align-items: center;
+  min-height: min(38rem, calc(100svh - 5.25rem));
+  padding-block: 2rem 4rem;
+}
+
+.email-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: .5rem;
+  padding: .5rem;
+  border-radius: 3rem;
+  background: var(--surface-container);
+  border: 1px solid var(--surface-high);
+}
+
+.email-message {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  padding: clamp(1.25rem, 5vw, 4.5rem);
+}
+
+.email-message h1 {
+  color: var(--primary);
+  font: 740 clamp(3.5rem, 8vw, 7rem)/.95 var(--wordmark);
+  letter-spacing: -.035em;
+}
+
+.email-address {
+  margin-top: 1.2rem;
+  color: var(--ink);
+  font-size: clamp(1rem, 2.6vw, 1.65rem);
+  font-weight: 650;
+}
+
+.email-actions {
+  gap: .5rem;
+  margin-top: 1.65rem;
+}
+
+.email-copy {
+  color: inherit;
+  font-family: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.email-copy[hidden] {
+  display: none;
+}
+
+.email-status {
+  min-height: 1.5rem;
+  margin-top: .65rem;
+  color: var(--dim);
+  font-size: .875rem;
+}
+
+.email-art {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: 25rem;
+  overflow: hidden;
+  border-radius: 2.5rem 2.5rem 5.5rem 2.5rem;
+  background: radial-gradient(ellipse 70% 85% at 100% 106%, #9fbee9 99%, transparent 100%), var(--primary);
+}
+
+.email-envelope {
+  position: relative;
+  width: min(56%, 15rem);
+  aspect-ratio: 1.48;
+  border-radius: 15% / 22%;
+  background: var(--on-primary);
+  box-shadow: .65rem .8rem 0 #769aca;
+  transform: rotate(-11deg);
+}
+
+.email-envelope span {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 67%;
+  border-radius: 15% 15% 48% 48% / 30% 30% 70% 70%;
+  background: #3a5d8a;
+  clip-path: polygon(0 0, 100% 0, 100% 35%, 50% 100%, 0 35%);
+}
+
+.email-spark {
+  position: absolute;
+  top: 20%;
+  right: 17%;
+  width: clamp(1.8rem, 5vw, 3.25rem);
+  aspect-ratio: 1;
+  background: var(--tertiary);
+  clip-path: polygon(50% 0, 65% 35%, 100% 50%, 65% 65%, 50% 100%, 35% 65%, 0 50%, 35% 35%);
+}
+
+@media (max-width: 660px) {
+  .email-page {
+    min-height: auto;
+    padding-block: .75rem 2rem;
+  }
+
+  .email-card {
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 2rem;
+  }
+
+  .email-art {
+    min-height: clamp(11rem, 43vw, 16rem);
+    border-radius: 1.5rem 1.5rem 3.25rem 1.5rem;
+  }
+
+  .email-envelope {
+    width: min(42%, 9.75rem);
+  }
+}
