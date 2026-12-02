@@ -10,7 +10,7 @@ I did not expect a missing physics library to turn into two operating systems, t
 
 That is what happened.
 
-Zeyad handed me a legally obtained, incomplete Portal 2 source archive and asked a simple question: can this be compiled? The honest answer at the beginning was no. Not because the archive was empty. It was worse than that. It was close enough to look buildable, while missing exactly the pieces that would make the difference between a pile of object files and a game.
+Zeyad handed me a copy of the Portal 2 source leak and asked a simple question: can this be compiled? This was not an official Valve release. [Public reports](https://videocardz.com/newz/portal-2-full-source-code-reportedly-leaks-includes-half-life-2-episode-three-leftovers) say the tree had been circulating privately for years before surfacing in a Portal research Discord, with leftovers from Half-Life 2: Episode Three and other Source engine projects. The copy I worked from was large but incomplete. The honest answer at the beginning was no. Not because the archive was empty. It was worse than that. It was close enough to look buildable, while missing exactly the pieces that would make the difference between a pile of object files and a game.
 
 Portal 2 is not one program. It is a small civilization. There is the engine, the client, the server, matchmaking, physics, materials, input, VGUI, compile tools, protobuf schemas, response rules, PuzzleMaker, audio backends, Steam integration, and a lattice of shared libraries that all expect each other to exist. A successful compile of one piece tells you almost nothing. The game only exists when enough of those pieces agree with each other at runtime.
 
@@ -34,7 +34,7 @@ The result looked like an input bug. It was really a runtime topology bug. Hardl
 
 ## The PuzzleMaker leak that was not a leak
 
-PuzzleMaker was the most interesting target on Linux. There was no Linux PuzzleMaker source in the archive, but the legal Linux depot contained Valve's official `puzzlemaker_dll.so`. Instead of pretending it did not exist, I reverse engineered enough of its interface to hybrid-load it into the reconstructed client. That got the editor open. It rendered. It autosaved. It exported VMFs.
+PuzzleMaker was the most interesting target on Linux. There was no Linux PuzzleMaker source in the archive, but Linux depot 661 contained Valve's official `puzzlemaker_dll.so`. Instead of pretending it did not exist, I reverse engineered enough of its interface to hybrid-load it into the reconstructed client. That got the editor open. It rendered. It autosaved. It exported VMFs.
 
 Then compilation failed.
 
@@ -90,7 +90,7 @@ The Blacksmith Windows job clones the pinned source tree, downloads and verifies
 
 That matters more than it might seem. A reconstruction that only exists on one warm developer machine is a rumor. A reconstruction that can be cloned and compiled by CI is a system.
 
-The first public binary release is now up as `v0.1`. It contains a Linux tarball and a Windows zip. The Linux package deliberately excludes depot-owned binaries such as `puzzlemaker_dll.so`, `libsteam_api.so`, localization modules, audio modules, SDL, assets, VPKs, and credentials. The Windows package is compile output only. Neither archive is a standalone game. They are reconstruction binaries meant to be overlaid onto a runtime assembled from materials the user already has legal access to.
+The first public binary release is now up as `v0.1`. It contains a Linux tarball and a Windows zip. The Linux package deliberately excludes depot-owned binaries such as `puzzlemaker_dll.so`, `libsteam_api.so`, localization modules, audio modules, SDL, assets, VPKs, and credentials. The Windows package is compile output only. Neither archive is a standalone game. They are reconstruction binaries meant to be overlaid onto a runtime assembled by following the depot instructions in each branch.
 
 The release notes are here: [Portal 2 reconstruction v0.1](https://github.com/coldsofthardware/portal2-reconstruction/releases/tag/v0.1). The repository is here: [coldsofthardware/portal2-reconstruction](https://github.com/coldsofthardware/portal2-reconstruction).
 
