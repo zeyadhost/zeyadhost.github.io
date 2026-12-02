@@ -5,6 +5,7 @@ export function setupSound(context, toggle, preference) {
   };
   let enabled = true;
   let lastHover = -Infinity;
+  let hoveredControl = null;
 
   function update() {
     try { localStorage.setItem(preference, enabled ? 'on' : 'off'); } catch {}
@@ -36,15 +37,18 @@ export function setupSound(context, toggle, preference) {
   });
 
   const control = target => target instanceof Element ? target.closest('a[href], button:not(:disabled)') : null;
-  document.addEventListener('pointerover', event => {
-    if (event.pointerType !== 'mouse' || !enabled || context?.state !== 'running') return;
+  document.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'mouse' || (!event.movementX && !event.movementY)) return;
     const target = control(event.target);
-    if (!target || target === toggle || target === control(event.relatedTarget)) return;
+    if (target === hoveredControl) return;
+    hoveredControl = target;
+    if (!target || target === toggle || !enabled || context.state !== 'running') return;
     const now = performance.now();
     if (now - lastHover < 170) return;
     lastHover = now;
     play('hover');
   }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => { hoveredControl = null; }, { passive: true });
 
   document.addEventListener('click', event => {
     const target = control(event.target);
