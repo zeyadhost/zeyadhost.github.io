@@ -188,36 +188,32 @@ for (const event of ['keydown', 'pointerdown', 'touchstart', 'hashchange']) {
 }
 reducedMotion.addEventListener('change', stopWheelScroll);
 
-const soundToggle = document.querySelector('.sound-footer button');
 const Audio = window.AudioContext || window.webkitAudioContext;
-if (soundToggle && Audio) {
-  const key = 'portfolio-ui-sound';
-  let enabled = false;
+if (Audio && document.querySelector('.site-nav')) {
+  let context;
   let loading = false;
-  try { enabled = localStorage.getItem(key) === 'on'; } catch {}
-  soundToggle.setAttribute('aria-pressed', String(enabled));
-  soundToggle.parentElement.hidden = false;
+  let clickPending = false;
 
   async function loadSound(event) {
-    const toggled = event.target === soundToggle;
-    if (loading || (!enabled && !toggled)) return;
-    if (enabled && toggled) {
-      enabled = false;
-      try { localStorage.setItem(key, 'off'); } catch {}
-      soundToggle.setAttribute('aria-pressed', 'false');
-      return;
+    if (!event.isTrusted || navigator.userActivation?.isActive === false) return;
+    if (event.type === 'click' && event.target.closest?.('a[href], button:not(:disabled)')) {
+      clickPending = true;
     }
+    if (loading) return;
     loading = true;
     try {
-      const context = new Audio();
+      context ||= new Audio();
       await context.resume();
       const { setupSound } = await import('./sound.js');
+      setupSound(context, clickPending);
       document.removeEventListener('click', loadSound);
-      setupSound(context, soundToggle, key);
+      document.removeEventListener('keydown', loadSound);
     } catch {
       loading = false;
+      clickPending = false;
     }
   }
 
   document.addEventListener('click', loadSound);
+  document.addEventListener('keydown', loadSound);
 }
