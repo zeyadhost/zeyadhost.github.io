@@ -1,23 +1,15 @@
-(() => {
-  const footer = document.querySelector('.sound-footer');
-  const Audio = window.AudioContext || window.webkitAudioContext;
-  if (!footer || !Audio) return;
-
-  const toggle = footer.querySelector('button');
-  const preference = 'portfolio-ui-sound';
+export function setupSound(context, toggle, preference) {
   const cues = {
     hover: [[880, 0, .12, .024], [1318.5, .012, .16, .008]],
     click: [[659.25, 0, .23, .047], [987.77, .035, .29, .022], [1318.5, .065, .32, .011]],
   };
-  let context;
-  let enabling = false;
-  let enabled = false;
+  let enabled = true;
   let lastHover = -Infinity;
-  try { enabled = localStorage.getItem(preference) === 'on'; } catch {}
 
-  const update = () => toggle.setAttribute('aria-pressed', String(enabled));
-  update();
-  footer.hidden = false;
+  function update() {
+    try { localStorage.setItem(preference, enabled ? 'on' : 'off'); } catch {}
+    toggle.setAttribute('aria-pressed', String(enabled));
+  }
 
   function play(type) {
     if (!enabled || context?.state !== 'running') return;
@@ -37,35 +29,11 @@
     }
   }
 
-  async function wake() {
-    try {
-      context ||= new Audio();
-      if (context.state !== 'running') await context.resume();
-      return context.state === 'running';
-    } catch {
-      return false;
-    }
-  }
-
-  toggle.addEventListener('click', async () => {
-    if (enabling) return;
-    if (enabled) {
-      enabled = false;
-    } else {
-      enabling = true;
-      enabled = await wake();
-      enabling = false;
-    }
-    try { localStorage.setItem(preference, enabled ? 'on' : 'off'); } catch {}
+  toggle.addEventListener('click', () => {
+    enabled = !enabled;
     update();
-    if (enabled) play('click');
+    if (enabled) void context.resume().then(() => play('click')).catch(() => {});
   });
-
-  for (const type of ['keydown', 'pointerup']) {
-    document.addEventListener(type, event => {
-      if (event.isTrusted && enabled && context?.state !== 'running') void wake();
-    }, { passive: true });
-  }
 
   const control = target => target instanceof Element ? target.closest('a[href], button:not(:disabled)') : null;
   document.addEventListener('pointerover', event => {
@@ -80,6 +48,12 @@
 
   document.addEventListener('click', event => {
     const target = control(event.target);
-    if (target && target !== toggle) play('click');
+    if (target && target !== toggle && enabled) {
+      if (context.state === 'running') play('click');
+      else void context.resume().then(() => play('click')).catch(() => {});
+    }
   });
-})();
+
+  update();
+  play('click');
+}

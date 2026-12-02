@@ -207,8 +207,7 @@ const head = ({ title, description, root, path, type = 'website', image = 'home'
     <link rel="preload" href="${root}fonts/manrope.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="${root}fonts/google-sans-flex-rounded.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="${root}style.css" />
-    <script src="${root}main.js" defer></script>
-    <script src="${root}sound.js" defer></script>${home ? `
+    <script src="${root}main.js" defer></script>${home ? `
     <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Person', name: AUTHOR, url: `${SITE_URL}/`, sameAs: SAME_AS })}</script>` : ''}
   </head>`;
 };
