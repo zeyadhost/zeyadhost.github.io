@@ -715,6 +715,7 @@ time {
 }
 
 .post-list .post-row {
+  position: relative;
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr) auto;
   align-items: center;
@@ -734,8 +735,9 @@ time {
   }
 }
 
-.post-row:focus-visible {
-  outline-color: var(--primary);
+.post-row:has(.post-row-link:focus-visible) {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
 }
 
 .post-row:active {
@@ -751,10 +753,27 @@ time {
   white-space: nowrap;
 }
 
-.post-row-title {
+.post-row-content {
+  grid-area: 1 / 2;
+}
+
+.post-row .post-row-link {
+  display: inline;
+  text-decoration: none;
   font-weight: 750;
   line-height: 1.35;
   overflow-wrap: anywhere;
+}
+
+.post-row-link::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: "";
+}
+
+.post-row-link:focus-visible {
+  outline: none;
 }
 
 .post-row-description {
@@ -766,20 +785,67 @@ time {
 }
 
 .post-row-arrow {
+  grid-area: 1 / 3;
   color: var(--tertiary);
   font-size: 1.2rem;
 }
 
-.post-signature {
+.post-date {
+  display: flex;
+  align-items: center;
+  gap: .3rem;
+}
+
+.post-row .post-date {
+  grid-area: 1 / 1;
+  min-width: 9.6rem;
+}
+
+.detail .post-row .post-date {
+  min-width: 7rem;
+}
+
+.post-date .post-credit {
+  position: relative;
+  z-index: 1;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  border-radius: .75rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.post-credit img {
+  width: auto;
+  height: 1.25rem;
+  filter: brightness(0) invert(1);
+  opacity: .85;
+}
+
+.post-credit-tooltip {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  visibility: hidden;
+  padding: .4rem .65rem;
+  border: 1px solid var(--outline);
+  border-radius: .65rem;
+  background: var(--surface-high);
+  font: 650 .85rem/1.5 "Manrope", system-ui, sans-serif;
   white-space: nowrap;
 }
 
-.post-signature img {
-  width: .8875em;
-  height: 1em;
-  vertical-align: -.12em;
-  filter: brightness(0) invert(1);
-  opacity: .85;
+.post-credit-tooltip span {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+
+.post-credit:hover .post-credit-tooltip,
+.post-credit:focus-visible .post-credit-tooltip {
+  visibility: visible;
 }
 
 .post-nav {
@@ -861,7 +927,7 @@ time {
   }
 
   .post-row-content {
-    grid-row: 2;
+    grid-area: 2 / 1;
   }
 
   .post-row-arrow {

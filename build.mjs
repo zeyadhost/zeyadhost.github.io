@@ -289,21 +289,19 @@ ${project.facts.map(([k, v]) => `            <li><span class="dim">${esc(k)}</sp
   );
 }
 
-function postTitle(post, root) {
-  const title = esc(post.title);
-  if (post.author !== 'Devin') return title;
-  const lastSpace = title.lastIndexOf(' ');
-  return `${title.slice(0, lastSpace + 1)}<span class="post-signature">${title.slice(lastSpace + 1)} <img src="${root}media/marks/devin.svg" width="71" height="80" alt="Written by Devin" title="Written by Devin" /></span>`;
+function postCredit(post, root) {
+  if (post.author !== 'Devin') return '';
+  return `<a class="post-credit" href="https://cognition.com/blog/swe-2-1" aria-label="Written by SWE 2.1"><img src="${root}media/marks/devin.svg" width="71" height="80" alt="" /><span class="post-credit-tooltip" aria-hidden="true">Written by <span>SWE 2.1</span></span></a>`;
 }
 
 function postRow(post, root, { archive = false } = {}) {
   const href = archive ? `${post.slug}/` : `blog/${post.slug}/`;
   const description = archive && post.description ? `<span class="post-row-description">${esc(post.description)}</span>` : '';
-  return `        <li><a href="${href}" class="post-row">
-          <time datetime="${post.date}">${archive ? post.date.slice(5) : post.date}</time>
-          <span class="post-row-content"><span class="post-row-title">${postTitle(post, root)}</span>${description}</span>
+  return `        <li class="post-row">
+          <div class="post-row-content"><a class="post-row-link" href="${href}">${esc(post.title)}</a>${description}</div>
+          <div class="post-date"><time datetime="${post.date}">${archive ? post.date.slice(5) : post.date}</time>${postCredit(post, root)}</div>
           <span class="post-row-arrow" aria-hidden="true">→</span>
-        </a></li>`;
+        </li>`;
 }
 
 function postPage(post, i) {
@@ -314,8 +312,8 @@ function postPage(post, i) {
     { title: `${post.title} - ${SITE_NAME}`, description: post.description, root, path: `blog/${post.slug}/`, type: 'article', image: post.slug },
     `      <p class="crumbs"><a href="${root}">home</a> / <a href="${root}blog/">writing</a></p>
       <article>
-        <h1 class="post-title">${postTitle(post, root)}</h1>
-        <p class="post-meta"><time datetime="${post.date}">${post.date}</time> - ${post.minutes} min read</p>
+        <h1 class="post-title">${esc(post.title)}</h1>
+        <p class="post-meta post-date"><time datetime="${post.date}">${post.date}</time>${postCredit(post, root)}<span> - ${post.minutes} min read</span></p>
         <div class="prose">
 ${markdown(post.body, root)}
         </div>
