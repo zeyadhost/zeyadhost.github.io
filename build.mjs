@@ -225,8 +225,8 @@ const page = (opts, body) => addRepositoryPreviews(`${head(opts)}
     <header class="site-header">
       <a class="brand" href="${opts.root}">zeyad</a>
       <nav class="site-nav" aria-label="Main">
-        <a href="${opts.root}#work">Work</a>
-        <a href="${opts.root}#writing">Writing</a>
+        <a href="${opts.root}#work"${opts.path.startsWith('p/') ? ' aria-current="true"' : ''}>Work</a>
+        <a href="${opts.root}#writing"${opts.path.startsWith('blog/') ? ' aria-current="true"' : ''}>Writing</a>
         <a href="${opts.root}#about">About</a>
       </nav>
     </header>

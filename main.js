@@ -86,6 +86,38 @@ window.addEventListener('scroll', () => {
 }, { passive: true });
 window.addEventListener('resize', hidePreview);
 
+const homeNav = [...document.querySelectorAll('.site-nav a[href^="#"]')].map(link => ({
+  link,
+  section: document.getElementById(link.hash.slice(1)),
+})).filter(item => item.section);
+
+if (homeNav.length) {
+  let active = homeNav.find(item => item.link.hasAttribute('aria-current'));
+  let navFrame = 0;
+
+  function updateNav() {
+    navFrame = 0;
+    const readingLine = Math.min(window.innerHeight * .25, 160);
+    const atEnd = window.scrollY > 0 && document.documentElement.scrollHeight - window.innerHeight - window.scrollY <= 2;
+    const current = atEnd
+      ? homeNav.at(-1)
+      : homeNav.findLast(item => item.section.getBoundingClientRect().top <= readingLine) || homeNav[0];
+    if (current === active) return;
+    active?.link.removeAttribute('aria-current');
+    current.link.setAttribute('aria-current', 'location');
+    active = current;
+  }
+
+  function scheduleNavUpdate() {
+    if (!navFrame) navFrame = requestAnimationFrame(updateNav);
+  }
+
+  for (const event of ['scroll', 'resize', 'pageshow']) {
+    window.addEventListener(event, scheduleNavUpdate, { passive: true });
+  }
+  scheduleNavUpdate();
+}
+
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let scrollFrame = 0;
 let scrollDestination = 0;

@@ -149,11 +149,15 @@ a:hover {
   text-decoration: none;
 }
 
-.site-nav,
 .actions {
   display: flex;
   flex-wrap: wrap;
   gap: .4rem;
+}
+
+.site-nav {
+  display: flex;
+  gap: 2px;
 }
 
 .site-nav a,
@@ -174,10 +178,44 @@ a:hover {
 .site-nav a {
   font-family: var(--wordmark);
   font-weight: 600;
+  color: var(--ink);
+  background: var(--surface-container);
+  border-radius: .4rem;
 }
 
-.site-nav a:hover {
-  background: var(--surface-high);
+.site-nav a:first-child {
+  border-start-start-radius: 100vw;
+  border-end-start-radius: 100vw;
+}
+
+.site-nav a:last-child {
+  border-start-end-radius: 100vw;
+  border-end-end-radius: 100vw;
+}
+
+.site-nav a[aria-current] {
+  color: var(--on-primary-container);
+  background: var(--primary-container);
+}
+
+@media (hover: hover) {
+  .site-nav a:not([aria-current]):hover {
+    background: var(--surface-high);
+  }
+
+  .site-nav a[aria-current]:hover {
+    background: #314a6a;
+  }
+}
+
+.site-nav a:active {
+  background: var(--outline);
+}
+
+.site-nav a:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline-color: var(--primary);
 }
 
 .button {
@@ -930,10 +968,6 @@ time {
   .site-header {
     min-height: 4.5rem;
     gap: .15rem .4rem;
-  }
-
-  .site-nav {
-    gap: 0;
   }
 
   .site-nav a {
