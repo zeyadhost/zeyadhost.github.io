@@ -2,6 +2,7 @@
   "work": [
     {
       "slug": "cupertab",
+      "featured": true,
       "name": "cupertab",
       "title": "Cupertab",
       "tagline": "iOS 4 in a browser tab",
@@ -33,6 +34,51 @@
       "links": [
         { "label": "try it", "href": "https://cupertab.dino.icu/" },
         { "label": "source", "href": "https://github.com/zeyadhost/cupertab" }
+      ]
+    },
+    {
+      "slug": "portal2-reconstruction",
+      "featured": true,
+      "name": "portal 2 reconstruction",
+      "title": "Portal 2 reconstruction",
+      "tagline": "a hybrid build from the leaked source archive",
+      "date": "2026-12",
+      "status": "Linux and Windows",
+      "line": "a playable research build from the leaked Portal 2 source.",
+      "summary": "A Portal 2 reconstruction from the incomplete leaked source archive, with research builds for Linux and Windows.",
+      "thumb": {
+        "src": "media/p/portal2-reconstruction/thumb.webp",
+        "alt": "A blue portal glowing on a test chamber wall in the Linux research build"
+      },
+      "images": [
+        {
+          "src": "media/p/portal2-reconstruction/thumb.webp",
+          "alt": "A blue portal glowing on a test chamber wall in the Linux research build",
+          "caption": "A blue portal in the Linux research build. Screenshot from the project README."
+        }
+      ],
+      "body": [
+        "the reconstruction combines rebuilt engine components with official game files. the project publishes an overlay and tools."
+      ],
+      "facts": [
+        [
+          "platforms",
+          "Linux and Windows"
+        ],
+        [
+          "verified on Linux",
+          "single-player startup, portal firing, and PuzzleMaker compile-to-preview for a default chamber"
+        ]
+      ],
+      "links": [
+        {
+          "label": "source",
+          "href": "https://github.com/coldsofthardware/portal2-reconstruction"
+        },
+        {
+          "label": "blog post",
+          "href": "blog/rebuilding-portal-2/"
+        }
       ]
     },
     {
@@ -177,7 +223,52 @@
       ]
     },
     {
+      "slug": "microcodex-windows",
+      "name": "microcodex for windows",
+      "title": "Microcodex for Windows",
+      "tagline": "a lightweight terminal coding agent ported to native Windows",
+      "date": "2026-12",
+      "status": "native Windows port",
+      "line": "a native Windows port of MicroCodex. simple shell commands run in-process, and the stripped executable measured 636.5 KiB in the project benchmark.",
+      "summary": "Microcodex for Windows is a native Win32 port of the lightweight MicroCodex terminal coding agent.",
+      "thumb": {
+        "src": "media/p/microcodex-windows/thumb.webp",
+        "alt": "The MicroCodex coding agent running in a Windows terminal"
+      },
+      "images": [
+        {
+          "src": "media/p/microcodex-windows/thumb.webp",
+          "alt": "The MicroCodex coding agent running in a Windows terminal",
+          "caption": "The Windows terminal splash from the project README."
+        }
+      ],
+      "body": [
+        "this ports [MicroCodex](https://github.com/paoloanzn/microcodex) to Win32 and UCRT64. richer scripts can use an external shell."
+      ],
+      "facts": [
+        [
+          "runtime",
+          "Win32 and UCRT64"
+        ],
+        [
+          "stripped executable",
+          "636.5 KiB in the repository benchmark"
+        ],
+        [
+          "peak RSS",
+          "9.62 MiB in the default-model benchmark with a mock server"
+        ]
+      ],
+      "links": [
+        {
+          "label": "source",
+          "href": "https://github.com/zeyadhost/microcodex-windows"
+        }
+      ]
+    },
+    {
       "slug": "ios4-uikit",
+      "listed": false,
       "name": "ios4-uikit",
       "title": "ios4-uikit",
       "tagline": "the iOS 4.2.1 UIKit controls, rebuilt for the web",
@@ -207,6 +298,7 @@
     },
     {
       "slug": "latitude-metal",
+      "listed": false,
       "name": "latitude 5450 metal",
       "title": "Latitude 5450 Metal",
       "tagline": "macOS graphics on an unsupported Intel GPU",
