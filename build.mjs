@@ -291,7 +291,7 @@ ${project.facts.map(([k, v]) => `            <li><span class="dim">${esc(k)}</sp
 
 function postCredit(post, root) {
   if (post.author !== 'Devin') return '';
-  return `<a class="post-credit" href="https://cognition.com/blog/swe-2-1" aria-label="Written by SWE 2.1"><img src="${root}media/marks/devin.svg" width="71" height="80" alt="" /><span class="post-credit-tooltip" aria-hidden="true">Written by <span>SWE 2.1</span></span></a>`;
+  return `<a class="post-credit" href="https://cognition.com/blog/swe-2-1" aria-label="Written by SWE 2.1"><img src="${root}media/marks/devin.svg" width="71" height="80" alt="Devin" aria-hidden="true" /><span class="post-credit-tooltip" aria-hidden="true">Written by <span>SWE 2.1</span></span></a>`;
 }
 
 function postRow(post, root, { archive = false } = {}) {

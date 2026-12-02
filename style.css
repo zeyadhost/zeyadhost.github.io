@@ -758,7 +758,9 @@ time {
 }
 
 .post-row .post-row-link {
-  display: inline;
+  display: block;
+  align-content: center;
+  min-height: 44px;
   text-decoration: none;
   font-weight: 750;
   line-height: 1.35;
