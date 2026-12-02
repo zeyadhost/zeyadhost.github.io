@@ -331,6 +331,8 @@
     }
   ],
   "more": [
+    { "name": "ios4-uikit", "href": "https://github.com/zeyadhost/ios4-uikit", "line": "interactive web gallery of the ios 4.2.1 uikit controls" },
+    { "name": "latitude 5450 metal", "href": "https://github.com/zeyadhost/latitude-5450-meteor-lake-macos", "line": "metal and a gpu-composited macos desktop on a dell latitude 5450" },
     { "name": "terminaldeck", "href": "https://github.com/zeyadhost/terminaldeck", "line": "terminal game launcher with an arduino uno as the controller" },
     { "name": "prodesk-opencore", "href": "https://github.com/zeyadhost/hp-prodesk-600-g3-skylake-monterey-opencore", "line": "macos monterey on an hp prodesk 600 g3, as an opencore efi" },
     { "name": "cortex-bot", "href": "https://github.com/zeyadhost/cortex-bot", "line": "python discord bot for server setup, api testing and reverse engineering, early: three commands so far" },
