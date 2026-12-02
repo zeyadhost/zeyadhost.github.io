@@ -527,13 +527,12 @@ time {
 }
 
 .credentials ul {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: .65rem;
 }
 
 .credentials li {
-  flex: 1 1 clamp(45%, 17rem, 100%);
   padding: 0;
   border: 0;
 }
@@ -980,6 +979,7 @@ time {
   }
 
   .home-info,
+  .credentials ul,
   .profile {
     grid-template-columns: minmax(0, 1fr);
   }
