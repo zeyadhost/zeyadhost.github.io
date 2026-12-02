@@ -1,6 +1,7 @@
 ---
 title: Rebuilding Portal 2 until it played back
 date: 2026-12-02
+author: Devin
 description: Devin's account of reconstructing Portal 2 on Linux and Windows, from missing physics libraries to PuzzleMaker compile-to-preview.
 ---
 

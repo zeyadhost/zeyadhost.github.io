@@ -30,6 +30,7 @@ const HOME_EMBED = {
   },
 };
 const { work, more, how_i_made_it: made } = JSON.parse(readFileSync(join(ROOT, 'projects.json'), 'utf8'));
+const listedWork = work.filter(project => project.listed !== false);
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 function sizeOf(file) {
@@ -166,7 +167,7 @@ const posts = readdirSync(join(ROOT, 'posts'))
     if (!meta.title) throw new Error(`${file}: missing "title:" in its header`);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error(`${file}: date should look like 2026-10-19`);
     const words = body.split(/\s+/).filter(Boolean).length;
-    return { file, slug, date, title: meta.title, description: meta.description || '', body, minutes: Math.max(1, Math.round(words / 200)) };
+    return { file, slug, date, title: meta.title, author: meta.author, description: meta.description || '', body, minutes: Math.max(1, Math.round(words / 200)) };
   })
   .sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
 
@@ -245,10 +246,11 @@ const actionLinks = (list, root, cardTitle = '') => list.map(({ label, href }) =
   return `<a class="button${primary}" href="${url}">${esc(label)}</a>`;
 }).join('');
 
-function projectPage(project, i) {
+function projectPage(project) {
   const root = '../../';
-  const prev = work[i - 1];
-  const next = work[i + 1];
+  const i = listedWork.indexOf(project);
+  const prev = listedWork[i - 1];
+  const next = i < 0 ? undefined : listedWork[i + 1];
   const [first, ...rest] = project.images || [];
   const figure = (image, lazy = true) =>
     `<figure${lazy ? '' : ' class="project-lead"'}>${img(image.src, image.alt, root, { lazy, cls: image.pixelated ? 'pixelated' : undefined })}<figcaption>${esc(image.caption)}</figcaption></figure>`;
@@ -287,6 +289,23 @@ ${project.facts.map(([k, v]) => `            <li><span class="dim">${esc(k)}</sp
   );
 }
 
+function postTitle(post, root) {
+  const title = esc(post.title);
+  if (post.author !== 'Devin') return title;
+  const lastSpace = title.lastIndexOf(' ');
+  return `${title.slice(0, lastSpace + 1)}<span class="post-signature">${title.slice(lastSpace + 1)} <img src="${root}media/marks/devin.svg" width="71" height="80" alt="Written by Devin" title="Written by Devin" /></span>`;
+}
+
+function postRow(post, root, { archive = false } = {}) {
+  const href = archive ? `${post.slug}/` : `blog/${post.slug}/`;
+  const description = archive && post.description ? `<span class="post-row-description">${esc(post.description)}</span>` : '';
+  return `        <li><a href="${href}" class="post-row">
+          <time datetime="${post.date}">${archive ? post.date.slice(5) : post.date}</time>
+          <span class="post-row-content"><span class="post-row-title">${postTitle(post, root)}</span>${description}</span>
+          <span class="post-row-arrow" aria-hidden="true">→</span>
+        </a></li>`;
+}
+
 function postPage(post, i) {
   const root = '../../';
   const newer = posts[i - 1];
@@ -295,7 +314,7 @@ function postPage(post, i) {
     { title: `${post.title} - ${SITE_NAME}`, description: post.description, root, path: `blog/${post.slug}/`, type: 'article', image: post.slug },
     `      <p class="crumbs"><a href="${root}">home</a> / <a href="${root}blog/">writing</a></p>
       <article>
-        <h1 class="post-title">${esc(post.title)}</h1>
+        <h1 class="post-title">${postTitle(post, root)}</h1>
         <p class="post-meta"><time datetime="${post.date}">${post.date}</time> - ${post.minutes} min read</p>
         <div class="prose">
 ${markdown(post.body, root)}
@@ -315,10 +334,7 @@ function indexPage() {
     .map(year => {
       const items = posts
         .filter(p => p.date.startsWith(year))
-        .map(p => {
-          const description = p.description ? `<br /><span class="dim">${esc(p.description)}</span>` : '';
-          return `        <li>${p.date.slice(5)} - <a href="${p.slug}/">${esc(p.title)}</a>${description}</li>`;
-        })
+        .map(p => postRow(p, root, { archive: true }))
         .join('\n');
       return `      <h2>${year}</h2>
       <ul class="post-list">
@@ -364,7 +380,7 @@ function workItem(project, i) {
   const shot = project.thumb
     ? `<div class="shot">${img(project.thumb.src, project.thumb.alt, '', { lazy: i > 0 })}</div>`
     : `<ul class="shot spec">${project.spec.map(([k, v]) => `<li><span class="dim">${esc(k)}</span> ${esc(v)}</li>`).join('')}</ul>`;
-  const featured = project.slug === 'cupertab';
+  const featured = project.featured;
   return `          <article class="work${featured ? ' work-feature' : ''}">
             <div class="work-copy">
               <h3>${esc(project.title)}</h3>
@@ -392,7 +408,7 @@ function updateHome() {
   html = head({ title: HOME_TITLE, description: HOME_DESCRIPTION, root: '', path: '', home: true }) + html.slice(html.indexOf('</head>') + '</head>'.length);
   html = section(html, 'work', `        <h2>Work</h2>
         <div class="work-grid">
-${work.map(workItem).join('\n')}
+${listedWork.map(workItem).join('\n')}
         </div>`);
   html = section(html, 'more', `        <h2>More</h2>
         <ul>
@@ -400,10 +416,10 @@ ${more.map(m => `          <li><a href="${m.href}">${esc(m.name)}</a> - ${esc(m.
         </ul>`);
   const items = posts
     .slice(0, HOME_COUNT)
-    .map(p => `          <li><time datetime="${p.date}">${p.date}</time><a href="blog/${p.slug}/">${esc(p.title)}</a></li>`)
+    .map(p => postRow(p, ''))
     .join('\n');
   html = section(html, 'writing', `        <h2>Writing</h2>
-        <ul>
+        <ul class="post-list">
 ${items || '          <li>nothing yet</li>'}
         </ul>
         <div class="actions"><a class="button" href="blog/">all posts</a><a class="button" href="feed.xml">rss</a></div>`);
@@ -432,10 +448,10 @@ posts.forEach((post, i) => {
   writeFileSync(join(dir, 'index.html'), postPage(post, i));
 });
 
-work.forEach((project, i) => {
+work.forEach(project => {
   const dir = join(ROOT, 'p', project.slug);
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, 'index.html'), projectPage(project, i));
+  writeFileSync(join(dir, 'index.html'), projectPage(project));
 });
 
 mkdirSync(join(ROOT, 'blog'), { recursive: true });
