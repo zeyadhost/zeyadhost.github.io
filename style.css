@@ -59,6 +59,26 @@ main,
   padding-inline: var(--gutter);
 }
 
+.sound-footer:not([hidden]) {
+  display: flex;
+  justify-content: flex-end;
+  width: min(100%, 76rem);
+  margin-inline: auto;
+  padding: 0 var(--gutter) 1.5rem;
+}
+
+.sound-footer .button {
+  font-family: inherit;
+  color: var(--dim);
+  background: transparent;
+  cursor: pointer;
+}
+
+.sound-footer .button:is(:hover, [aria-pressed="true"]) {
+  color: var(--primary);
+  background: var(--surface-container);
+}
+
 main {
   padding-bottom: 5rem;
 }
