@@ -233,9 +233,12 @@ const page = (opts, body) => addRepositoryPreviews(`${head(opts)}
     <main class="detail">
 ${body}
     </main>
+    ${soundFooter}
   </body>
 </html>
 `, opts.root);
+
+const soundFooter = `<footer class="sound-footer" hidden><button class="button" type="button" aria-pressed="false">UI sound</button></footer>`;
 
 const actionLinks = (list, root, cardTitle = '') => list.map(({ label, href }) => {
   const url = /^https?:/.test(href) ? href : root + href;
