@@ -521,8 +521,49 @@ time {
   color: var(--dim);
 }
 
+.credentials,
 .profile-contact {
   grid-column: 1 / -1;
+}
+
+.credentials ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem;
+}
+
+.credentials li {
+  flex: 1 1 clamp(45%, 17rem, 100%);
+  padding: 0;
+  border: 0;
+}
+
+.credentials li a {
+  width: 100%;
+  gap: .85rem;
+  padding: .7rem;
+  border-radius: 1.1rem;
+  background: var(--surface);
+  text-decoration: none;
+}
+
+.credentials a:is(:hover, :focus-visible) {
+  background: var(--surface-high);
+  box-shadow: 0 0 .75rem var(--primary-container);
+}
+
+.credentials img {
+  flex: none;
+  width: 3.5rem;
+  height: auto;
+}
+
+.credentials small {
+  display: block;
+  color: var(--dim);
+}
+
+.profile-contact {
   display: flex;
   align-items: center;
   justify-content: space-between;
