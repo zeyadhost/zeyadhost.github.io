@@ -533,7 +533,7 @@ time {
 }
 
 .credentials li {
-  flex: 1 1 min(100%, 17rem);
+  flex: 1 1 clamp(45%, 17rem, 100%);
   padding: 0;
   border: 0;
 }
