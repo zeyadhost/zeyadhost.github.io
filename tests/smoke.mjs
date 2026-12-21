@@ -154,6 +154,24 @@ try {
   const sitemap = await (await fetch(`${site.url}/sitemap.xml`)).text();
   for (const path of paths) if (!sitemap.includes(`<loc>https://zeyad.is-a.dev${path}</loc>`)) fail('sitemap.xml', `missing ${path}`);
   const home = await (await fetch(`${site.url}/`)).text();
+  // Keep the published URLs covered even if a future edit drops an entry from projects.json.
+  const originalProjects = ['cupertab', 'portal2-reconstruction', 'picogb', 'plistcheck', 'verispeed', 'strata', 'microcodex-windows', 'ios4-uikit', 'latitude-metal'];
+  for (const slug of originalProjects) {
+    if (!paths.includes(`/p/${slug}/`)) fail('projects.json', `missing published project ${slug}`);
+  }
+  for (const { slug } of work) {
+    if (!home.includes(`href="p/${slug}/"`)) fail('/', `no path to ${slug}`);
+    const detail = await (await fetch(`${site.url}/p/${slug}/`)).text();
+    if (!detail.includes(`/media/share/${slug}.jpg`)) fail(slug, 'no project share image');
+    if (detail.includes('class="draft"')) fail(slug, 'contains an unapproved draft');
+  }
+  const rss = await (await fetch(`${site.url}/feed.xml`)).text();
+  for (const slug of ['rebuilding-portal-2', 'vibecoding-a-gameboy-emulator']) {
+    if (!posts.includes(`/blog/${slug}/`) || !rss.includes(`<guid>https://zeyad.is-a.dev/blog/${slug}/</guid>`)) fail('feed.xml', `missing post or changed guid for ${slug}`);
+  }
+  if (!home.includes('href="https://zeyad.is-a.dev/plistcheck/"')) fail('/', 'no direct link to the independently deployed checker');
+  const email = await (await fetch(`${site.url}/email/`)).text();
+  if (!email.includes('href="mailto:') || !email.includes('name="robots" content="noindex"')) fail('/email/', 'missing email link or noindex');
   const first = [home, ...[...home.matchAll(/<(?:link rel="stylesheet"|link rel="preload"|script)[^>]*(?:href|src)="([^"]+)"/g)].map(m => readFileSync(join(ROOT, m[1])))];
   const kb = first.reduce((sum, body) => sum + gzipSync(body).length, 0) / 1024;
   console.log(`first load before images: ${kb.toFixed(1)} KB gzipped`);

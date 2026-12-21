@@ -5,65 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>404 - zeyad</title>
     <meta name="robots" content="noindex" />
-    <meta name="theme-color" content="#181817" />
+    <meta name="theme-color" content="#faf9f6" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <script src="/main.js" defer></script>
-    <style>
-      @font-face {
-        font-family: "DejaVu Sans Mono";
-        src: url("/fonts/dejavu-sans-mono.woff2") format("woff2");
-        font-display: swap;
-      }
-
-      html,
-      body {
-        height: 100%;
-        margin: 0;
-        background: #181817;
-        color-scheme: dark;
-      }
-
-      body {
-        display: grid;
-        place-items: center;
-        padding: 16px;
-        box-sizing: border-box;
-      }
-
-      main {
-        display: grid;
-        justify-items: center;
-        gap: 2em;
-      }
-
-      p {
-        margin: 0;
-        font: 15px/1.4 "DejaVu Sans Mono", Menlo, Consolas, monospace;
-        color: #c7c1b7;
-      }
-
-      a {
-        display: inline-block;
-        padding: 12px 6px;
-        color: #c1d8ff;
-        text-decoration: underline;
-        text-decoration-color: #c7c1b7;
-        text-underline-offset: 0.16em;
-      }
-
-      pre {
-        margin: 0;
-        font: clamp(9px, min(2.3vh, 3.9vw), 22px) / 1.15 "DejaVu Sans Mono", Menlo, Consolas, monospace;
-        color: #c1d8ff;
-        will-change: transform;
-      }
-    </style>
+    <link rel="preload" href="/fonts/public-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/fonts/font.css" />
+    <link rel="stylesheet" href="/style.css" />
   </head>
   <body>
-    <main>
-    <pre role="img" aria-label="Sorry, this page does not exist yet.">            SORRY
+    <main class="not-found">
+      <h1>404</h1>
+      <pre role="img" aria-label="Sorry, this page does not exist yet.">            SORRY
 
        This page does
        not exist yet.
@@ -90,7 +44,7 @@
   /          N            \
  /           q,            \
 /                           \</pre>
-    <p><a href="/">home</a> - <a href="/#work">work</a> - <a href="/#writing">writing</a></p>
+    <nav class="actions" aria-label="page not found"><a href="/">home</a><a href="/#work">work</a><a href="/#writing">writing</a></nav>
     </main>
   </body>
 </html>

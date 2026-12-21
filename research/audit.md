@@ -1,0 +1,39 @@
+# Previous portfolio audit
+
+Reviewed 21 December 2026 before designing. The HTML served by [zeyad.is-a.dev](https://zeyad.is-a.dev/) matched [index.html at 52c36c1](https://github.com/zeyadhost/zeyadhost.github.io/blob/52c36c15e9ea0f7f35ec32c5688291fa7fe5611b/index.html) byte for byte. The old [builder](https://github.com/zeyadhost/zeyadhost.github.io/blob/52c36c15e9ea0f7f35ec32c5688291fa7fe5611b/build.mjs), [project data](https://github.com/zeyadhost/zeyadhost.github.io/blob/52c36c15e9ea0f7f35ec32c5688291fa7fe5611b/projects.json), [Markdown](https://github.com/zeyadhost/zeyadhost.github.io/tree/52c36c15e9ea0f7f35ec32c5688291fa7fe5611b/posts) and [media](https://github.com/zeyadhost/zeyadhost.github.io/tree/52c36c15e9ea0f7f35ec32c5688291fa7fe5611b/media) establish the baseline. The route links below point at production and will reflect later deployments. Screenshots preserve the comparison.
+
+## What worked and what was missing
+
+- The original build produced nine project pages and two posts. The [old smoke test](https://github.com/zeyadhost/zeyadhost.github.io/blob/52c36c15e9ea0f7f35ec32c5688291fa7fe5611b/tests/smoke.mjs) passed its 13 pages at 360 and 1280 px. The live home, writing index, articles, project pages, email, XML and app returned 200. A missing route returned the custom 404.
+- The hero introduced Zeyad through a large name and age. The [age script](https://github.com/zeyadhost/zeyadhost.github.io/blob/52c36c15e9ea0f7f35ec32c5688291fa7fe5611b/main.js) updated two literal numbers only when JavaScript ran. Both could become stale. The new opening identifies him through his work and keeps the childhood story without a running counter.
+- The [old desktop](../review/before-home-1440-full.webp) and [phone view](../review/before-home-390-full.webp) repeated large rounded cards. Seven featured cards had links to source, demos or posts. None of the nine generated project write-ups had a direct home link. Two unlisted entries, ios4-uikit and Latitude, appeared as repository links. The archive now exposes every detail page, keeps direct source links and offers demos where available.
+- The old selection missed the [kui release and website](README.md#kui-and-its-website), [Left 4 Dead 2](cold.md), [Errata](hardware.md), [TenetOne and MicroCodex Web](browser.md) and [Deep Dig](upstream.md). Cortex’s command count had aged. The revised pages distinguish ports, reconstructions, upstream work, personal tests, models and unbuilt hardware. The unapproved draft field remains gated. PicoGB’s authorship is explicit in the already published post.
+- The old site already had canonical URLs, Person data, descriptions, OG, RSS and a sitemap. Metadata omitted kui and the Portal 2 and Windows MicroCodex pages used the home share image because the old [image set](https://github.com/zeyadhost/zeyadhost.github.io/tree/52c36c15e9ea0f7f35ec32c5688291fa7fe5611b/media/share) lacked both files. The new build has an individual image per project and article. RSS keeps the old item GUIDs, authors are visible in the lists and posts, and the feed description accommodates the guest post.
+- The previous [styles](https://github.com/zeyadhost/zeyadhost.github.io/blob/52c36c15e9ea0f7f35ec32c5688291fa7fe5611b/style.css) transitioned the card focus shadow. The previous [script](https://github.com/zeyadhost/zeyadhost.github.io/blob/52c36c15e9ea0f7f35ec32c5688291fa7fe5611b/main.js) intercepted vertical wheel input under some conditions and enabled [hover and click tones](https://github.com/zeyadhost/zeyadhost.github.io/blob/52c36c15e9ea0f7f35ec32c5688291fa7fe5611b/sound.js) after user interaction. Native scrolling, immediate focus outlines, a skip link and sound limited to the piano replace these. The sampled old home, blog list, PicoGB, email and 404 views had no automated axe violations at 1440 and 390. That sample cannot establish full accessibility.
+- [Email](https://zeyad.is-a.dev/email/) already offered mail and copy actions with a selection fallback. Homepage contact links went straight to mail. The redesigned page keeps noindex, mail, copy and a visible address without JavaScript. It is linked from the header and footer.
+- [plistcheck](https://zeyad.is-a.dev/plistcheck/) is served by [its own Pages workflow](https://github.com/zeyadhost/plistcheck/blob/main/.github/workflows/pages.yml). “Try an example” produced one error, nine warnings and one note in the live browser. Its content security policy blocked injecting axe so there is no automated app audit result. This branch links to the public app and contains no replacement at that path. The same separation applies to [ios4-uikit](https://zeyad.is-a.dev/ios4-uikit/) and [MicroCodex Web](https://zeyad.is-a.dev/microcodex-web/).
+
+## Route map
+
+| Old destination | After |
+|---|---|
+| [Home](https://zeyad.is-a.dev/) and #work, #writing, #more, #about | Same paths and anchors. The archive is searchable. |
+| [Cupertab](https://zeyad.is-a.dev/p/cupertab/), [Portal 2](https://zeyad.is-a.dev/p/portal2-reconstruction/), [PicoGB](https://zeyad.is-a.dev/p/picogb/), [plistcheck write-up](https://zeyad.is-a.dev/p/plistcheck/), [Verispeed](https://zeyad.is-a.dev/p/verispeed/), [Strata](https://zeyad.is-a.dev/p/strata/), [MicroCodex Windows](https://zeyad.is-a.dev/p/microcodex-windows/), [ios4-uikit](https://zeyad.is-a.dev/p/ios4-uikit/), [Latitude](https://zeyad.is-a.dev/p/latitude-metal/) | All nine slugs kept. Five new pages use the same /p/ convention. |
+| [Writing](https://zeyad.is-a.dev/blog/), [Portal 2 post](https://zeyad.is-a.dev/blog/rebuilding-portal-2/), [PicoGB post](https://zeyad.is-a.dev/blog/vibecoding-a-gameboy-emulator/) | Same URLs and unedited post files. |
+| [Email](https://zeyad.is-a.dev/email/), [checker](https://zeyad.is-a.dev/plistcheck/) | Same destinations. Only email belongs to this deployment. |
+| [Feed](https://zeyad.is-a.dev/feed.xml), [sitemap](https://zeyad.is-a.dev/sitemap.xml), [robots](https://zeyad.is-a.dev/robots.txt), [404](https://zeyad.is-a.dev/404.html) | Same paths. The missing-page links use absolute site paths at every nesting level. |
+
+## Screenshots
+
+All screenshots are from Chromium. JPGs show the first viewport. Full views include the whole page.
+
+| View | Before | Branch |
+|---|---|---|
+| Home · desktop | [1440](../review/before-home-1440-full.webp) | [1440](../review/after-home-1440-full.webp) · [dark](../review/after-home-1440-dark.jpg) · [768](../review/after-home-768.jpg) |
+| Home · phone | [390](../review/before-home-390-full.webp) | [390](../review/after-home-390-full.webp) |
+| PicoGB | [1440](../review/before-p-picogb-1440-full.webp) | [1440](../review/after-p-picogb-1440-full.webp) |
+| kui | New | [1440](../review/after-p-kui-1440-full.webp) · [390](../review/after-p-kui-390.jpg) |
+| Blog | [390](../review/before-blog-390-full.webp) | [390](../review/after-blog-390-full.webp) |
+| Email | [390](../review/before-email-390-full.webp) | [390](../review/after-email-390-full.webp) |
+| Missing route | [390](../review/before-missing-page-390-full.webp) | [390](../review/after-no-such-page-390-full.webp) |
+| plistcheck | [1440](../review/before-plistcheck-1440-full.webp) | Same independently published app |

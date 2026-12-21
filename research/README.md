@@ -1,0 +1,30 @@
+# Portfolio sources and editorial decisions
+
+Researched on 21 December 2026. The [public repository snapshot](inventory.md) covers the owner listings for [zeyadhost](https://api.github.com/users/zeyadhost/repos?type=owner&per_page=100) and [coldsofthardware](https://api.github.com/users/coldsofthardware/repos?type=owner&per_page=100), including forks. The linked notes cover authorship, releases, tests, demo limits, available images and upstream credits. Reported technical results belong to the cited projects. This review tested the portfolio and visited demos.
+
+- [Browser tools, ports and TenetOne](browser.md)
+- [Hardware, PicoGB, music, Strata and tools](hardware.md)
+- [The two Valve runtime reconstructions](cold.md)
+- [Upstream work, patches, Deep Dig and personal files](upstream.md)
+- [Screenshots, typography, licenses and outbound destinations](assets.md)
+- [Previous portfolio and route audit](audit.md)
+
+## Voice and selection
+
+The [profile](https://github.com/zeyadhost/zeyadhost#readme) identifies a developer from Egypt. The [previous introduction and About section](https://github.com/zeyadhost/zeyadhost.github.io/blob/52c36c15e9ea0f7f35ec32c5688291fa7fe5611b/index.html) supply the name, story about learning from his father at six, tools, credentials and contact. The [original email page](https://github.com/zeyadhost/zeyadhost.github.io/blob/52c36c15e9ea0f7f35ec32c5688291fa7fe5611b/email/index.html) confirms the address. The Cairo clock uses the Africa/Cairo time zone for Egypt. It makes no claim about where Zeyad lives within the country.
+
+The opening pairs kui’s desktop with Cupertab’s iOS lock screen. Both have inspectable output and a clear explanation of what runs where. PicoGB has an unusually good [first-person account](https://zeyad.is-a.dev/blog/vibecoding-a-gameboy-emulator/) of the SD card, glitch reports and Claude’s role. Verispeed has an [illustrated build journal](https://github.com/zeyadhost/verispeed/blob/a866c24c71ac85d4409257bf206579a2c577abd8/JOURNAL.md) explaining why matching KiCad labels connect wires. Its unbuilt status belongs next to the render. The playable octave is browser code inspired by the layout. Its tones and clock do not demonstrate the firmware.
+
+The reconstructions share a section because both need a game the reader owns and both have specific test stories. Valve made the games. [The early Portal 2 post](https://zeyad.is-a.dev/blog/rebuilding-portal-2/) credits Devin, while later release notes cover additional testing.
+
+The archive includes the four features, the pair, and smaller projects. plistcheck, ios4-uikit and MicroCodex Web have direct demo links. Errata offers recorded examples. TenetOne, Latitude, Strata and MicroCodex for Windows have project pages with scope and limitations. TerminalDeck, the ProDesk configuration, Cortex, the kui website and Deep Dig link directly to their sources or demos. [pfetch.me](https://pfetch.me/) and [Hazardous Atelier](https://donteatthis.vercel.app/) loaded and match the [previous listing](https://github.com/zeyadhost/zeyadhost.github.io/blob/52c36c15e9ea0f7f35ec32c5688291fa7fe5611b/projects.json). They remain short links. Their source, dates and authorship beyond that listing remain unverified.
+
+Project months refer to documented work, usually repository creation. The Windows port keeps the previous portfolio’s December date, when it was [updated](https://api.github.com/repos/zeyadhost/microcodex-windows). Exact days for kui and Portal 2 are release dates. Post dates, test tables, bylines and any illustrations retained from the old site can be checked against the [Markdown originals](https://github.com/zeyadhost/zeyadhost.github.io/tree/52c36c15e9ea0f7f35ec32c5688291fa7fe5611b/posts) and [project records](https://github.com/zeyadhost/zeyadhost.github.io/blob/52c36c15e9ea0f7f35ec32c5688291fa7fe5611b/projects.json). The [builder](../build.mjs) derives reading times and metadata.
+
+## kui and its website
+
+The [20 December release](https://github.com/zeyadhost/kui/releases/tag/v0.4.0), [tagged README](https://github.com/zeyadhost/kui/blob/70b47c050fda41d507102bd8477abeee181773cf/README.md), [changelog](https://github.com/zeyadhost/kui/blob/v0.4.0/CHANGELOG.md) and [tests](https://github.com/zeyadhost/kui/tree/v0.4.0/tests) document an experimental x86-64 Rust kernel with a framebuffer desktop, shell and OpenUI. Limine boots Compact by default, with Classic available. BIOS and UEFI virtual CD boot worked in the reported release tests. USB with OVMF and KVM can stall before boot, as recorded in [issue 17](https://github.com/zeyadhost/kui/issues/17). The release notes give TCG as another USB test option. The [live boot guide](https://kernelui.pages.dev/) attaches no persistent home disk.
+
+The release documents the offline `/pulse` task, human approval and the change from 2 Hz to 10 Hz, F3, mg and Python. The kernel can render a written OpenUI program locally. A live model through Gateway needs connectivity and a key. The [nine-line heap example](https://kernelui.pages.dev/heap.oui.txt) kept sampling through three launches of `horse` with the sender disconnected. No network or model participated. The [capture record](https://github.com/zeyadhost/kui-website/blob/9bdd282712b0c9224e17f943c64cdd639d75ccac/CLAIMS.md) documents that experiment, the CPU rendering path on bare metal, separate Intel 8260 build and limitations. QEMU used a simulated radio for the networking tests. Physical Wi-Fi join, pairing, a complete Gateway response and a Wi-Fi print on the Latitude remain unverified for this release.
+
+The [website README](https://github.com/zeyadhost/kui-website/blob/9bdd282712b0c9224e17f943c64cdd639d75ccac/README.md) describes a static guide with a [phone page](https://kernelui.pages.dev/pair.html) and Cloudflare Pages Functions relay. Its [review](https://github.com/zeyadhost/kui-website/blob/9bdd282712b0c9224e17f943c64cdd639d75ccac/review/REPORT.md) records browser, checksum, QEMU and kernel checks. I checked the guide and compared capture files. I did not boot an ISO, provision keys or test a physical laptop.

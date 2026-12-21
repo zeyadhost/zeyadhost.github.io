@@ -1,49 +1,62 @@
-export function setupSound(context, playInitialClick) {
-  const cues = {
-    hover: [[880, 0, .12, .024], [1318.5, .012, .16, .008]],
-    click: [[659.25, 0, .23, .047], [987.77, .035, .29, .022], [1318.5, .065, .32, .011]],
-  };
-  let lastHover = -Infinity;
-  let hoveredControl = null;
-
-  function play(type) {
-    if (context.state !== 'running') return;
-    const now = context.currentTime;
-    for (const [frequency, delay, duration, volume] of cues[type]) {
-      const start = now + delay;
-      const oscillator = context.createOscillator();
-      const envelope = context.createGain();
-      oscillator.frequency.setValueAtTime(frequency, start);
-      envelope.gain.setValueAtTime(.0001, start);
-      envelope.gain.exponentialRampToValueAtTime(volume, start + .018);
-      envelope.gain.exponentialRampToValueAtTime(.0001, start + duration);
-      oscillator.connect(envelope);
-      envelope.connect(context.destination);
-      oscillator.start(start);
-      oscillator.stop(start + duration);
+// The keyboard is a small browser instrument. Only play on explicit input.
+function setupSound(instrument) {
+  const hint = document.querySelector('.instruction');
+  hint.hidden = false;
+  if (!window.AudioContext) {
+    hint.textContent = 'sound unavailable';
+    return;
+  }
+  const notes = [...instrument.querySelectorAll('[data-note]')];
+  let audio;
+  const timers = new Map();
+  function play(key) {
+    audio ||= new AudioContext();
+    if (audio.state === 'suspended') void audio.resume();
+    const now = audio.currentTime;
+    const frequency = 440 * 2 ** ((notes.indexOf(key) - 9) / 12);
+    for (const [harmonic, level] of [[1, .13], [2, .04], [3, .015]]) {
+      const tone = audio.createOscillator();
+      const volume = audio.createGain();
+      tone.frequency.value = frequency * harmonic;
+      volume.gain.setValueAtTime(0, now);
+      volume.gain.linearRampToValueAtTime(level, now + .008);
+      volume.gain.exponentialRampToValueAtTime(.0001, now + 1.3 / Math.sqrt(harmonic));
+      tone.connect(volume).connect(audio.destination);
+      tone.start();
+      tone.stop(now + 1.35);
+    }
+    key.classList.add('down');
+    clearTimeout(timers.get(key));
+    timers.set(key, setTimeout(() => key.classList.remove('down'), 190));
+  }
+  // Keep the octave a single tab stop, even after playing with the mouse.
+  function select(key) {
+    for (const note of notes) {
+      if (note === key) note.removeAttribute('tabindex');
+      else note.tabIndex = -1;
     }
   }
-
-  const control = target => target instanceof Element ? target.closest('a[href], button:not(:disabled)') : null;
-  document.addEventListener('pointermove', event => {
-    if (event.pointerType !== 'mouse' || (!event.movementX && !event.movementY)) return;
-    const target = control(event.target);
-    if (target === hoveredControl) return;
-    hoveredControl = target;
-    if (!target || context.state !== 'running') return;
-    const now = performance.now();
-    if (now - lastHover < 170) return;
-    lastHover = now;
-    play('hover');
-  }, { passive: true });
-  document.documentElement.addEventListener('pointerleave', () => { hoveredControl = null; }, { passive: true });
-
-  document.addEventListener('click', event => {
-    if (event.isTrusted && control(event.target)) {
-      if (context.state === 'running') play('click');
-      else void context.resume().then(() => play('click')).catch(() => {});
+  select(notes[0]);
+  for (const key of notes) {
+    key.addEventListener('focus', () => select(key));
+    key.disabled = false;
+    key.addEventListener('click', () => play(key));
+  }
+  // Letter shortcuts only belong to the instrument while a key has focus.
+  instrument.querySelector('.keys').addEventListener('keydown', event => {
+    if (event.repeat || event.altKey || event.metaKey || event.ctrlKey) return;
+    const i = notes.indexOf(event.target);
+    const next = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: notes.length - 1 }[event.key];
+    if (next !== undefined) {
+      event.preventDefault();
+      notes[(next + notes.length) % notes.length].focus();
+      return;
     }
+    const key = notes.find(item => item.dataset.key === event.key.toLowerCase());
+    if (!key) return;
+    event.preventDefault();
+    play(key);
   });
-
-  if (playInitialClick) play('click');
 }
+
+setupSound(document.querySelector('.octave'));

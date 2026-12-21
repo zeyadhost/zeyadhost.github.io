@@ -25,4 +25,4 @@ class Site(http.server.SimpleHTTPRequestHandler):
 
 
 handler = functools.partial(Site, directory=ROOT)
-http.server.ThreadingHTTPServer(("0.0.0.0", 3002), handler).serve_forever()
+http.server.ThreadingHTTPServer(("127.0.0.1", 3002), handler).serve_forever()
