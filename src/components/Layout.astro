@@ -1,5 +1,6 @@
 ---
-import pixel from '../../fonts/pixelify.woff2?url';
+import pixel from '../../fonts/jersey-20.woff2?url';
+import handwriting from '../../fonts/caveat.woff2?url';
 import familjen from '../../fonts/familjen.woff2?url';
 import { SITE_URL, AUTHOR, HOME_TITLE, HOME_DESCRIPTION, HOME_IMAGE_ALT, HOME_EMBED, SAME_AS, work, more, posts } from '../content.mjs';
 import Icon from './Icon.astro';
@@ -7,7 +8,7 @@ import '../styles/base.css';
 const { title = HOME_TITLE, description = HOME_DESCRIPTION, image='home', type='website', noindex=false } = Astro.props;
 const path = Astro.url.pathname;
 const home = path === '/';
-const share = `${SITE_URL}/media/share/${image}.jpg?v=4`;
+const share = `${SITE_URL}/media/share/${image}.jpg?v=5`;
 const sections = [['work','work'],['writing','writing'],['about','about'],['contact','contact']];
 const destinations = [
   ...work.map(p=>[p.name, '/p/'+p.slug+'/', p.index]),
@@ -40,11 +41,13 @@ const destinations = [
   <meta name="twitter:image" content={share}/>
   {home && <script type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@type':'Person',name:AUTHOR,url:SITE_URL+'/',sameAs:SAME_AS})}/>}
   {home && <script id="discord:component-embed" type="application/json" set:html={JSON.stringify(HOME_EMBED)}/>}
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+  <link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48 64x64"/>
+  <link rel="icon" href="/favicon.svg?v=2" sizes="any" type="image/svg+xml"/>
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" sizes="180x180"/>
   <link rel="alternate" href="/feed.xml" title="zeyad" type="application/rss+xml"/>
   <link rel="preload" href={familjen} as="font" type="font/woff2" crossorigin/>
   <link rel="preload" href={pixel} as="font" type="font/woff2" crossorigin/>
+  <link rel="preload" href={handwriting} as="font" type="font/woff2" crossorigin/>
   <script is:inline>
     try {
       if (localStorage.getItem('sky') === 'night') document.documentElement.dataset.sky = 'night';
@@ -55,7 +58,7 @@ const destinations = [
 <body class={home?'home':'inner'}>
   <a href="#content" class="skip">skip to content</a>
   <header class="mast" id="top">
-    <a class="brand" href="/" aria-label="zeyad bekhet, home"><img src="/media/marks/zeyad.svg" alt="zeyad" width="104" height="44" /></a>
+    <a class="brand" href="/" aria-label="zeyad bekhet, home"><span>zeyad</span></a>
     <nav aria-label="main">{sections.map(([hash,label])=><a href={'/#'+hash} aria-current={(hash==='work'&&path.startsWith('/p/'))||(hash==='writing'&&path.startsWith('/blog/')) ? 'location':undefined}>{label}</a>)}</nav>
     <div class="utilities">
       <span class="clock"><Icon name="pin" size={16}/> cairo <time></time></span>

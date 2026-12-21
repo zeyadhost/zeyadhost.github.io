@@ -23,6 +23,42 @@ try {
     }
   };
 
+  const hero = await tab.evaluate(async () => {
+    await document.fonts.ready;
+    const work = document.querySelector('.work-button');
+    const github = document.querySelector('.github-button');
+    return [work.hash, github.href, work.offsetTop === github.offsetTop];
+  });
+  assert.deepEqual(hero, ['#work', 'https://github.com/zeyadhost', true]);
+
+  // Changing the station without pressing play should never download a recording.
+  await activate('.radio .prev');
+  await activate('.radio .next');
+  assert.deepEqual(await tab.evaluate(() => performance.getEntriesByType('resource')
+    .filter(entry => entry.name.endsWith('.mp3')).map(entry => entry.name)), []);
+  // Start with a genuine keyboard gesture for browsers that block autoplay.
+  await tab.evaluate(() => document.querySelector('.radio .play').focus());
+  for (const type of ['keyDown', 'keyUp']) {
+    await tab.call('Input.dispatchKeyEvent', {
+      type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: type === 'keyDown' ? '\r' : '',
+    });
+  }
+  for (const file of ['ease-into-night', 'busted-jazz', 'level-1']) {
+    const playing = await tab.evaluate(async () => {
+      const player = document.querySelector('.radio audio');
+      const end = performance.now() + 5000;
+      while ((!player.currentTime || player.paused) && !player.error && performance.now() < end) {
+        await new Promise(resolve => setTimeout(resolve, 40));
+      }
+      const link = document.querySelector('.tuner a:not([hidden])');
+      return [player.currentSrc, player.currentTime > 0 && !player.paused, link.hostname];
+    });
+    assert.deepEqual(playing, [site.url + '/radio/' + file + '.mp3', true, 'freemusicarchive.org']);
+    if (file !== 'level-1') await activate('.radio .next');
+  }
+  await activate('.radio .play');
+  assert.equal(await tab.evaluate(() => document.querySelector('.radio audio').paused), true);
+
   await activate('#find-page');
   assert.equal(await tab.evaluate(() => document.activeElement.matches('#lookup input')), true);
   await tab.call('Input.insertText', {text:'kui'});
@@ -64,7 +100,7 @@ try {
   await tab.go(site.url + '/missing/nested/path/');
   assert.equal(await tab.evaluate(() => document.querySelector('main .keylink')?.pathname), '/');
   await tab.close();
-  console.log('ok — search, monitor, motion, piano, archive, lighting, viewer and 404 recovery');
+  console.log('ok — hero links, three recordings, search, monitor, motion, piano, archive, lighting, viewer and 404 recovery');
 } finally {
   await browser.close();
   site.close();

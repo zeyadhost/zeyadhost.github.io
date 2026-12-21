@@ -3,6 +3,7 @@ const {name, size=22} = Astro.props;
 const paths = {
   left: 'M15 5l-7 7 7 7',
   right: 'M9 5l7 7-7 7',
+  pixelDown: 'M10 2h4v12h2v-2h3V9h3v5h-3v3h-3v3h-2v2h-4v-2H8v-3H5v-3H2V9h3v3h3v2h2z',
   down: 'M12 3v17m-7-7 7 7 7-7',
   next: 'M3 12h17m-7-7 7 7-7 7',
   up: 'M12 21V4m-7 7 7-7 7 7',
@@ -21,7 +22,7 @@ const paths = {
   expand:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
   mail:'M2 5h20v14H2zM3 6l9 7 9-7',
 };
-const solid = ['play','pause','skip','prev','star','moon'].includes(name);
+const solid = ['play','pause','skip','prev','star','moon','pixelDown'].includes(name);
 ---
 <svg class={'icon i-'+name} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" fill={solid?'currentColor':'none'} stroke={solid?'none':'currentColor'} stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
   {name === 'github' ? <use href="/media/marks/github.svg#github" fill="currentColor" stroke="none" width="24" height="24"/> : <path d={paths[name]}/>}

@@ -20,7 +20,7 @@ open [127.0.0.1:3003](http://127.0.0.1:3003/). this serves `dist/` on loopback w
 - [projects.json](projects.json) holds local project pages in `work` and short archive links in `more`. keep published slugs stable. put project media under `media/p/<slug>/`. the first image opens a write-up. additional images can use `afterBlock` to appear after a numbered block in the body, counting from one.
 - [posts](posts) contains `YYYY-MM-DD-slug.md`. keep the original author and date. store images in `media/<slug>/`. [src/content.mjs](src/content.mjs) reads the trusted local files and builds the feed, sitemap, image sizes and reading times.
 - the “how i made it” lines stay out of published pages until `approved` is true. to preview them, use `PREVIEW=1 node build.mjs` and rebuild without that flag afterwards.
-- the [radio scores](src/music.js) and [synthesizer](src/radio-worker.js) generate audio locally on demand. the [playable octave](src/components/Instrument.astro) has its own audio controls. neither needs a media service or a sample pack.
+- the [radio playlist](src/components/Radio.astro) credits HoliznaCC0. [playback](src/music.js) fetches the [local recordings](public/radio) only after you press play. keep [track credits and licenses](research/assets.md#rooftop-radio) with any changes. the [playable octave](src/components/Instrument.astro) makes its own notes independently of the radio.
 - [research](research/README.md) includes the [route audit and comparisons](research/audit.md), [repository inventory](research/inventory.md) and [asset credits](research/assets.md).
 
 ## checks
@@ -34,7 +34,7 @@ WIDTHS=320,390,768,1440 node tests/smoke.mjs
 node tests/widgets.mjs
 ```
 
-the widget test covers keyboard search, the monitor, reduced motion, the piano, filtering, saved lighting, lightbox controls and 404 recovery. the smoke test always includes 360 and 1280 px. it runs against the built pages, checks the shared urls and prints external links for a separate live check.
+the widget test covers both hero links, the three radio tracks, keyboard search, the monitor, reduced motion, the piano, filtering, saved lighting, lightbox controls and 404 recovery. the smoke test always includes 360 and 1280 px. it runs against the built pages, checks the shared urls and prints external links for a separate live check.
 
 ## publishing
 

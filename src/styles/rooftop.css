@@ -10,19 +10,59 @@
 .sunset{background-image:url(/rooftop.webp)}
 .midnight{opacity:0;transition:opacity .85s ease-in-out;background-image:url(/midnight.webp)}
 [data-sky=night] .midnight{opacity:1}
-.greeting{position:absolute;z-index:2;left:max(7.6%,50% - 39rem);top:calc(var(--shift) + min(5.8vw,7.75rem))}
-.greeting h1{font-size:clamp(2.65rem,5.65vw,6.65rem);line-height:1.03;letter-spacing:-.025em;text-shadow:0 .064em var(--plum),0 .105em var(--shade);white-space:nowrap}
-.wave{display:block;width:fit-content;font:400 .41em/1.35 var(--hand);color:var(--gold);letter-spacing:0;transform:rotate(-5deg);text-shadow:0 .06em var(--shade);margin-bottom:.12em}
+.greeting{position:absolute;z-index:2;left:max(7.6%,50% - 39rem);top:calc(var(--shift) + min(4.8vw,6rem))}
+.greeting h1{font-size:clamp(3.45rem,7.65vw,8.6rem);line-height:.85;text-shadow:0 .034em #9b4759,0 .065em var(--on-gold);white-space:nowrap}
+.wave{display:block;width:fit-content;font:700 max(1.55rem,.4em)/1.05 var(--hand);color:var(--gold);letter-spacing:0;transform:rotate(-5deg);text-shadow:0 .06em var(--shade);margin-bottom:.16em}
 .period{color:var(--coral)}
 .greeting p{margin-top:clamp(1rem,1.5vw,1.8rem);font-size:clamp(1.1rem,1.62vw,1.75rem);line-height:1.32;font-weight:500;text-shadow:0 2px 3px var(--shade);width:min(33vw,35rem)}
-.greeting .actions{font-size:clamp(1rem,1.32vw,1.4rem);margin-top:clamp(1.15rem,1.8vw,1.875rem);gap:1.1rem}
-.greeting .icon-link{padding-inline:1rem;background:var(--shade);border:1px solid var(--rim);border-radius:.55rem;min-height:3rem}
+.greeting .actions{margin-top:clamp(1.15rem,1.8vw,1.875rem);gap:1.1rem}
+/* Two stepped frames keep the key edges sharp at every label width. */
+.greeting .actions a{
+  position:relative;isolation:isolate;justify-content:center;gap:.45em;
+  padding:0 .85em .12em;min-height:clamp(3.125rem,4vw,3.7rem);
+  font:400 clamp(1.5rem,2.05vw,2rem)/1 var(--pixel);text-decoration:none;
+  color:var(--label);filter:drop-shadow(0 3px var(--on-gold));
+  transition:transform .14s var(--ease),filter .14s ease;
+}
+.work-button{
+  --label:var(--on-gold);--rim:var(--on-gold);
+  --face:var(--gold);--bevel:#fff0ad;--side:var(--key);
+}
+.github-button{
+  --label:var(--ink);--rim:var(--paper);
+  --face:#292442;--bevel:#575276;--side:var(--deep);
+}
+.greeting .actions a::before,.greeting .actions a::after{
+  content:"";position:absolute;inset:0;z-index:-1;background:var(--rim);
+  clip-path:polygon(
+    0 8px,4px 8px,4px 4px,8px 4px,8px 0,
+    calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,
+    100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),
+    calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,
+    8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px)
+  );
+}
+.greeting .actions a::after{
+  inset:2px;background:var(--face);
+  box-shadow:inset 0 3px var(--bevel),inset 0 -5px var(--side);
+}
+.greeting .actions svg{width:.78em;height:.78em;flex:none}
+.greeting .actions a:focus-visible{outline:3px solid var(--mint);outline-offset:3px;box-shadow:0 0 0 7px var(--night)}
+@media (hover:hover){
+  .greeting .actions a:hover{transform:translateY(-2px);filter:drop-shadow(0 5px var(--on-gold)) brightness(1.1)}
+}
+.greeting .actions a:active{transform:translateY(3px);filter:none}
+.greeting .actions a:active::after{box-shadow:inset 0 2px var(--side)}
+@media(forced-colors:active){
+  .greeting .actions a{border:2px solid LinkText;filter:none}
+  .greeting .actions a::before,.greeting .actions a::after{display:none}
+}
 .starlight{overflow:clip}
 .starlight i{width:var(--scale);height:var(--scale);display:block;position:absolute;background:var(--gold);clip-path:polygon(40% 0,60% 0,60% 29%,72% 29%,72% 41%,100% 41%,100% 59%,72% 59%,72% 71%,60% 71%,60% 100%,40% 100%,40% 71%,28% 71%,28% 59%,0 59%,0 41%,28% 41%,28% 29%,40% 29%);opacity:.72}
 .meteor{position:absolute;left:57%;top:0;width:9%;height:2px;background:linear-gradient(90deg,var(--gold),transparent);opacity:0;transform-origin:left}
 #cat{position:absolute;left:68.4%;top:16%;width:16%;height:11.5%;min-height:44px;cursor:grab}
 #cat:active{cursor:grabbing}
-.dream,.meow{position:absolute;bottom:75%;left:-4%;color:var(--paper);font:700 clamp(1rem,1.4vw,1.65rem)/1.2 var(--pixel);text-shadow:0 2px var(--shade);transform:rotate(-12deg);white-space:nowrap}
+.dream,.meow{position:absolute;bottom:75%;left:-4%;color:var(--paper);font:400 clamp(1.2rem,1.75vw,2rem)/1.2 var(--pixel);text-shadow:0 2px var(--shade);transform:rotate(-12deg);white-space:nowrap}
 .dream span{display:inline-block;transform:translateY(-32%);font-size:1.16em}
 .dream span+span{transform:translateY(-58%);font-size:1.42em}
 .meow{background:var(--paper);color:var(--on-gold);padding:.55rem .85rem;border-radius:.6rem;box-shadow:0 4px var(--shade);text-shadow:none;font-size:1rem;display:none;left:-10%;bottom:97%;transform:rotate(-3deg)}
@@ -30,7 +70,7 @@
 #cat.purring .meow{display:block}
 #cat.purring .dream{display:none}
 .monitor{position:absolute;left:62.66%;top:33.45%;width:22.92%;height:32.35%;border-radius:4%;isolation:isolate}
-.glass{display:grid;grid-template-rows:minmax(0,1fr) 20%;height:100%;place-items:center;overflow:clip;border-radius:4%;background:var(--screen);color:var(--ink);text-decoration:none;font:700 clamp(.9rem,1.3vw,1.5rem)/1 var(--pixel);clip-path:polygon(0 0,78% 0,79% 5%,80% 7%,82% 8%,84% 7%,86% 0,100% 0,100% 100%,0 100%)}
+.glass{display:grid;grid-template-rows:minmax(0,1fr) 20%;height:100%;place-items:center;overflow:clip;border-radius:4%;background:var(--screen);color:var(--ink);text-decoration:none;font:400 clamp(1.12rem,1.75vw,1.85rem)/1 var(--pixel);clip-path:polygon(0 0,78% 0,79% 5%,80% 7%,82% 8%,84% 7%,86% 0,100% 0,100% 100%,0 100%)}
 .glass:focus-visible{outline-offset:-4px}
 .glass img{height:100%;width:100%;object-fit:contain;background:var(--screen)}
 .glass::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 2px,var(--darken) 2px 3px);opacity:.28;box-shadow:inset 0 0 14px var(--shade)}
@@ -43,9 +83,13 @@
 .record{position:relative;display:block;width:3.1rem;aspect-ratio:1;border-radius:50%;background:radial-gradient(var(--deep) 7%,var(--coral) 8% 27%,transparent 28%),conic-gradient(transparent 25%,var(--rim),transparent 44% 74%,var(--rim),transparent 94%),repeating-radial-gradient(var(--deep) 1px,var(--jar) 2px,var(--deep) 3px);box-shadow:0 0 0 2px var(--deep)}
 .volume-toggle{border-radius:50%}
 .volume-toggle:hover{outline:2px solid var(--coral);outline-offset:3px}
-.tuner{display:grid;gap:.2rem}
-.tuner strong{font:700 1.15rem/1.1 var(--pixel);color:var(--gold)}
-.track{color:var(--ink)}
+.tuner{width:8.5rem}
+.tuner a{display:grid;align-content:center;gap:.2rem;min-height:44px;line-height:1.2;text-decoration:none}
+.tuner a:hover .track{color:var(--mint)}
+.tuner span{display:flex;align-items:center;gap:.26rem;color:var(--ink);font-size:.96rem}
+.tuner span svg{color:var(--gold)}
+.radio-error{position:absolute;inset:auto 0 calc(100% + .7rem);padding:.7rem 1rem;background:var(--panel);border-radius:.5rem;color:var(--ink)}
+.tuner strong{font:400 1.45rem/1 var(--pixel);color:var(--gold);text-transform:lowercase}
 .deck,.deck button{display:flex;align-items:center;justify-content:center}
 .deck button{width:44px;height:44px;border-radius:50%}
 .deck .play{background:var(--gold);color:var(--on-gold)}
@@ -61,25 +105,24 @@
 @media (max-width:68rem){
  .greeting{left:5%;top:calc(var(--shift) + 3.4vw)}
  .greeting p{width:41vw}.greeting .actions{margin-top:1.15rem}
- .radio{left:5%;gap:.62rem;padding:.55rem .7rem}.tuner strong{font-size:1rem}
+ .radio{left:5%;gap:.62rem;padding:.55rem .7rem}.tuner{width:7.5rem}.tuner strong{font-size:1.3rem}
  .record{width:2.75rem}
- .glass{font-size:.9rem}
+ .glass{font-size:1.16rem}
  .monitor button{width:23%;align-items:end;padding-bottom:2%}
  .monitor .icon{width:18px;height:18px}
 }
 @media (min-width:47.01rem) and (max-width:56rem){
  .rooftop{--shift:7rem}
  .greeting{top:5.85rem}.greeting p{margin-top:.8rem}.greeting .actions{margin-top:.85rem}
- .glass{font-size:.8rem}
+ .glass{font-size:1.02rem}
  .radio{bottom:.5rem}
 }
 @media(max-width:47rem){
- .rooftop{--shift:clamp(20.75rem,78vw,23rem);padding-bottom:3rem}
- .greeting{top:8.25rem;left:var(--pad);right:var(--pad)}
- .greeting h1{font-size:clamp(2.05rem,11.26vw,4.5rem)}
+ .rooftop{--shift:clamp(21.25rem,78vw,25rem);padding-bottom:3rem}
+ .greeting{top:7.9rem;left:var(--pad);right:var(--pad)}
+ .greeting h1{font-size:clamp(2.8rem,15.65vw,6rem)}
  .greeting p{width:min(100%,26rem);font-size:clamp(1.06rem,4.7vw,1.3rem);margin-top:1rem}
- .greeting .actions{gap:.75rem;margin-top:1rem;font-size:1rem}
- .greeting .keylink{padding:.75rem 1rem}
+ .greeting .actions{gap:.75rem;margin-top:1rem}
  /* Crop the sky to the rightmost 100/190 of the landscape and reproject its controls. */
  .panorama{aspect-ratio:100/95}
  .art{background-size:190% 100%;background-position:right}
@@ -88,16 +131,16 @@
  .art{mask-image:linear-gradient(transparent,black 14%,black 89%,transparent)}
  .dream,.meow{left:-15%}
  .radio{bottom:0;left:50%;transform:translateX(-50%);width:min(calc(100% - 2.5rem),23rem);justify-content:space-between;gap:0}
- .monitor .glass{font-size:clamp(.78rem,3.4vw,1rem)}
+ .monitor .glass{font-size:clamp(1rem,4.4vw,1.5rem)}
  .monitor button{align-items:center;bottom:calc(10% - 22px);background:radial-gradient(ellipse at center,var(--screen) 38%,transparent 43%)}
  .monitor .back{left:-1px}.monitor .forward{right:-1px}
 }
-@media (max-width:23rem){
+@media (max-width:23.375rem){
  .greeting .actions{gap:.55rem}
- .greeting :is(.keylink,.icon-link){font-size:.95rem;padding-inline:.8rem}
+ .greeting .actions a{padding-inline:.8rem;gap:.4rem;font-size:1.35rem}
  .radio{padding:.55rem .4rem;width:calc(100% - 1.75rem)}
- .tuner strong{font-size:.86rem}.track{font-size:.86rem}
- .monitor .glass{font-size:.68rem}
+ .tuner{width:6.1rem}.tuner strong{font-size:1.05rem}.tuner span{font-size:.83rem}
+ .monitor .glass{font-size:.9rem}
 }
 @media (prefers-reduced-motion:no-preference){
  .wave{animation:wave-in .55s var(--ease) both}

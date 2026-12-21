@@ -1,0 +1,36 @@
+---
+import Icon from './Icon.astro';
+// Full titles, track pages and CC0 documentation are in research/assets.md.
+const playlist = [
+  ['Ease into Night', 'ease-into-night', 'public-domain-lofi/ease-into-night-lofi-relax-chill'],
+  ['Busted Jazz', 'busted-jazz', 'lo-fi-and-chill/busted-jazz'],
+  ['Level 1', 'level-1', 'chiptunes/level-1-2'],
+];
+---
+<aside hidden class="radio" aria-label="rooftop radio">
+  <audio preload="none"></audio>
+  <button class="volume-toggle" aria-label="radio volume" aria-expanded="false" aria-controls="volume-panel" title="volume">
+    <span class="record"></span>
+  </button>
+  <div class="tuner" aria-live="polite" aria-atomic="true">
+    {playlist.map(([title,file,path],index)=>
+      <a hidden={index!==0} data-file={'/radio/'+file+'.mp3'} href={'https://freemusicarchive.org/music/holiznacc0/'+path+'/'}
+        title={title+' by HoliznaCC0 on Free Music Archive · CC0'} target="_blank" rel="noopener noreferrer">
+        <strong class="track">{title}</strong>
+        <span>HoliznaCC0 <Icon name="out" size={14}/></span>
+      </a>
+    )}
+  </div>
+  <div class="deck">
+    <button class="prev" aria-label="previous track"><Icon name="prev" size={19}/></button>
+    <button class="play" aria-label="play radio"><Icon name="play" size={22}/><Icon name="pause"/></button>
+    <button class="next" aria-label="next track"><Icon name="skip" size={19}/></button>
+  </div>
+  <div id="volume-panel" hidden>
+    <label>volume <input aria-label="radio volume" type="range" min="0" max="100" value="55"/></label>
+    <output>55%</output>
+  </div>
+  <div class="playhead" aria-hidden="true"></div>
+  <p class="radio-error" hidden role="status">couldn’t play this track. try the next one.</p>
+</aside>
+<script src="../music.js"></script>

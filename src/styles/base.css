@@ -1,13 +1,13 @@
 /* Hallmark · v2.0.0 · theme: custom · genre: editorial · hero: balance · signature: a switchable rooftop · nav: signature and links · imagery: original pixel scenery and actual project captures · posture: tactile */
 /* Hallmark · pre-emit critique: P5 H4 E4 S5 R3 V4 · weakest: restraint, limited motion to scene cues and controls. */
 @font-face{font-family:Familjen;src:url('/fonts/familjen.woff2') format('woff2');font-weight:400 700;font-display:optional}
-@font-face{font-family:Pixelify;src:url('/fonts/pixelify.woff2') format('woff2');font-weight:700;font-display:optional}
-@font-face{font-family:Mansalva;src:url('/fonts/mansalva.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'Jersey 20';src:url('/fonts/jersey-20.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Caveat;src:url('/fonts/caveat.woff2') format('woff2');font-weight:700;font-display:swap}
 :root {
   --sans: Familjen, sans-serif;
-  --pixel: Pixelify, monospace;
+  --pixel: 'Jersey 20', Familjen, sans-serif;
   --mono: ui-monospace, monospace;
-  --hand: Mansalva, cursive;
+  --hand: Caveat, cursive;
   --bg:#100e21; --ink:#fff3df; --soft:#c6c4df; --muted:#aaa9c7;
   --gold:#ffcd77; --coral:#ff926d; --mint:#88edd1; --plum:#643057;
   --panel:#1e1c36; --edge:#494460; --key:#bd633e; --on-gold:#23172d;
@@ -28,9 +28,9 @@ html{font:450 100%/1.5 var(--sans);color:var(--ink);background:var(--bg);-webkit
 body{font-size:1.125rem;background:var(--bg)}
 h1,h2,h3,p,ul,ol,figure,pre,dl,dd{margin:0}
 h1,h2,h3{min-width:0;overflow-wrap:break-word;line-height:1.06;text-wrap:balance}
-h1,h2{font-family:var(--pixel);font-weight:700;letter-spacing:-.035em}
+h1,h2{font-family:var(--pixel);font-weight:400;letter-spacing:normal}
 h1{font-size:clamp(2.25rem,5.2vw,5rem)}
-h2{font-size:clamp(2rem,4.1vw,3.75rem)}
+h2{font-size:clamp(2.4rem,4.6vw,4.375rem)}
 h3{font-size:clamp(1.65rem,3.25vw,3rem);letter-spacing:-.04em}
 ul{padding:0;list-style:none}
 p{max-width:58ch;text-wrap:pretty;overflow-wrap:anywhere}
@@ -55,7 +55,7 @@ main:focus{outline:0}
 .mast a,.utilities button,.foot a,.foot button,.actions a,.actions button,.icon-link,.keylink,#lookup button,#lookup a,summary{display:inline-flex;gap:.5rem;align-items:center;min-height:44px;min-width:44px}
 .mast a,.foot a,.foot button,.icon-link,.keylink{text-decoration:none;color:var(--ink)}
 .mast a:hover,.mast a[aria-current],.foot :is(a,button):hover,.icon-link:hover{color:var(--gold)}
-.brand img{width:6rem;filter:invert(1)}
+.brand span{font:700 3.25rem/1 var(--hand);transform:rotate(-6deg)}
 .mast nav{position:absolute;left:50%;transform:translateX(-50%);gap:clamp(1rem,3vw,3.25rem)}
 .mast nav a{position:relative;justify-content:center}
 .mast nav a::before{content:'';position:absolute;bottom:.1rem;left:35%;width:30%;height:3px;background:var(--coral);transform:scaleX(0);transition:transform .24s var(--ease)}
@@ -96,14 +96,14 @@ html:has(dialog[open]){overflow-y:hidden}
  :root{--width:calc(100% - 2.5rem);--pad:1.25rem}
  .mast{width:var(--width);height:7.4rem;flex-wrap:wrap;align-content:center}
  .mast nav{position:static;transform:none;order:3;width:100%;justify-content:space-between;gap:.4rem}
- .brand img{width:5.25rem}
+ .brand span{font-size:2.875rem}
  .clock{font-size:.88rem;margin:0 .2rem 0 0}
  .clock svg{display:none}
  .foot{gap:0 1rem}.foot a:first-child{width:100%}
  .heading{gap:.35rem}
  .actions{gap:.45rem 1rem}
 }
-@media(max-width:22rem){.brand img{width:4.75rem}.clock{font-size:.8rem}.utilities button{min-width:44px}}
+@media(max-width:22rem){.brand span{font-size:2.5rem}.clock{font-size:.8rem}.utilities button{min-width:44px}}
 @media(prefers-reduced-motion:no-preference){
  :root:not([data-motion=still]){scroll-behavior:smooth}
  [data-arrive].arriving:not(:focus-within,:target){animation:arrive .64s var(--ease)}

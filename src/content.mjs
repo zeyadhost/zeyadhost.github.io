@@ -9,7 +9,7 @@ const SITE_NAME = 'zeyad';
 const AUTHOR = 'Zeyad Bekhet';
 const HOME_TITLE = 'Zeyad Bekhet | operating systems, emulators and circuit boards';
 const HOME_DESCRIPTION = 'I’m Zeyad, a developer from Egypt. Explore kui, my experimental Rust OS, run early iPhone apps in Cupertab or see how I tested PicoGB on a Sprig.';
-const HOME_IMAGE = `${SITE_URL}/media/share/home.jpg?v=4`;
+const HOME_IMAGE = `${SITE_URL}/media/share/home.jpg?v=5`;
 const HOME_IMAGE_ALT = 'Zeyad Bekhet’s illustrated rooftop with Cairo at dusk and kui on a CRT monitor.';
 const SAME_AS = ['https://github.com/zeyadhost', 'https://x.com/zeyadhost'];
 const HOME_EMBED = {
