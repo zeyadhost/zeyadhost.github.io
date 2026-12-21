@@ -7,7 +7,7 @@ export const SITE_URL = (process.env.SITE_URL || 'https://zeyad.is-a.dev').repla
 const PREVIEW = process.env.PREVIEW === '1';
 const SITE_NAME = 'zeyad';
 const AUTHOR = 'Zeyad Bekhet';
-const HOME_TITLE = 'Zeyad Bekhet | operating systems, emulators and circuit boards';
+const HOME_TITLE = 'zeyad';
 const HOME_DESCRIPTION = 'I’m Zeyad, a developer from Egypt. Explore kui, my experimental Rust OS, run early iPhone apps in Cupertab or see how I tested PicoGB on a Sprig.';
 const HOME_IMAGE = `${SITE_URL}/media/share/home.jpg?v=5`;
 const HOME_IMAGE_ALT = 'Zeyad Bekhet’s illustrated rooftop with Cairo at dusk and kui on a CRT monitor.';

@@ -1,15 +1,17 @@
 ---
 import Layout from '../components/Layout.astro';
+import Flight from '../components/Flight.astro';
 import Icon from '../components/Icon.astro';
 import '../styles/reading.css';
 ---
 <Layout title="email — zeyad bekhet" description="Get in touch with Zeyad Bekhet." noindex>
   <section class="letter">
+    <Flight/>
     <div class="wrap">
       <h1>say hi<span>.</span></h1>
       <div class="mail">
         <a href="mailto:zeyadhost@duck.com">zeyadhost@duck.com</a>
-        <button hidden class="copy" aria-label="copy email address" title="copy email address"><Icon name="copy"/></button>
+        <button hidden class="copy keycap compact" aria-label="copy email address" title="copy email address"><Icon name="copy"/></button>
       </div>
       <span class="notice" role="status"></span>
     </div>

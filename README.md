@@ -16,7 +16,8 @@ open [127.0.0.1:3003](http://127.0.0.1:3003/). this serves `dist/` on loopback w
 
 ## editing
 
-- [src/pages](src/pages) defines the routes. [Layout](src/components/Layout.astro) shares the header, quick find, metadata and footer. [Rooftop](src/components/Rooftop.astro) holds the four monitor channels. keep their artwork and controls aligned when changing the scene.
+- [src/pages](src/pages) defines the routes. [Layout](src/components/Layout.astro) shares the header, quick find, metadata and footer. [Rooftop](src/components/Rooftop.astro) holds the four monitor channels. its glass opens a zoomed view with swipe and arrow key controls. the project link works without javascript.
+- [controls.css](src/styles/controls.css) styles action links and keycap buttons. [Flight](src/components/Flight.astro) lines up the animated paper trail with the nile illustration on the home and email pages. [badge sources](research/credentials.md) pair the certificate images with their public records.
 - [projects.json](projects.json) holds local project pages in `work` and short archive links in `more`. keep published slugs stable. put project media under `media/p/<slug>/`. the first image opens a write-up. additional images can use `afterBlock` to appear after a numbered block in the body, counting from one.
 - [posts](posts) contains `YYYY-MM-DD-slug.md`. keep the original author and date. store images in `media/<slug>/`. [src/content.mjs](src/content.mjs) reads the trusted local files and builds the feed, sitemap, image sizes and reading times.
 - the “how i made it” lines stay out of published pages until `approved` is true. to preview them, use `PREVIEW=1 node build.mjs` and rebuild without that flag afterwards.
@@ -34,7 +35,7 @@ WIDTHS=320,390,768,1440 node tests/smoke.mjs
 node tests/widgets.mjs
 ```
 
-the widget test covers both hero links, the three radio tracks, keyboard search, the monitor, reduced motion, the piano, filtering, saved lighting, lightbox controls and 404 recovery. the smoke test always includes 360 and 1280 px. it runs against the built pages, checks the shared urls and prints external links for a separate live check.
+the widget test covers both hero links, the three radio tracks, keyboard search, the monitor zoom and focus return, certificate images, reduced motion, the piano, filtering, saved lighting, lightbox controls and 404 recovery. the smoke test always includes 360 and 1280 px. it runs against the built pages, checks the shared urls and prints external links for a separate live check.
 
 ## publishing
 

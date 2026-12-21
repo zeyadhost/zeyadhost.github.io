@@ -3,8 +3,9 @@
 .spread{display:grid;align-items:center;gap:var(--gap);padding-bottom:clamp(3.5rem,7vw,7rem);border-bottom:1px solid var(--edge)}
 .spread.illustrated{grid-template-columns:1fr 1.24fr}
 .spread>*{min-width:0}
-.spread .actions:has(a:nth-child(4)){display:grid;grid-template-columns:repeat(2,max-content);gap:.6rem 1.6rem}
-@media(max-width:24rem){.spread .actions:has(a:nth-child(4)){gap:.4rem .85rem;font-size:1rem}}
+.spread .actions:has(a:nth-child(4)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:24rem}
+@media(min-width:24.01rem){.spread .actions:has(a:nth-child(4)) a{padding-inline:.38em;gap:.3em;font-size:1.3rem}}
+@media(max-width:24rem){.spread .actions a{padding-inline:.28em;gap:.25em;font-size:1.16rem}}
 .spread .meta{margin:0 0 1rem}
 .spread .meta span{color:var(--mint)}
 .spread h1{font-size:clamp(2.5rem,5vw,5rem);line-height:1;hyphens:auto}
@@ -42,7 +43,6 @@ figcaption{padding-top:.8rem}
 .turn [rel=next]{margin-left:auto;text-align:right}
 .turn svg{flex-shrink:0}
 .letter{isolation:isolate;min-height:clamp(34rem,48vw,57rem);position:relative;padding-top:clamp(2.5rem,7vw,7rem)}
-.letter:before{content:'';position:absolute;inset:0;z-index:-1;background:bottom right / cover no-repeat url(/nile.webp);mask-image:linear-gradient(transparent,#0006 38%,black 58% 95%,transparent)}
 .letter h1,.lost h1{font-size:clamp(3.5rem,7vw,7rem);margin-bottom:1.2rem}
 .letter h1 span,.lost h1 span{color:var(--gold)}
 .letter .notice{display:block;margin-top:.8rem}
@@ -50,8 +50,6 @@ figcaption{padding-top:.8rem}
 .lost pre{color:var(--mint);font:clamp(.72rem,2vw,1rem)/1.06 var(--mono);max-width:100%;overflow:auto}
 #lightbox{background:var(--night);border:1px solid var(--edge);border-radius:.85rem;color:var(--ink);width:min(94vw,80rem);max-width:none;padding:.5rem 1rem}
 #lightbox form,.lightbox-controls{display:flex;align-items:center;justify-content:space-between;gap:.7rem}
-#lightbox button{min-width:44px;height:44px;display:grid;place-items:center}
-#lightbox button:hover{color:var(--gold)}
 #lightbox img{margin:auto;width:auto;max-height:70svh}
 .lightbox-controls p{padding-block:1rem;font-size:1rem;margin-inline:auto;text-align:center}
 @media(max-width:56rem){
@@ -59,7 +57,6 @@ figcaption{padding-top:.8rem}
   .spread{gap:2.25rem}
   .capture img{max-height:none}
   .letter{min-height:calc(18rem + 70vw)}
-  .letter:before{background-size:143% auto;mask-image:linear-gradient(transparent 38%,black 65% 95%,transparent)}
   .turn{flex-direction:column}
 }
 @media(max-width:26rem){

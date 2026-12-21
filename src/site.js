@@ -70,7 +70,7 @@ dialog.addEventListener('click', e=>{
 document.addEventListener('keydown', e=>{
   if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k') {
     e.preventDefault();
-    dialog.open ? dialog.close() : show();
+    if (!document.querySelector('dialog[open]:not(#lookup)')) dialog.open ? dialog.close() : show();
     return;
   }
   if (!dialog.open) return;

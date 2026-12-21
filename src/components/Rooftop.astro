@@ -31,15 +31,28 @@ const stars = [[7,15],[18,8],[30,10],[40,16],[54,11],[49,30],[65,8],[55,39],[36,
       <span class="dream" aria-hidden="true">z<span>z</span><span>z</span></span>
       <span class="meow" role="status"></span>
     </button>
-    <div class="monitor" role="group" aria-label="project viewer" data-channels={JSON.stringify(channels)}>
-      <a href={channels[0].href} class="glass" title="open project">
-        <img src={channels[0].src} width={channels[0].width} height={channels[0].height} alt={channels[0].alt} fetchpriority="high" />
-        <span aria-live="polite">{channels[0].title}</span>
-      </a>
-      <button hidden class="back" aria-label="previous project"><Icon name="left"/></button>
-      <button hidden class="forward" aria-label="next project"><Icon name="right"/></button>
-    </div>
+    <a class="monitor glass" href={channels[0].href} data-channels={JSON.stringify(channels)}>
+      <img src={channels[0].src} width={channels[0].width} height={channels[0].height} alt={channels[0].alt} fetchpriority="high"/>
+      <span><b>{channels[0].title}</b><Icon name="expand" size={18}/></span>
+    </a>
   </div>
   <Radio/>
 </section>
+<dialog id="project-tv" aria-label="rooftop projects">
+  <button class="keycap compact zoom-out" aria-label="zoom out"><Icon name="close"/></button>
+  <div class="zoom-scene">
+    <div class="glass">
+      <img src={channels[0].src} width={channels[0].width} height={channels[0].height} alt={channels[0].alt} draggable="false"/>
+      <span aria-live="polite" aria-atomic="true">
+        <b>{channels[0].title}</b>
+        <small>1 / {channels.length}</small>
+      </span>
+    </div>
+  </div>
+  <div class="tv-controls">
+    <button class="keycap compact back" aria-label="previous project" aria-keyshortcuts="ArrowLeft"><Icon name="left"/></button>
+    <a class="keycap primary" href={channels[0].href} autofocus>open project <Icon name="next"/></a>
+    <button class="keycap compact forward" aria-label="next project" aria-keyshortcuts="ArrowRight"><Icon name="right"/></button>
+  </div>
+</dialog>
 <script src="../rooftop.js"></script>

@@ -3,14 +3,14 @@ import Icon from './Icon.astro';
 ---
 <dialog id="lightbox" aria-label="project captures">
   <form method="dialog">
-    <a class="icon-link" href="/" target="_blank">full size <Icon name="out" size={16}/></a>
-    <button aria-label="close" autofocus><Icon name="close"/></button>
+    <a class="keycap" href="/" target="_blank">full size <Icon name="out" size={16}/></a>
+    <button class="keycap compact" aria-label="close" autofocus><Icon name="close"/></button>
   </form>
   <div class="image-stage"></div>
   <div class="lightbox-controls">
-    <button aria-label="previous image"><Icon name="left"/></button>
+    <button class="keycap compact" aria-label="previous image"><Icon name="left"/></button>
     <p aria-live="polite"></p>
-    <button aria-label="next image"><Icon name="right"/></button>
+    <button class="keycap compact" aria-label="next image"><Icon name="right"/></button>
   </div>
 </dialog>
 <script>

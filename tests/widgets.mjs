@@ -19,7 +19,7 @@ try {
   }, selector);
   const key = async (key, code=key) => {
     for (const type of ['keyDown','keyUp']) {
-      await tab.call('Input.dispatchKeyEvent', { type, key, code, windowsVirtualKeyCode: { Escape:27, ArrowDown:40, ArrowRight:39, w:87 }[key] });
+      await tab.call('Input.dispatchKeyEvent', { type, key, code, windowsVirtualKeyCode: { Escape:27, ArrowDown:40, ArrowLeft:37, ArrowRight:39, w:87 }[key] });
     }
   };
 
@@ -67,18 +67,26 @@ try {
   await key('Escape');
   assert.equal(await tab.evaluate(() => document.activeElement.id), 'find-page');
 
+  assert.deepEqual(await tab.evaluate(async () => {
+    const badges = [...document.querySelectorAll('.credentials a img')];
+    await Promise.all(badges.map(image=>{ image.loading = 'eager'; return image.decode(); }));
+    return [document.title, new Set(badges.map(image=>image.src)).size, !!document.querySelector('.patches,.signature')];
+  }), ['zeyad', 7, false]);
+  await activate('#lights');
+  await activate('.monitor');
+  assert.equal(await tab.evaluate(() => document.activeElement.matches('#project-tv[open] .tv-controls a')), true);
+  await activate('.forward');
   const channel = await tab.evaluate(async () => {
-    document.querySelector('#lights').click();
-    document.querySelector('.forward').click();
-    const screen = document.querySelector('.glass');
-    const end = performance.now() + 3000;
-    while (screen.pathname === '/p/kui/' && performance.now() < end) {
-      await new Promise(resolve => setTimeout(resolve, 25));
-    }
-    await screen.querySelector('img').decode();
-    return [screen.pathname, screen.querySelector('img').naturalWidth > 0, document.getAnimations().length];
+    const screen = document.querySelector('.monitor');
+    const link = document.querySelector('.tv-controls a');
+    await Promise.all([...document.querySelectorAll('.glass img')].map(img => img.decode()));
+    return [screen.querySelector('b').textContent, link.pathname, screen.querySelector('img').naturalWidth > 0, document.getAnimations().length];
   });
-  assert.deepEqual(channel, ['/p/picogb/', true, 0]);
+  assert.deepEqual(channel, ['picogb', '/p/picogb/', true, 0]);
+  await key('ArrowLeft');
+  assert.equal(await tab.evaluate(() => document.querySelector('.tv-controls a').pathname), '/p/kui/');
+  await key('Escape');
+  assert.equal(await tab.evaluate(() => !document.querySelector('#project-tv').open && document.activeElement.matches('.monitor')), true);
 
   await tab.evaluate(() => document.querySelector('.key[data-key="A"]').focus());
   await key('ArrowRight');

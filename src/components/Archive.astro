@@ -6,11 +6,6 @@ const entries=[
   ...work.map(p=>({name:p.name,href:'/p/'+p.slug+'/',line:p.index,links:p.links.filter(l=>['try it','source','open terminal','listen to the takes','boot guide'].includes(l.label))})),
   ...more,
 ].sort((a,b)=>a.name.localeCompare(b.name,'en'));
-const patches=[
-  ['kicad mcp pro','keep inner copper layers on save','https://github.com/oaslananka/kicad-mcp-pro/pull/1716'],
-  ['boredos','free up process slots','https://github.com/BoredOS/BoredOS/pull/16'],
-  ['pi mcp adapter','find the npm cache on windows','https://github.com/nicobailon/pi-mcp-adapter/pull/201'],
-];
 ---
 <section id="more" class="wrap block" aria-labelledby="archive-title">
   <div class="heading">
@@ -28,11 +23,7 @@ const patches=[
       </div>
     </li>)}
   </ul>
-  <button class="more-projects" hidden aria-controls="projects" aria-expanded="false">show all {entries.length} projects <Icon name="down" size={17}/></button>
-</section>
-<section class="wrap block patches" aria-labelledby="patches">
-  <div><h2 id="patches">patches</h2><p>little things i fixed in other people’s projects.</p></div>
-  <ul>{patches.map(([name,description,url])=><li><a href={url}><strong>{name}</strong> <span>{description}</span><Icon name="out" size={17}/></a></li>)}</ul>
+  <button class="more-projects keycap" hidden aria-controls="projects" aria-expanded="false">show all {entries.length} projects <Icon name="down" size={17}/></button>
 </section>
 <script>
   const input = document.querySelector<HTMLInputElement>('#filter')!;

@@ -13,12 +13,14 @@ The [kui mark](https://github.com/zeyadhost/kui-website/blob/9bdd282712b0c9224e1
 
 ## Portfolio art and type
 
-- The About section retains the original [Verispeed silkscreen signature](https://github.com/zeyadhost/verispeed/blob/a866c24c71ac85d4409257bf206579a2c577abd8/pcb-v2/silkscreen-art/zeyad_signature.svg), under [MIT](https://github.com/zeyadhost/verispeed/blob/a866c24c71ac85d4409257bf206579a2c577abd8/LICENSE). The [license](../media/p/verispeed/LICENSE) accompanies the board images. The [browser keyboard](../src/components/Instrument.astro) is drawn in CSS. Its oscillator and oscilloscope use Web Audio. The [clock](../src/site.js) formats the viewer’s current instant in Africa/Cairo.
+- The [Verispeed license](../media/p/verispeed/LICENSE) accompanies the board images. The [browser keyboard](../src/components/Instrument.astro) is drawn in CSS. Its oscillator and oscilloscope use Web Audio. The [clock](../src/site.js) formats the viewer’s current instant in Africa/Cairo.
 - The [dusk](../public/rooftop.webp), [midnight](../public/midnight.webp) and [Nile](../public/nile.webp) illustrations were generated for this design using OpenAI image generation and compressed to WebP. The imagined rooftop, skyline, CRT and cat are scenery. The CRT screen in [the opening](../src/components/Rooftop.astro) overlays actual project captures. All the desktop, device, app and board images in the write-ups come from the sources below or the kui register above.
 - [Section sprites](../src/components/Sprite.astro) and [interface paths](../src/components/Icon.astro) are inline SVG. The [radio](../src/components/Radio.astro) uses [recordings from Free Music Archive](#rooftop-radio).
-- [Jersey 20](https://github.com/scfried/soft-type-jersey) is the pixel display face for titles, the monitor, radio and opening buttons. The [Latin WOFF2](https://cdn.jsdelivr.net/npm/@fontsource/jersey-20@5.3.1/files/jersey-20-latin-400-normal.woff2) comes from Fontsource 5.3.1. The [license](../fonts/Jersey-20-OFL.txt) is from [Google Fonts](https://github.com/google/fonts/blob/main/ofl/jersey20/OFL.txt).
+- [Jersey 20](https://github.com/scfried/soft-type-jersey) is the pixel display face for titles, the monitor, radio and [shared button styles](../src/styles/controls.css). The [Latin WOFF2](https://cdn.jsdelivr.net/npm/@fontsource/jersey-20@5.3.1/files/jersey-20-latin-400-normal.woff2) comes from Fontsource 5.3.1. The [license](../fonts/Jersey-20-OFL.txt) is from [Google Fonts](https://github.com/google/fonts/blob/main/ofl/jersey20/OFL.txt).
 - The header name, greeting and handwritten notes use [Caveat](https://github.com/googlefonts/caveat) Bold with a [lowercase subset](https://fonts.googleapis.com/css2?family=Caveat:wght@700&text=abcdefghijklmnopqrstuvwxyz0123456789%2C.%21%3F%27%E2%80%99%20%26%2B%2D) and [OFL notice](../fonts/Caveat-OFL.txt). [Familjen Grotesk](https://github.com/Familjen-Sthlm/Familjen-Grotesk) came from the local Taste bundle with its [OFL notice](../fonts/Familjen-OFL.txt). All three load from local files.
-- The [sleeping cat favicon](../favicon.svg) is an original 16 × 16 pixel drawing based on the rooftop cat. The [ICO](../favicon.ico) includes 16, 32, 48 and 64 px renders. The [Apple touch icon](../apple-touch-icon.png) puts the same cat on a solid background at 180 px.
+- The [tab icon](../favicon.svg) is an original 16 × 16 pixel drawing of a gold key with a lowercase z. The [ICO](../favicon.ico) includes 16, 32, 48 and 64 px renders. The [Apple touch icon](../apple-touch-icon.png) puts the same key on a solid background at 180 px.
+- The [paper plane animation](../src/components/Flight.astro) traces the dots and folds in the Nile illustration. It uses the same coordinates in both scenes and stops for reduced motion.
+- [Certificate sources](credentials.md) document the five Cisco badges and HackerRank’s two skill levels. Each badge links to the issuer’s verification page.
 - The [GitHub mark](https://github.com/zeyadhost/zeyadhost.github.io/blob/52c36c15e9ea0f7f35ec32c5688291fa7fe5611b/media/marks/github.svg) and [404 artwork](https://github.com/zeyadhost/zeyadhost.github.io/blob/52c36c15e9ea0f7f35ec32c5688291fa7fe5611b/404.html) were present in the previous portfolio. The [ASCII drawing](../src/door.txt) retains its original wording.
 - [Social images](../media/share) are rendered by the [local Chromium script](../tools/share-images.mjs) from the rooftop and kui desktop, project thumbnail, post illustration or text. Screens in [review](../review) are Chromium screenshots from the previous deployment and this branch. The filenames identify each route, width and theme. Neither research nor review is in the [Pages artifact](../.github/workflows/deploy.yml).
 
@@ -76,15 +78,12 @@ Checked the outbound HTTPS links in the rendered HTML on 21 December 2026. HTTP 
 - [freemusicarchive.org/music/holiznacc0/public-domain-lofi/ease-into-night-lofi-relax-chill/](https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/ease-into-night-lofi-relax-chill/) · 200
 - [freemusicarchive.org/music/holiznacc0/lo-fi-and-chill/busted-jazz/](https://freemusicarchive.org/music/holiznacc0/lo-fi-and-chill/busted-jazz/) · 200
 - [freemusicarchive.org/music/holiznacc0/chiptunes/level-1-2/](https://freemusicarchive.org/music/holiznacc0/chiptunes/level-1-2/) · 200
-- [github.com/BoredOS/BoredOS/pull/16](https://github.com/BoredOS/BoredOS/pull/16) · 200
 - [github.com/coldsofthardware](https://github.com/coldsofthardware) · 200
 - [github.com/coldsofthardware/l4d2-reconstruction](https://github.com/coldsofthardware/l4d2-reconstruction) · 200
 - [github.com/coldsofthardware/l4d2-reconstruction/blob/linux-togl-replacement/docs/LINUX_TOGL_INVENTORY.md](https://github.com/coldsofthardware/l4d2-reconstruction/blob/linux-togl-replacement/docs/LINUX_TOGL_INVENTORY.md) · 200
 - [github.com/coldsofthardware/portal2-reconstruction](https://github.com/coldsofthardware/portal2-reconstruction) · 200
 - [github.com/coldsofthardware/portal2-reconstruction/releases/tag/v0.1](https://github.com/coldsofthardware/portal2-reconstruction/releases/tag/v0.1) · 200
 - [github.com/coldsofthardware/portal2-reconstruction/releases/tag/v0.3](https://github.com/coldsofthardware/portal2-reconstruction/releases/tag/v0.3) · 200
-- [github.com/nicobailon/pi-mcp-adapter/pull/201](https://github.com/nicobailon/pi-mcp-adapter/pull/201) · 200
-- [github.com/oaslananka/kicad-mcp-pro/pull/1716](https://github.com/oaslananka/kicad-mcp-pro/pull/1716) · 200
 - [github.com/paoloanzn/microcodex](https://github.com/paoloanzn/microcodex) · 200
 - [github.com/touchHLE/touchHLE](https://github.com/touchHLE/touchHLE) · 200
 - [github.com/zeyadhost](https://github.com/zeyadhost) · 200

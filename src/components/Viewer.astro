@@ -13,7 +13,7 @@ const {name,images}=bySlug.get(slug);
     </a>
   </div>
   <figcaption hidden class="switches" role="group" aria-label={name+' captures'}>
-    {images.map((image,i)=><button data-src={'/'+image.src} data-alt={image.alt} aria-pressed={i===0}>{image.label||['3d view','traces'][i]}</button>)}
+    {images.map((image,i)=><button class="keycap" data-src={'/'+image.src} data-alt={image.alt} aria-pressed={i===0}>{image.label||['3d view','traces'][i]}</button>)}
   </figcaption>
 </figure>
 <script>

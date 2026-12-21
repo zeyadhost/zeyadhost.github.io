@@ -49,11 +49,11 @@ main:focus{outline:0}
 .skip:focus{top:.75rem}
 .wrap{width:var(--width);margin-inline:auto}
 .icon{display:inline-block;flex:none;vertical-align:middle}
-.mast,.mast nav,.utilities,.clock,.foot,.actions,.heading,.icon-link,.keylink,#lookup form,#lookup label,#lookup a{display:flex;align-items:center}
+.mast,.mast nav,.utilities,.clock,.foot,.actions,.heading,.icon-link,#lookup form,#lookup label,#lookup a{display:flex;align-items:center}
 .mast{position:relative;z-index:5;justify-content:space-between;margin:auto;width:min(86%,83rem);height:clamp(5rem,7vw,7.5rem);font-weight:560}
 .home .mast{position:absolute;inset:0 0 auto}
-.mast a,.utilities button,.foot a,.foot button,.actions a,.actions button,.icon-link,.keylink,#lookup button,#lookup a,summary{display:inline-flex;gap:.5rem;align-items:center;min-height:44px;min-width:44px}
-.mast a,.foot a,.foot button,.icon-link,.keylink{text-decoration:none;color:var(--ink)}
+.mast a,.utilities button,.foot a,.foot button,.icon-link,#lookup a,summary{display:inline-flex;gap:.5rem;align-items:center;min-height:44px;min-width:44px}
+.mast a,.foot a,.foot button,.icon-link{text-decoration:none;color:var(--ink)}
 .mast a:hover,.mast a[aria-current],.foot :is(a,button):hover,.icon-link:hover{color:var(--gold)}
 .brand span{font:700 3.25rem/1 var(--hand);transform:rotate(-6deg)}
 .mast nav{position:absolute;left:50%;transform:translateX(-50%);gap:clamp(1rem,3vw,3.25rem)}
@@ -63,13 +63,9 @@ main:focus{outline:0}
 .clock{gap:.3rem;font-weight:500;font-size:1rem;white-space:nowrap;margin-right:.6rem}
 .clock time{min-width:2.7em;font-variant-numeric:tabular-nums}
 .clock svg,#lights{color:var(--gold)}
-.utilities button,#lookup button{justify-content:center;border-radius:50%}
-.utilities button:hover,#lookup button:hover{background:var(--jar)}
+.utilities button{justify-content:center;border-radius:50%}
+.utilities button:hover{background:var(--jar)}
 :root:not([data-sky=night]) #lights .i-sun,[data-sky=night] #lights .i-moon{display:none}
-.actions{gap:.25rem 1.5rem;flex-wrap:wrap;margin-top:1.3rem;font-weight:600}
-.keylink{background:var(--gold);box-shadow:0 4px var(--key),0 7px var(--shade);color:var(--on-gold);border-radius:.52rem;justify-content:center;padding:.78rem 1.22rem;font-weight:700;text-decoration:none;line-height:1.24;transition:transform .16s var(--ease)}
-.keylink:hover{color:var(--on-gold);background:var(--paper);transform:translateY(-2px)}
-.keylink:active{transform:translateY(3px)}
 .heading{gap:1rem;justify-content:space-between;flex-wrap:wrap;margin-bottom:clamp(1.75rem,4vw,3.75rem)}
 .heading h2{display:flex;align-items:center;gap:.4em}
 .heading h2 svg{color:var(--gold);width:.6em;height:.6em}
@@ -101,7 +97,6 @@ html:has(dialog[open]){overflow-y:hidden}
  .clock svg{display:none}
  .foot{gap:0 1rem}.foot a:first-child{width:100%}
  .heading{gap:.35rem}
- .actions{gap:.45rem 1rem}
 }
 @media(max-width:22rem){.brand span{font-size:2.5rem}.clock{font-size:.8rem}.utilities button{min-width:44px}}
 @media(prefers-reduced-motion:no-preference){
@@ -129,6 +124,5 @@ html:has(dialog[open]){overflow-y:hidden}
 .mail{display:flex;align-items:center;gap:.6rem}
 .mail a{color:var(--ink);font-size:clamp(1.35rem,3.15vw,3.3rem);min-height:44px;display:flex;align-items:center;line-height:1.2;letter-spacing:-.04em;text-decoration:none}
 .mail a:hover{color:var(--gold)}
-.copy{display:grid;place-content:center;width:44px;height:44px;color:var(--gold)}
 .notice{color:var(--mint);display:block;min-height:2rem}
 @media(max-width:40rem){.posts li{grid-template-columns:minmax(0,1fr);gap:1rem}.posts img{max-width:20rem}.meta{font-size:1rem;gap:0 1rem}.meta a{margin-block:-.3rem}}

@@ -13,6 +13,15 @@ import {bySlug} from '../content.mjs';
 import '../styles/home.css';
 const cup=bySlug.get('cupertab');
 const pico=bySlug.get('picogb');
+const credentials = [
+  ['english-for-it-1.webp', 'English for IT 1', 'https://www.credly.com/badges/9b6450a7-53e4-4cc2-a31b-7f7142c8ccc7/public_url'],
+  ['english-for-it-2.webp', 'English for IT 2', 'https://www.credly.com/badges/dcc92db3-c298-4654-912c-0a4d3a93a8db/public_url'],
+  ['introduction-to-modern-ai.webp', 'Introduction to Modern AI', 'https://www.credly.com/badges/9765abc0-7ad8-4a91-a6fe-5a5209c45762/public_url'],
+  ['prompt-like-an-engineer.webp', 'Prompt Like an Engineer', 'https://www.credly.com/badges/33c91acc-bc67-44d5-853e-bf1fa77e6590/public_url'],
+  ['build-your-resume-with-ai.webp', 'Build Your Resume with AI', 'https://www.credly.com/badges/02a0a840-d2d2-4da1-a0f8-3bb8e9698568/public_url'],
+  ['problem-solving-basic.png', 'Problem Solving (Basic)', 'https://www.hackerrank.com/certificates/e53e425a1bb8'],
+  ['problem-solving-intermediate.png', 'Problem Solving (Intermediate)', 'https://www.hackerrank.com/certificates/eeda83eab62e'],
+];
 ---
 <Layout>
   <Rooftop/>
@@ -81,27 +90,23 @@ const pico=bySlug.get('picogb');
   <section id="about" class="wrap block about" data-arrive>
     <div><h2>about me<span>.</span></h2>
       <p>my dad showed me how to use a computer when i was six. now i’m writing the desktop it boots into.</p>
-      <p>i signed the circuit board for verispeed. here’s the signature from the silkscreen.</p>
-      <a class="signature" href="/p/verispeed/"><img src="/media/marks/zeyad.svg" alt="zeyad" width="104" height="44"/></a>
-          <details>
-            <summary id="skills-title">what i use</summary>
-            <p>rust, c, c++, python, javascript, typescript, html, css, kicad and arduino.</p>
-          </details>
-          <details>
-            <summary id="credentials-title">certificates</summary>
-            <ul>
-              <li><a href="https://www.credly.com/badges/9b6450a7-53e4-4cc2-a31b-7f7142c8ccc7/public_url">English for IT 1</a></li>
-              <li><a href="https://www.credly.com/badges/dcc92db3-c298-4654-912c-0a4d3a93a8db/public_url">English for IT 2</a></li>
-              <li><a href="https://www.credly.com/badges/9765abc0-7ad8-4a91-a6fe-5a5209c45762/public_url">Introduction to Modern AI</a></li>
-              <li><a href="https://www.credly.com/badges/33c91acc-bc67-44d5-853e-bf1fa77e6590/public_url">Prompt Like an Engineer</a></li>
-              <li><a href="https://www.credly.com/badges/02a0a840-d2d2-4da1-a0f8-3bb8e9698568/public_url">Build Your Resume with AI</a></li>
-              <li><a href="https://www.hackerrank.com/certificates/e53e425a1bb8">Problem Solving (Basic)</a></li>
-              <li><a href="https://www.hackerrank.com/certificates/eeda83eab62e">Problem Solving (Intermediate)</a></li>
-            </ul>
-          </details>
-
+      <details>
+        <summary id="skills-title">what i use</summary>
+        <p>rust, c, c++, python, javascript, typescript, html, css, kicad and arduino.</p>
+      </details>
     </div>
     <Viewer slug="verispeed"/>
+    <div class="credentials">
+      <h3 id="credentials-title">certificates<span>.</span></h3>
+      <ul>
+        {credentials.map(([badge,title,href])=><li>
+          <a href={href}>
+            <Picture item={{src:'media/credentials/'+badge,alt:badge.startsWith('problem-solving')?'HackerRank':'Cisco Networking Academy'}}/>
+            <span>{title}</span>
+          </a>
+        </li>)}
+      </ul>
+    </div>
   </section>
   <Contact/>
 </Layout>
