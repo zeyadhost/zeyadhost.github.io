@@ -7,9 +7,10 @@
 .panorama{width:100%;position:relative;aspect-ratio:2;max-width:120rem;margin:auto}
 .art,.starlight{position:absolute;inset:0;pointer-events:none}
 .art{background:center/100% 100% no-repeat;mask-image:linear-gradient(transparent,black 7%,black 91%,transparent);z-index:-2}
+.home{--dusk-art:url(/rooftop.webp);--night-art:url(/midnight.webp)}
 /* Only download the chosen sky. Retain the previous one for subsequent crossfades. */
-:root:not([data-sky=night]) .sunset,.sunset.painted{background-image:url(/rooftop.webp)}
-[data-sky=night] .midnight,.midnight.painted{background-image:url(/midnight.webp)}
+:root:not([data-sky=night]) .sunset,.sunset.painted{background-image:var(--dusk-art)}
+[data-sky=night] .midnight,.midnight.painted{background-image:var(--night-art)}
 .midnight{opacity:0;transition:opacity .85s ease-in-out}
 [data-sky=night] .midnight{opacity:1}
 .greeting{position:absolute;z-index:2;left:max(7.6%,50% - 39rem);top:calc(var(--shift) + min(4.8vw,6rem))}
@@ -89,12 +90,12 @@
   /* Map the 22.92% × 32.35% screen back to the full rooftop at either time of day. */
   content:'';position:absolute;z-index:-1;pointer-events:none;
   left:-273.39%;top:-103.4%;width:436.3%;height:309.12%;
-  background:url(/rooftop.webp) center/100% 100% no-repeat;
-  mask-image:linear-gradient(to right,transparent 43%,black 58% 91%,transparent),
+  background:var(--dusk-art) center/100% 100% no-repeat;
+  mask-image:linear-gradient(to right,transparent var(--sky-edge,43%),black 58% 91%,transparent),
     linear-gradient(transparent,black 24% 74%,transparent 86%);
   mask-composite:intersect;
 }
-[data-sky=night] .zoom-scene::before{background-image:url(/midnight.webp)}
+[data-sky=night] .zoom-scene::before{background-image:var(--night-art)}
 .zoom-scene .glass{user-select:none;position:absolute;inset:0;font:400 clamp(1rem,calc(var(--size)*.065),2.5rem)/1 var(--pixel);touch-action:pan-y pinch-zoom}
 .zoom-scene small{font-size:.78em}
 #project-tv .zoom-out{position:absolute;right:max(1.15rem,env(safe-area-inset-right));top:max(1.15rem,env(safe-area-inset-top));z-index:1}
@@ -143,9 +144,10 @@
  .greeting h1{font-size:clamp(2.8rem,15.65vw,6rem)}
  .greeting p{width:min(100%,26rem);font-size:clamp(1.06rem,4.7vw,1.3rem);margin-top:1rem}
  .greeting .actions{gap:.75rem;margin-top:1rem}
- /* Crop the sky to the rightmost 100/190 of the landscape and reproject its controls. */
+ /* The phone image already contains the rightmost 100/190 of the landscape. */
+ .home{--dusk-art:url(/rooftop-mobile.webp);--night-art:url(/midnight-mobile.webp)}
  .panorama{aspect-ratio:100/95}
- .art{background-size:190% 100%;background-position:right}
+ .zoom-scene::before{--sky-edge:48%;background-size:calc(100% / 1.9) 100%;background-position:right}
  #cat{left:39.96%;width:30.4%}
  .monitor{left:29.054%;width:43.548%}
  .art{mask-image:linear-gradient(transparent,black 14%,black 89%,transparent)}

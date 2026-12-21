@@ -21,7 +21,8 @@ lights.addEventListener('click', () => {
     document.querySelector(night ? '.sunset' : '.midnight').classList.add('painted');
     overlay.style.opacity = night ? '0' : '1';
     const scene = new Image();
-    scene.src = night ? '/midnight.webp' : '/rooftop.webp';
+    const name = night ? 'midnight' : 'rooftop';
+    scene.src = '/' + name + (matchMedia('(max-width:47rem)').matches ? '-mobile.webp' : '.webp');
     scene.decode().catch(() => {
       // Keep the current artwork on a failed request, and allow the next click to retry.
       remember('sky',night?'dusk':'night');

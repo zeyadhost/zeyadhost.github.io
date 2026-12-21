@@ -44,11 +44,11 @@ All screenshots are from Chromium. JPGs show one viewport. Full views include th
 
 ## First-view image check
 
-I compared the [previous rooftop](https://github.com/zeyadhost/zeyadhost.github.io/tree/cd58cfd2a031490751f358239d23e3f88b259e19) and this version in Chromium. Each run used a fresh browser context at 390 × 844, 110 ms latency and 200,000 bytes/s downstream on loopback. I set the saved lighting before navigation and waited for network idle without scrolling. The figures sum `encodedBodySize` for PNG, JPEG and WebP resource entries, excluding HTML, fonts and scripts.
+I compared the [previous rooftop](https://github.com/zeyadhost/zeyadhost.github.io/tree/cd58cfd2a031490751f358239d23e3f88b259e19), the [first public release](https://github.com/zeyadhost/zeyadhost.github.io/tree/11754f2c1f5c3e9040ba7280aa7eb67a47394122) and the phone-optimized version in Chromium. Each run used a fresh browser context at 390 × 844, 110 ms latency and 200,000 bytes/s downstream on loopback. I set the saved lighting before navigation and waited for network idle without scrolling. The figures sum `encodedBodySize` for PNG, JPEG and WebP resource entries, excluding HTML, fonts and scripts.
 
-| Saved lighting | Previous image bytes | Current image bytes |
-|---|---:|---:|
-| Dusk | 1,015,215 | 462,129 |
-| Midnight | 1,015,215 | 441,093 |
+| Saved lighting | Previous image bytes | First release | Phone-optimized |
+|---|---:|---:|---:|
+| Dusk | 1,015,215 | 462,129 | 194,802 |
+| Midnight | 1,015,215 | 441,093 | 191,642 |
 
-The [rooftop](../src/styles/rooftop.css) requests one skyline. The [lighting switch](../src/site.js) waits for the other image to decode before fading. The [footer illustration](../src/components/Flight.astro) loads as it approaches the viewport. Neither page load requested audio or video. These local measurements describe the opening view only.
+The [rooftop](../src/styles/rooftop.css) requests one skyline. At up to 47rem wide, it uses the [phone WebP](assets.md#portfolio-art-and-type). The homepage omits the 65,751-byte [poster](../media/p/kui/horse.png) for the closed video dialog. The kui page keeps it. The [lighting switch](../src/site.js) waits for the other image to decode before fading. The [footer illustration](../src/components/Flight.astro) loads as it approaches the viewport. Neither page load requested audio or video. These local measurements describe the opening view only.

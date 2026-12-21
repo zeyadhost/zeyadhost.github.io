@@ -165,6 +165,7 @@ try {
 
   await tab.go(site.url + '/p/kui/');
   assert.equal(await tab.evaluate(() => document.documentElement.dataset.sky), 'night');
+  assert.equal(await tab.evaluate(() => document.querySelector('.playback video').getAttribute('poster')), '/media/p/kui/horse.png');
   await activate('.capture a');
   await key('ArrowRight');
   assert.equal(await tab.evaluate(() => document.querySelector('#lightbox[open] a')?.pathname), '/media/p/kui/heap.png');
@@ -220,6 +221,14 @@ try {
   assert.equal(await tab.evaluate(() => location.hash), '#build-notes');
   await activate('.chapters .icon-link');
   assert.equal(await tab.evaluate(() => location.hash), '#top');
+  // Revisit the landing page on a narrow screen with the earlier lighting choice saved.
+  await tab.go(site.url + '/');
+  assert.deepEqual(await tab.evaluate(() => {
+    const preload = document.querySelector('link[as=image]');
+    const skies = performance.getEntriesByType('resource')
+      .map(entry=>new URL(entry.name).pathname).filter(path=>/^\/(midnight|rooftop)/.test(path));
+    return [preload.getAttribute('href'), ...skies];
+  }), ['/midnight-mobile.webp', '/midnight-mobile.webp']);
   await tab.go(site.url + '/missing/nested/path/');
   assert.equal(await tab.evaluate(() => document.querySelector('main .keylink')?.pathname), '/');
   await tab.close();
