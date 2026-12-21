@@ -1,0 +1,57 @@
+---
+import Icon from './Icon.astro';
+import { bySlug, size } from '../content.mjs';
+import '../styles/rooftop.css';
+const channels = ['kui','picogb','strata','verispeed'].map(slug=>{
+  const project = bySlug.get(slug);
+  const {src,alt}=project.images[0];
+  const [width,height]=size(src);
+  return {src:'/'+src,alt,width,height, title:slug==='kui'?'kui v0.4.0':project.name,href:'/p/'+slug+'/'};
+});
+const stars = [[7,15],[12,10],[28,9],[40,16],[54,11],[49,30],[65,8],[55,39],[36,13],[5,28],[47,12],[60,25],[30,41]];
+---
+<section class="rooftop" aria-labelledby="hello-title">
+  <div class="greeting">
+    <h1 id="hello-title"><span class="wave">hey, i’m</span>zeyad bekhet<span class="period">.</span></h1>
+    <p>i’m a developer from egypt. i build operating systems, emulators and circuit boards.</p>
+    <div class="actions">
+      <a href="#work" class="keylink ts-button">explore work <Icon name="down" size={19}/></a>
+      <a href="https://github.com/zeyadhost" class="icon-link"><Icon name="github" size={19}/>github</a>
+    </div>
+  </div>
+  <div class="panorama">
+    <div class="art sunset" role="img" aria-label="A pixel art Cairo rooftop overlooking the Nile, with a cat asleep on a CRT monitor."></div>
+    <div class="art midnight"></div>
+    <div class="starlight" aria-hidden="true">
+      {stars.map(([x,y],i)=><i style={`left:${x}%;top:${y}%;--t:${-i*.69}s;--scale:${6+i%4*2}px`}></i>)}
+      <b class="meteor"></b>
+    </div>
+    <button hidden id="cat" aria-label="pet the sleeping cat" title="pet the cat">
+      <span class="dream" aria-hidden="true">z<span>z</span><span>z</span></span>
+      <span class="meow" role="status"></span>
+    </button>
+    <div class="monitor" role="group" aria-label="project viewer" data-channels={JSON.stringify(channels)}>
+      <a href={channels[0].href} class="glass" title="open project">
+        <img src={channels[0].src} width={channels[0].width} height={channels[0].height} alt={channels[0].alt} fetchpriority="high" />
+        <span aria-live="polite">{channels[0].title}</span>
+      </a>
+      <button hidden class="back" aria-label="previous project"><Icon name="left"/></button>
+      <button hidden class="forward" aria-label="next project"><Icon name="right"/></button>
+    </div>
+  </div>
+  <aside hidden class="radio" aria-label="rooftop radio">
+    <button class="volume-toggle" aria-label="radio volume" aria-expanded="false" aria-controls="volume-panel" title="volume"><span class="record"></span></button>
+    <div class="tuner"><strong>rooftop radio</strong><span class="track" aria-live="polite">nile at dusk</span></div>
+    <div class="deck">
+      <button class="prev" aria-label="previous track"><Icon name="prev" size={19}/></button>
+      <button class="play" aria-label="play radio"><Icon name="play" size={22}/><Icon name="pause"/></button>
+      <button class="next" aria-label="next track"><Icon name="skip" size={19}/></button>
+    </div>
+    <div id="volume-panel" hidden>
+      <label>volume <input aria-label="radio volume" type="range" min="0" max="100" value="55"/></label>
+      <output>55%</output>
+    </div>
+    <div class="playhead" aria-hidden="true"></div>
+  </aside>
+</section>
+<script src="../rooftop.js"></script>

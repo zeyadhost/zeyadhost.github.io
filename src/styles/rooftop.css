@@ -1,0 +1,122 @@
+.rooftop{
+  --shift:clamp(4.8rem,5vw,6rem);
+  position:relative;isolation:isolate;background:var(--sky);transition:background-color .75s ease;
+  padding-top:var(--shift);
+}
+.rooftop::after{content:'';position:absolute;inset:80% 0 0;background:linear-gradient(transparent,var(--bg));pointer-events:none;z-index:-1}
+.panorama{width:100%;position:relative;aspect-ratio:2;max-width:120rem;margin:auto}
+.art,.starlight{position:absolute;inset:0;pointer-events:none}
+.art{background:center/100% 100% no-repeat;mask-image:linear-gradient(transparent,black 7%,black 91%,transparent);z-index:-2}
+.sunset{background-image:url(/rooftop.webp)}
+.midnight{opacity:0;transition:opacity .85s ease-in-out;background-image:url(/midnight.webp)}
+[data-sky=night] .midnight{opacity:1}
+.greeting{position:absolute;z-index:2;left:max(7.6%,50% - 39rem);top:calc(var(--shift) + min(5.8vw,7.75rem))}
+.greeting h1{font-size:clamp(2.65rem,5.65vw,6.65rem);line-height:1.03;letter-spacing:-.025em;text-shadow:0 .064em var(--plum),0 .105em var(--shade);white-space:nowrap}
+.wave{display:block;width:fit-content;font:400 .41em/1.35 var(--hand);color:var(--gold);letter-spacing:0;transform:rotate(-5deg);text-shadow:0 .06em var(--shade);margin-bottom:.12em}
+.period{color:var(--coral)}
+.greeting p{margin-top:clamp(1rem,1.5vw,1.8rem);font-size:clamp(1.1rem,1.62vw,1.75rem);line-height:1.32;font-weight:500;text-shadow:0 2px 3px var(--shade);width:min(33vw,35rem)}
+.greeting .actions{font-size:clamp(1rem,1.32vw,1.4rem);margin-top:clamp(1.15rem,1.8vw,1.875rem);gap:1.1rem}
+.greeting .icon-link{padding-inline:1rem;background:var(--shade);border:1px solid var(--rim);border-radius:.55rem;min-height:3rem}
+.starlight{overflow:clip}
+.starlight i{width:var(--scale);height:var(--scale);display:block;position:absolute;background:var(--gold);clip-path:polygon(40% 0,60% 0,60% 29%,72% 29%,72% 41%,100% 41%,100% 59%,72% 59%,72% 71%,60% 71%,60% 100%,40% 100%,40% 71%,28% 71%,28% 59%,0 59%,0 41%,28% 41%,28% 29%,40% 29%);opacity:.72}
+.meteor{position:absolute;left:57%;top:0;width:9%;height:2px;background:linear-gradient(90deg,var(--gold),transparent);opacity:0;transform-origin:left}
+#cat{position:absolute;left:68.4%;top:16%;width:16%;height:11.5%;min-height:44px;cursor:grab}
+#cat:active{cursor:grabbing}
+.dream,.meow{position:absolute;bottom:75%;left:-4%;color:var(--paper);font:700 clamp(1rem,1.4vw,1.65rem)/1.2 var(--pixel);text-shadow:0 2px var(--shade);transform:rotate(-12deg);white-space:nowrap}
+.dream span{display:inline-block;transform:translateY(-32%);font-size:1.16em}
+.dream span+span{transform:translateY(-58%);font-size:1.42em}
+.meow{background:var(--paper);color:var(--on-gold);padding:.55rem .85rem;border-radius:.6rem;box-shadow:0 4px var(--shade);text-shadow:none;font-size:1rem;display:none;left:-10%;bottom:97%;transform:rotate(-3deg)}
+.meow::after{content:'';position:absolute;left:35%;top:99%;border:.45rem solid transparent;border-top-color:var(--paper)}
+#cat.purring .meow{display:block}
+#cat.purring .dream{display:none}
+.monitor{position:absolute;left:62.66%;top:33.45%;width:22.92%;height:32.35%;border-radius:4%;isolation:isolate}
+.glass{display:grid;grid-template-rows:minmax(0,1fr) 20%;height:100%;place-items:center;overflow:clip;border-radius:4%;background:var(--screen);color:var(--ink);text-decoration:none;font:700 clamp(.9rem,1.3vw,1.5rem)/1 var(--pixel);clip-path:polygon(0 0,78% 0,79% 5%,80% 7%,82% 8%,84% 7%,86% 0,100% 0,100% 100%,0 100%)}
+.glass:focus-visible{outline-offset:-4px}
+.glass img{height:100%;width:100%;object-fit:contain;background:var(--screen)}
+.glass::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 2px,var(--darken) 2px 3px);opacity:.28;box-shadow:inset 0 0 14px var(--shade)}
+.glass span{z-index:1}
+.monitor button{position:absolute;bottom:0;height:max(20%,44px);width:max(18%,44px);display:grid;place-items:center;color:var(--gold);border-radius:5px}
+.monitor button:focus-visible{outline:3px solid var(--night);box-shadow:0 0 0 3px var(--mint)}
+.monitor button:hover,.monitor button:focus-visible{color:var(--screen);background:var(--mint);outline-offset:-2px}
+.back{left:0}.forward{right:0}
+.radio{position:absolute;bottom:clamp(1rem,3.65vw,4.4rem);left:max(7.6%,50% - 39rem);display:flex;align-items:center;gap:.82rem;background:var(--panel);border:2px solid var(--rim);border-radius:1.1rem;box-shadow:0 5px var(--deep),var(--lift);padding:.8rem 1rem;font-size:1rem;line-height:1.25}
+.record{position:relative;display:block;width:3.1rem;aspect-ratio:1;border-radius:50%;background:radial-gradient(var(--deep) 7%,var(--coral) 8% 27%,transparent 28%),conic-gradient(transparent 25%,var(--rim),transparent 44% 74%,var(--rim),transparent 94%),repeating-radial-gradient(var(--deep) 1px,var(--jar) 2px,var(--deep) 3px);box-shadow:0 0 0 2px var(--deep)}
+.volume-toggle{border-radius:50%}
+.volume-toggle:hover{outline:2px solid var(--coral);outline-offset:3px}
+.tuner{display:grid;gap:.2rem}
+.tuner strong{font:700 1.15rem/1.1 var(--pixel);color:var(--gold)}
+.track{color:var(--ink)}
+.deck,.deck button{display:flex;align-items:center;justify-content:center}
+.deck button{width:44px;height:44px;border-radius:50%}
+.deck .play{background:var(--gold);color:var(--on-gold)}
+.deck button:hover{color:var(--bg);background:var(--mint)}
+.radio:not(.playing) .i-pause,.radio.playing .i-play{display:none}
+.playhead{position:absolute;bottom:0;height:3px;width:90%;left:5%;background:var(--mint);transform-origin:left;transform:scaleX(0)}
+#volume-panel{position:absolute;bottom:calc(100% + .65rem);left:0;background:var(--panel);border:1px solid var(--rim);padding:.5rem 1rem;border-radius:.75rem;box-shadow:var(--lift)}
+#volume-panel,#volume-panel label{display:flex;align-items:center;gap:.75rem}
+#volume-panel input{height:44px;accent-color:var(--gold)}
+@media (min-width:120rem){
+ .art{mask-image:linear-gradient(90deg,transparent,black 9% 91%,transparent),linear-gradient(transparent,black 7% 91%,transparent);mask-composite:intersect}
+}
+@media (max-width:68rem){
+ .greeting{left:5%;top:calc(var(--shift) + 3.4vw)}
+ .greeting p{width:41vw}.greeting .actions{margin-top:1.15rem}
+ .radio{left:5%;gap:.62rem;padding:.55rem .7rem}.tuner strong{font-size:1rem}
+ .record{width:2.75rem}
+ .glass{font-size:.9rem}
+ .monitor button{width:23%;align-items:end;padding-bottom:2%}
+ .monitor .icon{width:18px;height:18px}
+}
+@media (min-width:47.01rem) and (max-width:56rem){
+ .rooftop{--shift:7rem}
+ .greeting{top:5.85rem}.greeting p{margin-top:.8rem}.greeting .actions{margin-top:.85rem}
+ .glass{font-size:.8rem}
+ .radio{bottom:.5rem}
+}
+@media(max-width:47rem){
+ .rooftop{--shift:clamp(20.75rem,78vw,23rem);padding-bottom:3rem}
+ .greeting{top:8.25rem;left:var(--pad);right:var(--pad)}
+ .greeting h1{font-size:clamp(2.05rem,11.26vw,4.5rem)}
+ .greeting p{width:min(100%,26rem);font-size:clamp(1.06rem,4.7vw,1.3rem);margin-top:1rem}
+ .greeting .actions{gap:.75rem;margin-top:1rem;font-size:1rem}
+ .greeting .keylink{padding:.75rem 1rem}
+ /* Crop the sky to the rightmost 100/190 of the landscape and reproject its controls. */
+ .panorama{aspect-ratio:100/95}
+ .art{background-size:190% 100%;background-position:right}
+ #cat{left:39.96%;width:30.4%}
+ .monitor{left:29.054%;width:43.548%}
+ .art{mask-image:linear-gradient(transparent,black 14%,black 89%,transparent)}
+ .dream,.meow{left:-15%}
+ .radio{bottom:0;left:50%;transform:translateX(-50%);width:min(calc(100% - 2.5rem),23rem);justify-content:space-between;gap:0}
+ .monitor .glass{font-size:clamp(.78rem,3.4vw,1rem)}
+ .monitor button{align-items:center;bottom:calc(10% - 22px);background:radial-gradient(ellipse at center,var(--screen) 38%,transparent 43%)}
+ .monitor .back{left:-1px}.monitor .forward{right:-1px}
+}
+@media (max-width:23rem){
+ .greeting .actions{gap:.55rem}
+ .greeting :is(.keylink,.icon-link){font-size:.95rem;padding-inline:.8rem}
+ .radio{padding:.55rem .4rem;width:calc(100% - 1.75rem)}
+ .tuner strong{font-size:.86rem}.track{font-size:.86rem}
+ .monitor .glass{font-size:.68rem}
+}
+@media (prefers-reduced-motion:no-preference){
+ .wave{animation:wave-in .55s var(--ease) both}
+ .greeting h1{animation:pop .68s var(--ease) both}
+ .greeting p,.greeting .actions{animation:pop .62s .1s var(--ease) both}
+ .greeting .actions{animation-delay:.17s}
+ .starlight i{animation:glint 4s var(--t) ease-in-out infinite}
+ .meteor{animation:shoot 11s -1.4s linear infinite}
+ .dream{animation:doze 4s ease-in-out infinite}
+ .purring .meow{animation:unfold .25s var(--ease)}
+ .glass img{animation:tune-in .45s .18s var(--ease) backwards}
+ .switching img{animation:retrace .4s var(--ease)}
+ .playing .record{animation:spin 4s linear infinite}
+ @keyframes wave-in{from{transform:rotate(-11deg) translateX(-8px)}}
+ @keyframes pop{from{transform:translateY(14px);opacity:.15}}
+ @keyframes glint{0%,100%{opacity:.1;transform:scale(.65)}45%{opacity:1;transform:scale(1.04)}}
+ @keyframes shoot{0%,20%,100%{opacity:0;transform:rotate(-30deg) scaleX(.1)}21%{opacity:1;transform:translate(-2vw,1.2vw) rotate(-30deg)}28%,99%{opacity:0;transform:translate(-24vw,14vw) rotate(-30deg) scaleX(.4)}}
+ @keyframes doze{0%,100%{transform:rotate(-12deg) translateY(5px);opacity:.2}50%{transform:rotate(-9deg) translateY(-5px);opacity:1}}
+ @keyframes tune-in{0%{transform:scale(.1,.02);filter:brightness(3)}40%{transform:scale(1,.03)}100%{transform:none;filter:none}}
+ @keyframes retrace{0%{transform:scaleY(.03);filter:brightness(3)}70%{transform:scaleY(1);filter:brightness(1.3)}100%{filter:none}}
+ @keyframes spin{to{transform:rotate(1turn)}}
+}

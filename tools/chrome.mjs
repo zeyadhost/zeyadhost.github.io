@@ -32,7 +32,7 @@ export function serve(root, allowed = null) {
       return;
     }
     const body = readFileSync(found || join(root, '404.html'));
-    res.writeHead(found ? 200 : 404, { 'content-type': TYPES[extname(found || '.html')] || 'application/octet-stream', 'cache-control': 'no-store' });
+    res.writeHead(found ? 200 : 404, { 'content-type': TYPES[extname(found || '404.html')] || 'application/octet-stream', 'cache-control': 'no-store' });
     res.end(req.method === 'HEAD' ? undefined : body);
   });
   return new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve({ url: `http://127.0.0.1:${server.address().port}`, close: () => server.close() })));

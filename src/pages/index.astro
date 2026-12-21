@@ -1,0 +1,107 @@
+---
+import Layout from '../components/Layout.astro';
+import Rooftop from '../components/Rooftop.astro';
+import Instrument from '../components/Instrument.astro';
+import Archive from '../components/Archive.astro';
+import Picture from '../components/Picture.astro';
+import Posts from '../components/Posts.astro';
+import Contact from '../components/Contact.astro';
+import Viewer from '../components/Viewer.astro';
+import Sprite from '../components/Sprite.astro';
+import Icon from '../components/Icon.astro';
+import {bySlug} from '../content.mjs';
+import '../styles/home.css';
+const cup=bySlug.get('cupertab');
+const pico=bySlug.get('picogb');
+---
+<Layout>
+  <Rooftop/>
+  <section id="work" class="wrap block" aria-labelledby="selected">
+    <div class="heading"><h2 id="selected"><Sprite name="disk"/>selected work</h2><a class="icon-link" href="#more">all projects <Icon name="down" size={18}/></a></div>
+    <div class="feature" data-arrive>
+      <Viewer slug="kui"/>
+      <div>
+        <h3 class="kui-title"><span></span><a href="/p/kui/">kui</a></h3>
+        <p>nine lines of openui draw a live graph of kernel memory. try the heap monitor. those three bumps are three runs of the same program.</p>
+        <p class="note">my experimental x86-64 os in rust. v0.4.0, captured offline in qemu.</p>
+        <div class="actions"><a class="keylink" href="/p/kui/">inside kui <Icon name="next" size={18}/></a><a href="https://kernelui.pages.dev/">boot guide</a><a href="https://github.com/zeyadhost/kui">source</a></div>
+      </div>
+    </div>
+  </section>
+  <section class="wrap block ports" aria-labelledby="emulation">
+    <h2 id="emulation">two ways to play<span>.</span></h2>
+    <div class="emulators">
+      <article class="phone-story" data-arrive>
+        <a href="/p/cupertab/" class="phone-shot"><Picture item={cup.images[0]}/></a>
+        <div><h3><a href="/p/cupertab/">cupertab</a></h3>
+          <p>that’s the iphone 3g lock screen in a browser tab. i ported touchhle to the web. bring your own app or firmware.</p>
+          <div class="actions"><a href="/p/cupertab/">how it works</a><a href={cup.links[0].href}>try it</a><a href={cup.links[1].href}>source</a></div>
+        </div>
+      </article>
+      <article class="sprig" data-arrive>
+        <a class="polaroid" href="/p/picogb/"><Picture item={pico.images[0]}/><span>game boy on a sprig</span></a>
+        <h3><a href="/p/picogb/">picogb</a></h3>
+        <p>my dad’s old raspberry pi sd card fit in the sprig. suddenly my game boy emulator had room for saves. claude wrote the code. i tested each build on the handheld.</p>
+        <div class="actions"><a href="/p/picogb/">test results</a><a href="/blog/vibecoding-a-gameboy-emulator/">read the story</a></div>
+      </article>
+    </div>
+  </section>
+  <section id="synth" class="mixdesk block" aria-labelledby="keyboard-title">
+    <div class="wrap feature">
+      <div>
+        <div class="heading"><h2 id="keyboard-title"><Sprite name="note"/>verispeed</h2></div>
+        <p>i thought labels in kicad were comments. turns out matching labels connect wires.</p>
+        <p>the midi board is still a design. this little web version makes its own sound.</p>
+        <div class="actions"><a href="/p/verispeed/">pcb &amp; firmware</a><a href="https://github.com/zeyadhost/verispeed/blob/main/JOURNAL.md">build journal</a></div>
+      </div>
+      <div class="playable" data-arrive>
+        <Instrument/>
+        <p class="hand-note">tap a key, then try the letters</p>
+      </div>
+    </div>
+  </section>
+  <section class="wrap block games" aria-labelledby="valve">
+    <div class="heading"><h2 id="valve"><Sprite name="game"/>rebuilding valve’s games</h2></div>
+    <div class="feature" data-arrive>
+      <a class="map" href="/p/portal2-reconstruction/">
+        <Picture item={{src:'media/rebuilding-portal-2/linux-puzzlemaker.png',alt:'Portal 2 PuzzleMaker running on Linux'}}/>
+      </a>
+      <div>
+        <p class="note">two runtime experiments at <a href="https://github.com/coldsofthardware">coldsofthardware</a>. both need steam files you own.</p>
+        <a class="question" href="/p/portal2-reconstruction/"><strong>portal 2</strong>why did the start button do nothing on linux?<Icon name="next"/></a>
+        <a class="question" href="/p/l4d2-reconstruction/"><strong>left 4 dead 2</strong>does upgraded ammo make it through the safe room?<Icon name="next"/></a>
+      </div>
+    </div>
+  </section>
+  <Archive/>
+  <section class="wrap block" id="writing">
+    <div class="heading"><h2><Sprite name="pencil"/>writing</h2><div class="actions"><a href="/blog/">all posts</a><a href="/feed.xml">rss feed</a></div></div>
+    <Posts/>
+  </section>
+  <section id="about" class="wrap block about" data-arrive>
+    <div><h2>about me<span>.</span></h2>
+      <p>my dad showed me how to use a computer when i was six. now i’m writing the desktop it boots into.</p>
+      <p>the signature at the top of this page came from my keyboard’s circuit board.</p>
+      <a class="signature" href="/p/verispeed/"><img src="/media/marks/zeyad.svg" alt="zeyad" width="104" height="44"/></a>
+          <details>
+            <summary id="skills-title">what i use</summary>
+            <p>rust, c, c++, python, javascript, typescript, html, css, kicad and arduino.</p>
+          </details>
+          <details>
+            <summary id="credentials-title">certificates</summary>
+            <ul>
+              <li><a href="https://www.credly.com/badges/9b6450a7-53e4-4cc2-a31b-7f7142c8ccc7/public_url">English for IT 1</a></li>
+              <li><a href="https://www.credly.com/badges/dcc92db3-c298-4654-912c-0a4d3a93a8db/public_url">English for IT 2</a></li>
+              <li><a href="https://www.credly.com/badges/9765abc0-7ad8-4a91-a6fe-5a5209c45762/public_url">Introduction to Modern AI</a></li>
+              <li><a href="https://www.credly.com/badges/33c91acc-bc67-44d5-853e-bf1fa77e6590/public_url">Prompt Like an Engineer</a></li>
+              <li><a href="https://www.credly.com/badges/02a0a840-d2d2-4da1-a0f8-3bb8e9698568/public_url">Build Your Resume with AI</a></li>
+              <li><a href="https://www.hackerrank.com/certificates/e53e425a1bb8">Problem Solving (Basic)</a></li>
+              <li><a href="https://www.hackerrank.com/certificates/eeda83eab62e">Problem Solving (Intermediate)</a></li>
+            </ul>
+          </details>
+
+    </div>
+    <Viewer slug="verispeed"/>
+  </section>
+  <Contact/>
+</Layout>

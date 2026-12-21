@@ -1,7 +1,0 @@
-.email-back { display: inline-flex; align-items: center; min-height: 44px }
-.email-page { max-width: 46rem; margin-block: 12svh 3rem }
-.email-page h1 { font: 2rem var(--hand); transform: rotate(-3deg); transform-origin: left }
-#email-address { font-size: clamp(1.4rem, 8.1vw, 4rem); font-weight: 740; letter-spacing: -.05em }
-.email-copy { padding: .6rem 1rem; min-height: 44px; color: var(--paper); background: var(--ink); border-radius: .4rem }
-.email-copy:hover, .email-copy:active { background: var(--teal) }
-.email-status { margin-top: 1rem }

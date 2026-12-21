@@ -1,31 +1,41 @@
 # zeyad.is-a.dev
 
-my portfolio. static html, css and javascript. the build uses node 22 and no npm dependencies.
+a cairo rooftop for my projects and posts. astro builds the html. the clock, monitor, radio, quick find and the little keyboard run in the browser.
+
+## local preview
+
+use node 22.23.4 or newer in the 22.x line, npm and python 3.
 
 ```sh
+npm ci
 node build.mjs
-python serve.py
+python3 serve.py
 ```
 
-open [127.0.0.1:3002](http://127.0.0.1:3002/).
+open [127.0.0.1:3003](http://127.0.0.1:3003/). this serves `dist/` on loopback with the real 404 page. rebuild to see changes. for a live editing session use `npm run dev` on a free port.
 
 ## editing
 
-- edit templates in [build.mjs](build.mjs). the build regenerates the tracked home page, project and writing pages, rss and sitemap. commit the regenerated home page with your edits.
-- [projects.json](projects.json) holds project pages in `work` and short archive links in `more`. keep published slugs stable. put project media under `media/p/<slug>/`. the opening and feature stories live in the home template.
-- posts live in `posts/YYYY-MM-DD-slug.md`, with images in `media/<slug>/`. keep the original author field.
-- the “how i made it” draft lines stay off the published site until `approved` is true. use `PREVIEW=1 node build.mjs` to see them locally, then rebuild without that flag.
-- [research](research/README.md) contains the sources and [route audit](research/audit.md). the [pages workflow](.github/workflows/deploy.yml) leaves research and review screenshots out of the deployed site. it deploys pushes to main.
-- plistcheck, ios4-uikit and microcodex-web use separate pages deployments. link to the public urls and leave those paths out of this build.
+- [src/pages](src/pages) defines the routes. [Layout](src/components/Layout.astro) shares the header, quick find, metadata and footer. [Rooftop](src/components/Rooftop.astro) holds the four monitor channels. keep their artwork and controls aligned when changing the scene.
+- [projects.json](projects.json) holds local project pages in `work` and short archive links in `more`. keep published slugs stable. put project media under `media/p/<slug>/`. the first image opens a write-up. additional images can use `afterBlock` to appear after a numbered block in the body, counting from one.
+- [posts](posts) contains `YYYY-MM-DD-slug.md`. keep the original author and date. store images in `media/<slug>/`. [src/content.mjs](src/content.mjs) reads the trusted local files and builds the feed, sitemap, image sizes and reading times.
+- the “how i made it” lines stay out of published pages until `approved` is true. to preview them, use `PREVIEW=1 node build.mjs` and rebuild without that flag afterwards.
+- the [radio scores](src/music.js) and [synthesizer](src/radio-worker.js) generate audio locally on demand. the [playable octave](src/components/Instrument.astro) has its own audio controls. neither needs a media service or a sample pack.
+- [research](research/README.md) includes the [route audit and comparisons](research/audit.md), [repository inventory](research/inventory.md) and [asset credits](research/assets.md).
 
 ## checks
 
-install chromium or set `CHROME` to an existing chrome or chromium executable. after changing thumbnails or share copy, run the image generator before rebuilding the site.
+install chromium or set `CHROME` to the browser executable. regenerate the preview images only when the artwork, thumbnails or share copy change.
 
 ```sh
 node tools/share-images.mjs
 node build.mjs
 WIDTHS=320,390,768,1440 node tests/smoke.mjs
+node tests/widgets.mjs
 ```
 
-the smoke test always includes 360 and 1280 px. it checks the files in the deployment list and prints external links for a separate live check.
+the widget test covers keyboard search, the monitor, reduced motion, the piano, filtering, saved lighting, lightbox controls and 404 recovery. the smoke test always includes 360 and 1280 px. it runs against the built pages, checks the shared urls and prints external links for a separate live check.
+
+## publishing
+
+the [pages workflow](.github/workflows/deploy.yml) builds on main and uploads only `dist/`. [build.mjs](build.mjs) preserves the existing media and font paths. keep the research and review screenshots outside the artifact. plistcheck, ios4-uikit and microcodex-web have separate deployments at the same domain.

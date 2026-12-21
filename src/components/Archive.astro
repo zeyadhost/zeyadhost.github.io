@@ -1,0 +1,67 @@
+---
+import { work, more } from '../content.mjs';
+import Icon from './Icon.astro';
+import Sprite from './Sprite.astro';
+const entries=[
+  ...work.map(p=>({name:p.name,href:'/p/'+p.slug+'/',line:p.index,links:p.links.filter(l=>['try it','source','open terminal','listen to the takes','boot guide'].includes(l.label))})),
+  ...more,
+].sort((a,b)=>a.name.localeCompare(b.name,'en'));
+const patches=[
+  ['kicad mcp pro','keep inner copper layers on save','https://github.com/oaslananka/kicad-mcp-pro/pull/1716'],
+  ['boredos','free up process slots','https://github.com/BoredOS/BoredOS/pull/16'],
+  ['pi mcp adapter','find the npm cache on windows','https://github.com/nicobailon/pi-mcp-adapter/pull/201'],
+];
+---
+<section id="more" class="wrap block" aria-labelledby="archive-title">
+  <div class="heading">
+    <h2 id="archive-title"><Sprite name="folder"/>project archive</h2>
+    <div class="filter" hidden>
+      <label><Icon name="search" size={19}/><input id="filter" type="search" placeholder="filter projects" aria-label="filter projects" aria-controls="projects" autocomplete="off"/></label>
+      <output for="filter"></output>
+    </div>
+  </div>
+  <ul id="projects" class="index-list">
+    {entries.map(({name,href,line,links})=><li>
+      <a class="row-name" href={href}><strong>{name}</strong><span>{line}</span></a>
+      <div class="shortcuts">
+        {links ? links.map(link=><a href={link.href} aria-label={name+', '+link.label}>{link.label}</a>) : <Icon name="out" size={18}/>}
+      </div>
+    </li>)}
+  </ul>
+  <button class="more-projects" hidden aria-controls="projects" aria-expanded="false">show all {entries.length} projects <Icon name="down" size={17}/></button>
+</section>
+<section class="wrap block patches" aria-labelledby="patches">
+  <div><h2 id="patches">patches</h2><p>little things i fixed in other people’s projects.</p></div>
+  <ul>{patches.map(([name,description,url])=><li><a href={url}><strong>{name}</strong> <span>{description}</span><Icon name="out" size={17}/></a></li>)}</ul>
+</section>
+<script>
+  const input = document.querySelector<HTMLInputElement>('#filter')!;
+  const tally = document.querySelector<HTMLOutputElement>('.filter output')!;
+  const toggle = document.querySelector<HTMLButtonElement>('.more-projects')!;
+  const rows = Array.from(document.querySelectorAll<HTMLElement>('#projects > li'));
+  let all = false;
+  const limit=7;
+  const label = toggle.firstChild!;
+  function update() {
+    const query = input.value.trim().toLowerCase();
+    let found=0;
+    rows.forEach((row,index)=>{
+      row.hidden = query ? !row.textContent!.toLowerCase().includes(query) : !all && index >= limit;
+      if (!row.hidden) found++;
+    });
+    toggle.hidden = !!query || rows.length <= limit;
+    tally.value = found ? found+' of '+rows.length : 'no matches';
+    toggle.setAttribute('aria-expanded',String(all));
+    label.textContent = all ? 'show fewer' : 'show all '+rows.length+' projects';
+  }
+  toggle.addEventListener('click',()=>{
+    all = !all;
+    update();
+    if(all) rows[limit].querySelector('a')?.focus({preventScroll:true});
+    else document.getElementById('more')!.scrollIntoView();
+  });
+  document.querySelector<HTMLElement>('.filter')!.hidden = false;
+  input.addEventListener('input',update);
+  window.addEventListener('pageshow',update);
+  update();
+</script>

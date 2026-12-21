@@ -70,6 +70,7 @@
         },
         {
           "src": "media/p/kui/start.png",
+          "afterBlock": 5,
           "label": "start menu",
           "alt": "The Start menu open over System, with Run highlighted",
           "caption": "start opens the app list and gateway setup."
@@ -82,6 +83,7 @@
         },
         {
           "src": "media/p/kui/heap.png",
+          "afterBlock": 2,
           "label": "heap monitor",
           "alt": "A Heap monitor graph with three peaks, next to its OpenUI source",
           "caption": "those three peaks are three runs of horse. the guest had no network connection."

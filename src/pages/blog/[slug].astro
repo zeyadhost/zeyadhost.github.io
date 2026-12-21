@@ -1,0 +1,29 @@
+---
+import Layout from '../../components/Layout.astro';
+import Icon from '../../components/Icon.astro';
+import {posts,markdown} from '../../content.mjs';
+import '../../styles/reading.css';
+export function getStaticPaths() {
+  return posts.map((post,index)=>({params:{slug:post.slug},props:{post,index}}));
+}
+const {post,index}=Astro.props;
+const newer=posts[index-1],older=posts[index+1];
+---
+<Layout title={post.title+' — zeyad'} description={post.description} type="article" image={post.slug}>
+  <article class="wrap reading essay">
+    <a class="return icon-link" href="/blog/"><Icon name="left" size={16}/> all posts</a>
+    <header>
+      <h1>{post.title}</h1>
+      <div class="meta">
+        <time datetime={post.date}>{post.date}</time>
+        {post.author==='Devin'?<a href="https://cognition.com/blog/swe-2-1">by devin (swe 2.1)</a>:<span>by zeyad</span>}
+        <span>{post.minutes} min read</span>
+      </div>
+    </header>
+    <div class="prose" set:html={markdown(post.body)}/>
+    <nav class="turn" aria-label="more posts">
+      {older && <a href={'/blog/'+older.slug+'/'}><Icon name="left"/> {older.title}</a>}
+      {newer && <a rel="next" href={'/blog/'+newer.slug+'/'}>{newer.title} <Icon name="right"/></a>}
+    </nav>
+  </article>
+</Layout>

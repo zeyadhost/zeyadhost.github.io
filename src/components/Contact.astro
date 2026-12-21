@@ -1,0 +1,18 @@
+---
+import Icon from './Icon.astro';
+---
+<section id="contact" class="contact block" aria-labelledby="contact-title">
+  <div class="wrap">
+    <h2 id="contact-title">say hi<span>.</span></h2>
+    <div class="mail">
+      <a href="mailto:zeyadhost@duck.com">zeyadhost@duck.com</a>
+      <button hidden class="copy" aria-label="copy email address" title="copy email address"><Icon name="copy"/></button>
+    </div>
+    <div class="mail-actions">
+      <a href="/email/">email options</a>
+      <a href="https://github.com/zeyadhost">github</a>
+    </div>
+    <span class="notice" role="status"></span>
+  </div>
+</section>
+<script src="../copy.js"></script>

@@ -1,0 +1,44 @@
+---
+import Icon from './Icon.astro';
+---
+<dialog id="lightbox" aria-label="project captures">
+  <form method="dialog">
+    <a class="icon-link" href="/" target="_blank">full size <Icon name="out" size={16}/></a>
+    <button aria-label="close" autofocus><Icon name="close"/></button>
+  </form>
+  <div class="image-stage"></div>
+  <div class="lightbox-controls">
+    <button aria-label="previous image"><Icon name="left"/></button>
+    <p aria-live="polite"></p>
+    <button aria-label="next image"><Icon name="right"/></button>
+  </div>
+</dialog>
+<script>
+  const modal = document.querySelector<HTMLDialogElement>('#lightbox')!;
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.capture a')];
+  const [back, forward] = modal.querySelectorAll<HTMLButtonElement>('.lightbox-controls button');
+  back.hidden = forward.hidden = links.length < 2;
+  let current = 0;
+  function show(index:number) {
+    current = (index+links.length)%links.length;
+    const link = links[current];
+    const image = link.querySelector('img')!.cloneNode() as HTMLImageElement;
+    image.loading = 'eager';
+    modal.querySelector('.image-stage')!.replaceChildren(image);
+    modal.querySelector('a')!.href = link.href;
+    modal.querySelector('p')!.textContent = link.nextElementSibling!.textContent;
+  }
+  links.forEach((link,index)=>link.addEventListener('click',e=>{
+    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
+    e.preventDefault();
+    show(index);
+    modal.showModal();
+  }));
+  back.onclick = ()=>show(current-1);
+  forward.onclick = ()=>show(current+1);
+  modal.onkeydown = e=>{
+    if(e.key==='ArrowLeft') show(current-1);
+    if(e.key==='ArrowRight') show(current+1);
+  };
+  modal.onclick = e=>{ if(e.target===modal) modal.close(); };
+</script>

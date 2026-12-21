@@ -1,0 +1,38 @@
+---
+import { bySlug } from '../content.mjs';
+import Picture from './Picture.astro';
+import Icon from './Icon.astro';
+const { slug }=Astro.props;
+const {name,images}=bySlug.get(slug);
+---
+<figure class={'viewer '+slug}>
+  <div class="slide">
+    <a class="large" href={'/'+images[0].src} aria-label={'view full size '+name+' capture'}>
+      <Picture item={images[0]}/>
+      <span class="enlarge"><Icon name="expand" size={18}/></span>
+    </a>
+  </div>
+  <figcaption hidden class="switches" role="group" aria-label={name+' captures'}>
+    {images.map((image,i)=><button data-src={'/'+image.src} data-alt={image.alt} aria-pressed={i===0}>{image.label||['3d view','traces'][i]}</button>)}
+  </figcaption>
+</figure>
+<script>
+ for (const viewer of document.querySelectorAll('.viewer')) {
+   const buttonRow = viewer.querySelector<HTMLElement>('.switches')!;
+   const image = viewer.querySelector('img')!;
+   const link = viewer.querySelector('a')!;
+   const buttons = buttonRow.querySelectorAll('button');
+   buttonRow.hidden = false;
+   for(const button of buttons) {
+     button.addEventListener('click',()=>{
+       image.src = button.dataset.src!;
+       image.alt = button.dataset.alt!;
+       link.href = image.src;
+       for (const option of buttons) option.setAttribute('aria-pressed',String(button===option));
+       viewer.classList.remove('changing');
+       void image.offsetWidth;
+       viewer.classList.add('changing');
+     });
+   }
+ }
+</script>

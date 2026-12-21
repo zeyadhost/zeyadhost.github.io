@@ -2,7 +2,7 @@ import functools
 import http.server
 import os
 
-ROOT = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "dist")
 
 
 class Site(http.server.SimpleHTTPRequestHandler):
@@ -25,4 +25,4 @@ class Site(http.server.SimpleHTTPRequestHandler):
 
 
 handler = functools.partial(Site, directory=ROOT)
-http.server.ThreadingHTTPServer(("127.0.0.1", 3002), handler).serve_forever()
+http.server.ThreadingHTTPServer(("127.0.0.1", 3003), handler).serve_forever()
