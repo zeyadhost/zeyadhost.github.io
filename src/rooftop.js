@@ -11,12 +11,13 @@ function tune(step) {
   const next = channels[channel];
   const {src,alt,width,height} = next;
   for (const screen of [monitor,scene]) {
-    Object.assign(screen.querySelector('img'),{src,alt,width,height});
+    const image = screen.querySelector('img');
+    Object.assign(image,{src,alt,width,height});
+    image.removeAttribute('srcset');
     screen.querySelector('b').textContent = next.title;
     screen.querySelector('small').textContent = (channel+1)+' / '+channels.length;
   }
   openProject.href = next.href;
-  monitor.setAttribute('aria-label','zoom in on '+next.title);
   scene.classList.remove('switching');
   void scene.offsetWidth;
   scene.classList.add('switching');
@@ -59,9 +60,12 @@ if (typeof tv.showModal === 'function') {
   monitor.append(...fallback.childNodes);
   fallback.replaceWith(monitor);
   monitor.setAttribute('aria-haspopup','dialog');
-  monitor.setAttribute('aria-label','zoom in on '+channels[0].title);
+  monitor.setAttribute('aria-labelledby','monitor-title');
+  monitor.setAttribute('aria-description','zoom in');
   monitor.addEventListener('click',()=>{
     monitor.focus({preventScroll:true});
+    const capture = scene.querySelector('template');
+    if (capture) capture.replaceWith(capture.content);
     tv.showModal();
     moveCamera(false);
   });

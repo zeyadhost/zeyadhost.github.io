@@ -48,18 +48,17 @@ control.addEventListener('click',()=>{remember('motion',root.dataset.motion==='s
 motionQuery.addEventListener('change', motion);
 motion();
 if ('IntersectionObserver' in window && !motionQuery.matches && root.dataset.motion !== 'still') {
+  // The observer's first batch already tells us what's on screen. Don't force layout at startup.
+  let initial = true;
   const watch = new IntersectionObserver(entries=>{
     for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      entry.target.classList.add('arriving');
+      if (!entry.isIntersecting && entry.boundingClientRect.top > 0) continue;
+      if (!initial && entry.isIntersecting) entry.target.classList.add('arriving');
       watch.unobserve(entry.target);
     }
+    initial = false;
   },{rootMargin:'0px 0px 8% 0px'});
-  document.querySelectorAll('[data-arrive]').forEach(el=>{
-    if (el.getBoundingClientRect().top > innerHeight) {
-      watch.observe(el);
-    }
-  });
+  document.querySelectorAll('[data-arrive]').forEach(el=>watch.observe(el));
 }
 const open = document.querySelector('#find-page');
 const dialog = document.querySelector('#lookup');

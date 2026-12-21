@@ -52,3 +52,23 @@ I compared the [previous rooftop](https://github.com/zeyadhost/zeyadhost.github.
 | Midnight | 1,015,215 | 441,093 | 191,642 |
 
 The [rooftop](../src/styles/rooftop.css) requests one skyline. At up to 47rem wide, it uses the [phone WebP](assets.md#portfolio-art-and-type). The homepage omits the 65,751-byte [poster](../media/p/kui/horse.png) for the closed video dialog. The kui page keeps it. The [lighting switch](../src/site.js) waits for the other image to decode before fading. The [footer illustration](../src/components/Flight.astro) loads as it approaches the viewport. Neither page load requested audio or video. These local measurements describe the opening view only.
+
+## PageSpeed follow-up
+
+The saved [mobile](https://pagespeed.web.dev/analysis/https-zeyad-is-a-dev/v2x66tras31596su52wvj5?form_factor=mobile) and [desktop](https://pagespeed.web.dev/analysis/https-zeyad-is-a-dev/v2x66tras31596su52wvj5?form_factor=desktop) reports scored the public site at 100 in all four categories. Both flagged image delivery, cache lifetime, blocking stylesheets, a chain of scripts for email copying and the names of the cat and monitor buttons. The shift trace pointed to the Cairo clock.
+
+I rebuilt [the published revision](https://github.com/zeyadhost/zeyadhost.github.io/tree/1a83c55c96c5f314d0ad5d52971047d37cf423b8) and this revision with `node build.mjs`. The published build's homepage matched the live HTML byte for byte. I tested both with Lighthouse 13.9.1 against Vite preview on loopback with gzip, using the mobile defaults and the desktop preset. Each column below reports a cold navigation before scrolling. Image bytes sum the Lighthouse network report's `resourceSize` for external image requests, excluding data URLs. Total bytes come from `total-byte-weight` and include headers.
+
+| Measurement | Published build, mobile | Updated, mobile | Published build, desktop | Updated, desktop |
+|---|---:|---:|---:|---:|
+| Image bytes | 274,008 | 171,098 | 607,012 | 314,454 |
+| Total bytes | 376,367 | 271,183 | 709,640 | 414,541 |
+| Largest contentful paint | 2.50 s | 1.97 s | 0.78 s | 0.57 s |
+| Total blocking time | 140 ms | 201 ms | 0 ms | 0 ms |
+| Layout shift | 0.0023 | 0 | 0.00047 | 0 |
+
+The mobile update column uses the median of three runs. All mobile tests warned about a slow host CPU. The local mobile performance score was 96 on the baseline and 96, 96 and 97 on the update. Blocking time increased in these local measurements. One updated run flagged main-thread work. Desktop scored 100 on both builds.
+
+The [image previews](assets.md#portfolio-art-and-type) reduce transfer size, and the browser can now defer the PuzzleMaker image until the reader approaches it. Opening the [monitor](../src/components/Rooftop.astro) still requests the original 1280 × 720 capture. The [homepage styles](../src/styles/home.css) restore normal layout for fragment navigation so smooth scrolling reaches the right heading.
+
+The local checks verify the built files. Cache policy and TLS come from the host. The live site returned `Cache-Control: max-age=600` for both the homepage and the rooftop image. GitHub manages [certificate provisioning](https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https). The [Pages settings](https://docs.github.com/en/rest/pages/pages#update-information-about-a-github-pages-site) expose HTTPS enforcement, with no options for cache duration, certificate type or TLS cipher suites.
