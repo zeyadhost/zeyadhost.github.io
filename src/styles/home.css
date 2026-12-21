@@ -36,7 +36,8 @@
 .mixdesk .heading{margin-bottom:1.5rem}
 .map::before{background:var(--coral);transform:rotate(-3deg)}
 .games .note{color:var(--soft);margin-bottom:1rem}
-.games .note a{min-height:44px;display:inline-flex;align-items:center;vertical-align:middle;margin-block:-.45rem}
+/* Keep the text on the paragraph baseline and center the extra tap area around it. */
+.games .note a,.about p a{min-height:44px;display:inline-flex;align-items:center;margin-block:min(0px,(1lh - 44px)/2)}
 .question{display:block;text-decoration:none;color:var(--ink);font-size:clamp(1.3rem,1.95vw,1.85rem);line-height:1.2;border-top:1px dashed var(--edge);padding:1.25rem 2rem 1.25rem 0;position:relative}
 .question strong{display:block;font-size:1.1rem;color:var(--gold);margin-bottom:.45rem}
 .question svg{position:absolute;right:0;top:50%}
@@ -56,7 +57,6 @@
 .more-projects[aria-expanded=true] svg{transform:rotate(180deg)}
 .heading .actions{margin:0}
 .about{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
-.about p a{min-height:44px;display:inline-flex;align-items:center;vertical-align:middle;margin-block:-.4rem}
 .about .memory{text-wrap:balance;font:700 clamp(1.95rem,2.7vw,2.75rem)/1.08 var(--hand);color:var(--gold);transform:rotate(-2deg);margin-top:.65em}
 .night-desk{position:relative;isolation:isolate;transform:rotate(1deg)}
 .night-desk img{clip-path:polygon(0 14px,7px 14px,7px 7px,14px 7px,14px 0,calc(100% - 14px) 0,calc(100% - 14px) 7px,calc(100% - 7px) 7px,calc(100% - 7px) 14px,100% 14px,100% calc(100% - 14px),calc(100% - 7px) calc(100% - 14px),calc(100% - 7px) calc(100% - 7px),calc(100% - 14px) calc(100% - 7px),calc(100% - 14px) 100%,14px 100%,14px calc(100% - 7px),7px calc(100% - 7px),7px calc(100% - 14px),0 calc(100% - 14px))}
