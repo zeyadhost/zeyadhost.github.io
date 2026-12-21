@@ -63,6 +63,8 @@ main:focus{outline:0}
 .clock{gap:.3rem;font-weight:500;font-size:1rem;white-space:nowrap;margin-right:.6rem}
 .clock time{min-width:2.7em;font-variant-numeric:tabular-nums}
 .clock svg,#lights{color:var(--gold)}
+/* Preserve the clock's position until search and lighting are ready. */
+@media (scripting:enabled){.utilities{display:grid;grid-template-columns:auto 44px 44px;min-height:44px}}
 .utilities button{justify-content:center;border-radius:50%}
 .utilities button:hover{background:var(--jar)}
 :root:not([data-sky=night]) #lights .i-sun,[data-sky=night] #lights .i-moon{display:none}

@@ -29,6 +29,7 @@
 #cat{position:absolute;left:68.4%;top:16%;width:16%;height:11.5%;min-height:44px;cursor:grab}
 #cat:active{cursor:grabbing}
 .dream,.meow{position:absolute;bottom:75%;left:-4%;color:var(--paper);font:400 clamp(1.2rem,1.75vw,2rem)/1.2 var(--pixel);text-shadow:0 2px var(--shade);transform:rotate(-12deg);white-space:nowrap}
+.dream::before,.dream span::before{content:"z"}
 .dream span{display:inline-block;transform:translateY(-32%);font-size:1.16em}
 .dream span+span{transform:translateY(-58%);font-size:1.42em}
 .meow{background:var(--paper);color:var(--on-gold);padding:.55rem .85rem;border-radius:.6rem;box-shadow:0 4px var(--shade);text-shadow:none;font-size:1rem;display:none;left:-10%;bottom:97%;transform:rotate(-3deg)}
@@ -112,7 +113,7 @@
 .tuner span{display:flex;align-items:center;gap:.26rem;color:var(--ink);font-size:.96rem}
 .tuner span svg{color:var(--gold)}
 .radio-error{position:absolute;inset:auto 0 calc(100% + .7rem);padding:.7rem 1rem;background:var(--panel);border-radius:.5rem;color:var(--ink)}
-.tuner strong{font:400 1.45rem/1 var(--pixel);color:var(--gold);text-transform:lowercase}
+.tuner strong{font:400 1.45rem/1 var(--pixel);color:var(--gold);text-transform:lowercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .deck,.deck button{display:flex;align-items:center;justify-content:center}
 .deck button{width:44px;height:44px;border-radius:50%}
 .deck .play{background:var(--gold);color:var(--on-gold)}

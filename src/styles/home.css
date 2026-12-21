@@ -1,4 +1,15 @@
 .block{margin-top:clamp(5.5rem,10vw,10rem)}
+/* Defer heavy sections without ongoing animations. For anchor links, lay out
+   the entire page before the browser computes the scroll destination. */
+@media screen{
+  html:not(:has(:target)) :is(#synth,.games,#more,#writing){
+    content-visibility:auto;
+    contain-intrinsic-block-size:auto var(--section-height,48rem);
+    overflow-clip-margin:6rem;
+  }
+  @media(max-width:58rem){.home{--section-height:60rem}}
+  @media(max-width:42rem){.home{--section-height:68rem}}
+}
 #work{margin-top:clamp(3rem,5vw,5rem)}
 .pixel-art{flex:none;width:.94em;height:.94em}
 .block h2 span{color:var(--coral)}

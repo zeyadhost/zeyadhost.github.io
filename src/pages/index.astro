@@ -10,6 +10,10 @@ import Contact from '../components/Contact.astro';
 import Viewer from '../components/Viewer.astro';
 import Sprite from '../components/Sprite.astro';
 import Icon from '../components/Icon.astro';
+import { Image } from 'astro:assets';
+import lockScreen from '../../media/p/cupertab/lock-screen.webp';
+import sprig from '../../media/p/picogb/mario-land.webp';
+import puzzleMaker from '../../media/rebuilding-portal-2/linux-puzzlemaker.png';
 import {bySlug} from '../content.mjs';
 import '../styles/home.css';
 const cup=bySlug.get('cupertab');
@@ -42,14 +46,21 @@ const credentials = [
     <h2 id="emulation">two ways to play<span>.</span></h2>
     <div class="emulators">
       <article class="phone-story" data-arrive>
-        <a href="/p/cupertab/" class="phone-shot"><Picture item={cup.images[0]}/></a>
+        <a href="/p/cupertab/" class="phone-shot">
+          <Image src={lockScreen} alt={cup.images[0].alt} format="webp" quality={83}
+            widths={[160, 240, 320, 365]} sizes="auto, 240px"/>
+        </a>
         <div><h3><a href="/p/cupertab/">cupertab</a></h3>
           <p>that’s an iphone 3g lock screen in a browser. i prompted ai to port touchhle. apple’s own springboard draws the clock. bring your own firmware.</p>
           <div class="actions"><a href="/p/cupertab/">how it works</a><a href={cup.links[0].href}>try it</a><a href={cup.links[1].href}>source</a></div>
         </div>
       </article>
       <article class="sprig" data-arrive>
-        <a class="polaroid" href="/p/picogb/"><Picture item={pico.images[0]}/><span>game boy on a sprig</span></a>
+        <a class="polaroid" href="/p/picogb/">
+          <Image src={sprig} alt={pico.images[0].alt} format="webp" quality={76} width={960}
+            widths={[320, 448, 560, 640, 720, 880, 960]} sizes="auto, (max-width: 42rem) 90vw, min(38vw, 500px)"/>
+          <span>game boy on a sprig</span>
+        </a>
         <h3><a href="/p/picogb/">picogb</a></h3>
         <p>my dad’s old raspberry pi sd card fit in the sprig. the card reader kept picking up junk from the screen. i tested each build on the handheld. claude wrote the code.</p>
         <div class="actions"><a href="/p/picogb/">test results</a><a href="/blog/vibecoding-a-gameboy-emulator/">read the story</a></div>
@@ -72,7 +83,8 @@ const credentials = [
     <div class="heading"><h2 id="valve"><Sprite name="game"/>rebuilding valve’s games</h2></div>
     <div class="feature" data-arrive>
       <a class="map" href="/p/portal2-reconstruction/">
-        <Picture item={{src:'media/rebuilding-portal-2/linux-puzzlemaker.png',alt:'Portal 2 PuzzleMaker running on Linux'}}/>
+        <Image src={puzzleMaker} alt="Portal 2 PuzzleMaker running on Linux" format="webp" quality={88}
+          widths={[400, 512, 640]} sizes="auto, (max-width: 58rem) 90vw, min(47vw, 640px)"/>
       </a>
       <div>
         <p class="note">at <a href="https://github.com/coldsofthardware">coldsofthardware</a>, i suggested what to check. ai wrote the code and ran the tests. both experiments need your own steam files.</p>

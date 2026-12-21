@@ -1,6 +1,8 @@
 ---
 import Radio from './Radio.astro';
 import Icon from './Icon.astro';
+import { Image } from 'astro:assets';
+import desktop from '../../media/p/kui/desktop.png';
 import { bySlug, size } from '../content.mjs';
 import '../styles/rooftop.css';
 const channels = ['kui','picogb','strata','verispeed'].map(slug=>{
@@ -28,13 +30,15 @@ const stars = [[7,15],[18,8],[30,10],[40,16],[54,11],[49,30],[65,8],[55,39],[36,
       <b class="meteor"></b>
     </div>
     <button hidden id="cat" aria-label="pet the sleeping cat" title="pet the cat">
-      <span class="dream" aria-hidden="true">z<span>z</span><span>z</span></span>
+      <span class="dream" aria-hidden="true"><span></span><span></span></span>
       <span class="meow" role="status"></span>
       <span class="hearts" aria-hidden="true"><i></i><i></i><i></i></span>
     </button>
     <a class="monitor glass" href={channels[0].href} data-channels={JSON.stringify(channels)}>
-      <img src={channels[0].src} width={channels[0].width} height={channels[0].height} alt={channels[0].alt} fetchpriority="high"/>
-      <span><b>{channels[0].title}</b><small>1 / {channels.length}</small><Icon name="expand" size={18}/></span>
+      <Image src={desktop} alt={channels[0].alt} loading="eager" fetchpriority="high"
+        format="webp" quality={88} widths={[192, 256, 320, 384, 448, 544, 672, 880]}
+        sizes="(max-width: 47rem) 43.55vw, min(22.92vw, 440px)"/>
+      <span id="monitor-title"><b>{channels[0].title}</b> <small>1 / {channels.length}</small><Icon name="expand" size={18}/></span>
     </a>
   </div>
   <Radio/>
@@ -43,7 +47,9 @@ const stars = [[7,15],[18,8],[30,10],[40,16],[54,11],[49,30],[65,8],[55,39],[36,
   <button class="keycap compact zoom-out" aria-label="zoom out"><Icon name="close"/></button>
   <div class="zoom-scene">
     <div class="glass">
-      <img src={channels[0].src} width={channels[0].width} height={channels[0].height} alt={channels[0].alt} draggable="false"/>
+      <template>
+        <img src={channels[0].src} width={channels[0].width} height={channels[0].height} alt={channels[0].alt} draggable="false"/>
+      </template>
       <span aria-live="polite" aria-atomic="true">
         <b>{channels[0].title}</b>
         <small>1 / {channels.length}</small>

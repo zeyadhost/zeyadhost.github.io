@@ -30,6 +30,14 @@ try {
     return [work.hash, github.href, work.offsetTop === github.offsetTop];
   });
   assert.deepEqual(hero, ['#work', 'https://github.com/zeyadhost', true]);
+  // The full capture belongs to the zoomed monitor, even on a high-density phone.
+  const capture = '/media/p/kui/desktop.png';
+  assert.deepEqual(await tab.evaluate(async capture => {
+    const preview = document.querySelector('.monitor img');
+    await preview.decode();
+    return [new URL(preview.currentSrc).pathname.endsWith('.webp'),
+      performance.getEntriesByName(location.origin + capture).length];
+  }, capture), [true, 0]);
 
   // Changing the station without pressing play should never download a recording.
   await activate('.radio .prev');
@@ -87,14 +95,21 @@ try {
   await activate('#lights');
   await activate('.monitor');
   assert.equal(await tab.evaluate(() => document.activeElement.matches('#project-tv[open] .tv-controls a')), true);
+  assert.equal(await tab.evaluate(async () => {
+    const full = document.querySelector('.zoom-scene img');
+    await full.decode();
+    return new URL(full.currentSrc).pathname;
+  }), capture);
   await activate('.forward');
   const channel = await tab.evaluate(async () => {
     const screen = document.querySelector('.monitor');
     const link = document.querySelector('.tv-controls a');
     await Promise.all([...document.querySelectorAll('.glass img')].map(img => img.decode()));
-    return [screen.querySelector('b').textContent, link.pathname, screen.querySelector('img').naturalWidth > 0, document.getAnimations().length];
+    const preview = screen.querySelector('img');
+    return [screen.querySelector('b').textContent, link.pathname, preview.naturalWidth > 0,
+      preview.currentSrc === document.querySelector('.zoom-scene img').currentSrc, document.getAnimations().length];
   });
-  assert.deepEqual(channel, ['picogb', '/p/picogb/', true, 0]);
+  assert.deepEqual(channel, ['picogb', '/p/picogb/', true, true, 0]);
   await key('ArrowLeft');
   assert.equal(await tab.evaluate(() => document.querySelector('.tv-controls a').pathname), '/p/kui/');
   await key('Escape');
@@ -222,6 +237,9 @@ try {
   await activate('.chapters .icon-link');
   assert.equal(await tab.evaluate(() => location.hash), '#top');
   // Revisit the landing page on a narrow screen with the earlier lighting choice saved.
+  await tab.call('Emulation.setEmulatedMedia', {
+    features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }],
+  });
   await tab.go(site.url + '/');
   assert.deepEqual(await tab.evaluate(() => {
     const preload = document.querySelector('link[as=image]');
@@ -229,6 +247,15 @@ try {
       .map(entry=>new URL(entry.name).pathname).filter(path=>/^\/(midnight|rooftop)/.test(path));
     return [preload.getAttribute('href'), ...skies];
   }), ['/midnight-mobile.webp', '/midnight-mobile.webp']);
+  // Deferred sections must not move the destination during a smooth jump.
+  const aboutTop = await tab.evaluate(async () => {
+    await document.fonts.ready;
+    const end = new Promise(resolve => document.addEventListener('scrollend', resolve, {once:true}));
+    document.querySelector('.mast a[href="/#about"]').click();
+    await Promise.race([end, new Promise(resolve=>setTimeout(resolve,3500))]);
+    return document.querySelector('#about').getBoundingClientRect().top;
+  });
+  assert.ok(aboutTop >= 0 && aboutTop < 50, 'About heading landed at '+aboutTop+'px');
   await tab.go(site.url + '/missing/nested/path/');
   assert.equal(await tab.evaluate(() => document.querySelector('main .keylink')?.pathname), '/');
   await tab.close();

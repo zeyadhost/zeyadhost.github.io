@@ -33,6 +33,15 @@
   </svg>
 </div>
 
+<script>
+  const flight = document.querySelector('.flight')!;
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      flight.classList.toggle('in-view', entry.isIntersecting);
+    }).observe(flight);
+  }
+</script>
+
 <style>
   .flight {
     position: absolute;
@@ -71,14 +80,14 @@
   }
   .dots, .spark, .paper { opacity: 0 }
   @media (prefers-reduced-motion: no-preference) {
-    :global(html:not([data-motion=still])) .dots,
-    :global(html:not([data-motion=still])) .spark {
+    :global(html:not([data-motion=still])) .in-view .dots,
+    :global(html:not([data-motion=still])) .in-view .spark {
       opacity: 1;
       filter: drop-shadow(0 0 4px #ffab32);
     }
     .trace { --start: 16.5; --end: -102 }
-    .trace, .spark { animation: follow 6s linear infinite }
-    .paper { animation: glint 6s ease-in-out infinite; filter: drop-shadow(0 0 7px #ffba47) }
+    .in-view .trace, .in-view .spark { animation: follow 6s linear infinite }
+    .in-view .paper { animation: glint 6s ease-in-out infinite; filter: drop-shadow(0 0 7px #ffba47) }
     @keyframes follow {
       from { stroke-dashoffset: var(--start, .5) }
       84%, to { stroke-dashoffset: var(--end, -118) }

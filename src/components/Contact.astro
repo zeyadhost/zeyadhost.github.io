@@ -1,20 +1,16 @@
 ---
 import Flight from './Flight.astro';
-import Icon from './Icon.astro';
+import Mail from './Mail.astro';
 ---
 <section id="contact" class="contact block" aria-labelledby="contact-title">
   <Flight/>
   <div class="wrap">
     <h2 id="contact-title">say hi<span>.</span></h2>
-    <div class="mail">
-      <a href="mailto:zeyadhost@duck.com">zeyadhost@duck.com</a>
-      <button hidden class="copy keycap compact" aria-label="copy email address" title="copy email address"><Icon name="copy"/></button>
-    </div>
-    <div class="actions">
-      <a href="/email/">email options</a>
-      <a href="https://github.com/zeyadhost">github</a>
-    </div>
-    <span class="notice" role="status"></span>
+    <Mail>
+      <div class="actions">
+        <a href="/email/">email options</a>
+        <a href="https://github.com/zeyadhost">github</a>
+      </div>
+    </Mail>
   </div>
 </section>
-<script src="../copy.js"></script>
