@@ -115,6 +115,12 @@
 .credentials li{container-type:inline-size;width:calc(100% / 7);padding-inline:.45rem}
 .credentials a{display:grid;justify-items:center;gap:.9rem;color:var(--ink);text-decoration:none;text-align:center;line-height:1.2;font-size:1.05rem;text-wrap:balance}
 .credentials img{height:min(7.5rem,92cqw);width:auto;filter:drop-shadow(0 5px var(--night));transition:transform .22s var(--ease)}
+/* HackerRank's Basic PNG has an opaque white corner and lacks the padding on Intermediate. */
+.credentials img[src$="/problem-solving-basic.png"]{
+  clip-path:polygon(0 0,63.5% 0,100% 27.5%,100% 100%,0 100%);
+  scale:.92;
+  transform-origin:center 36%;
+}
 .credentials a:is(:hover,:focus-visible){color:var(--gold)}
 .credentials a:is(:hover,:focus-visible) img{transform:translateY(-5px) rotate(-3deg)}
 @media(max-width:69rem){.credentials li{width:25%}}

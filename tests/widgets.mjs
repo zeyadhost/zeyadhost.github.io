@@ -72,6 +72,16 @@ try {
     await Promise.all(badges.map(image=>{ image.loading = 'eager'; return image.decode(); }));
     return [document.title, new Set(badges.map(image=>image.src)).size, !!document.querySelector('.patches,.signature')];
   }), ['zeyad', 7, false]);
+  // The folded corner must expose the page while the full badge remains clickable.
+  const corner = await tab.evaluate(() => {
+    const badge = document.querySelector('.credentials img[src$="/problem-solving-basic.png"]');
+    badge.scrollIntoView({block:'center'});
+    const box = badge.getBoundingClientRect();
+    const hit = (x,y) => document.elementFromPoint(box.left+x*box.width,box.top+y*box.height);
+    const outside = hit(.95,.05);
+    return [outside !== badge, hit(.77,.19) === badge, outside.closest('a') === badge.closest('a')];
+  });
+  assert.deepEqual(corner, [true, true, true]);
   await activate('#lights');
   await activate('.monitor');
   assert.equal(await tab.evaluate(() => document.activeElement.matches('#project-tv[open] .tv-controls a')), true);
