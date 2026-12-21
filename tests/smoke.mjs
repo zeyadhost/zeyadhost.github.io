@@ -79,6 +79,17 @@ async function check(view, path) {
       const skies = paths.filter(path => /^\/(rooftop|midnight)(-mobile)?\.webp$/.test(path));
       if (skies.length !== 1 || skies[0] !== expected) out.errors.push('unexpected skylines: ' + skies.join(', '));
       if (paths.includes('/media/p/kui/horse.png')) out.errors.push('hidden video fetched its poster');
+      // Measure the text, since the link's tap area is taller than the line.
+      const textTop = node => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        return range.getClientRects()[0].top;
+      };
+      for (const link of document.querySelectorAll('.about p a, .games .note a')) {
+        if (Math.abs(textTop(link) - textTop(link.nextSibling)) >= 1) {
+          out.errors.push(`link out of line with surrounding text: ${link.textContent}`);
+        }
+      }
     }
     if (!document.title.trim()) out.errors.push('empty <title>');
     for (const [selector, attr] of required) if (!document.querySelector(selector)?.getAttribute(attr)) out.errors.push(`missing ${selector}`);
