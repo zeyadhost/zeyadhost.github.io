@@ -1,0 +1,42 @@
+---
+const tests = [
+  {speed:'20.8',dropped:'29'},
+  {speed:'25',dropped:'1.4'},
+];
+---
+<figure class="frame-test">
+  <figcaption>color mode on the sprig</figcaption>
+  <div class="frame-bar" aria-hidden="true"><i></i></div>
+  <div class="measure">
+    <output><strong>29%</strong> dropped</output>
+    <div class="choices" role="group" aria-label="screen data clock" hidden>
+      {tests.map((t,i)=><button class="keycap" data-dropped={t.dropped} aria-pressed={i===0}>{t.speed} mhz</button>)}
+    </div>
+  </div>
+  <p>coral marks missed frames. mint marks the ones you saw.</p>
+</figure>
+<script>
+  const test = document.querySelector<HTMLElement>('.frame-test')!;
+  const options = test.querySelectorAll('button');
+  test.querySelector<HTMLElement>('.choices')!.hidden = false;
+  options.forEach(option=>option.addEventListener('click',()=>{
+    const rate = option.dataset.dropped+'%';
+    test.querySelector('strong')!.textContent=rate;
+    test.style.setProperty('--missed',rate);
+    options.forEach(other=>other.setAttribute('aria-pressed',String(other===option)));
+  }));
+</script>
+<style>
+  .frame-test{padding:1.25rem 0 1.5rem;border-block:1px dashed var(--edge)}
+  .frame-test figcaption{font:400 clamp(1.65rem,3vw,2.2rem)/1.1 var(--pixel);padding:0;color:var(--ink)}
+  .frame-bar{height:2.65rem;background:var(--mint);position:relative;margin:1.2rem 0 .95rem;
+    mask:repeating-linear-gradient(90deg,black 0 calc(2% - 2px),transparent calc(2% - 2px) 2%)}
+  .frame-bar i{display:block;background:var(--coral);width:var(--missed,29%);height:100%}
+  .measure,.choices{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+  .measure{justify-content:space-between}
+  .choices button{font-size:1.25rem}
+  .measure output{font-size:1.15rem}
+  .measure strong{color:var(--coral);font:400 2.25rem/1 var(--pixel);vertical-align:middle}
+  .frame-test p{font-size:1rem;line-height:1.45;color:var(--soft);margin-top:.85rem}
+  @media(prefers-reduced-motion:no-preference){.frame-bar i{transition:width .5s var(--ease)}}
+</style>

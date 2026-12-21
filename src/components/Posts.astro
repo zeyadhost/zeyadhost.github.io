@@ -1,20 +1,42 @@
 ---
-import {posts,work} from '../content.mjs';
+import { posts, work } from '../content.mjs';
 import Picture from './Picture.astro';
 import Icon from './Icon.astro';
-const selected=Astro.props.personalFirst ? [...posts].sort((a,b)=>Number(a.author==='Devin')-Number(b.author==='Devin')) : posts;
-const cover=slug=>work.find(p=>p.links.some(l=>l.href==='blog/'+slug+'/'))?.thumb;
+import '../styles/notebook.css';
+
+const selected = Astro.props.personalFirst
+  ? [...posts].sort((a,b) => Number(a.author === 'Devin') - Number(b.author === 'Devin'))
+  : posts;
+const date = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'});
+const notes = {
+  'vibecoding-a-gameboy-emulator': 'i tested claude’s emulator on my sprig. every game turned green.',
+  'rebuilding-portal-2': 'a sealed chamber leaked. devin traced it to an extra “bin” in a path.',
+};
 ---
-<ul class="posts">
-  {selected.map(post=><li>
-    {cover(post.slug)&& <Picture item={cover(post.slug)}/>}
-    <div>
-      <a class="post-title" href={'/blog/'+post.slug+'/'}>{post.title} <Icon name="next"/></a>
-      <div class="meta">
-        <time datetime={post.date}>{post.date}</time>
-        {post.author==='Devin'? <a href="https://cognition.com/blog/swe-2-1">by devin (ai coding agent)</a>:<span>by zeyad</span>}
+<ul class="notebook">
+  {selected.map(post => {
+    const cover = work.find(p => p.links.some(l => l.href === 'blog/'+post.slug+'/'))?.thumb;
+    return <li class:list={[{guest:post.author === 'Devin'}]}>
+      <div class="entry-head">
+        <time datetime={post.date}>{date.format(new Date(post.date)).toLowerCase()}</time>
         <span>{post.minutes} min read</span>
       </div>
-    </div>
-  </li>)}
+      <a class="post-title" href={'/blog/'+post.slug+'/'} aria-label={post.title}>
+        {cover && <span class="print">
+          <Picture item={cover}/>
+          <svg viewBox="0 0 18 34" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" aria-hidden="true">
+            <path d="M3 16V8a6 6 0 1 1 12 0v19a5 5 0 1 1-10 0V11a3 3 0 1 1 6 0v13"/>
+          </svg>
+        </span>}
+        <span class="entry-title"><span>{post.title}</span> <Icon name="next"/></span>
+      </a>
+      <p>{notes[post.slug] || post.description}</p>
+      <div class="meta">
+        {post.author === 'Devin'
+          ? <a href="https://cognition.com/blog/swe-2-1">by devin (ai coding agent)</a>
+          : <span>by zeyad</span>}
+      </div>
+    </li>;
+  })}
 </ul>

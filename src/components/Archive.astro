@@ -2,10 +2,44 @@
 import { work, more } from '../content.mjs';
 import Icon from './Icon.astro';
 import Sprite from './Sprite.astro';
-const entries=[
-  ...work.map(p=>({name:p.name,href:'/p/'+p.slug+'/',line:p.index,links:p.links.filter(l=>['try it','source','open terminal','listen to the takes','boot guide'].includes(l.label))})),
-  ...more,
-].sort((a,b)=>a.name.localeCompare(b.name,'en'));
+
+// The same pixel glyph marks a topic on its key and beside each project.
+const topics = {
+  systems: {
+    glyph: 'M1 1h14v10H1zM3 3v6h10V3zM7 11h2v2h3v2H4v-2h3zM4 4h3v1h1v2H7v1H4V7h2V5H4zM9 7h3v1H9z',
+    projects: ['kui','latitude-metal','prodesk-opencore'],
+  },
+  web: {
+    glyph: 'M1 2h14v12H1zM3 6v6h10V6zM3 3v1h1V3zM5 3v1h1V3zM7 3v1h1V3zM4 7h4v4H4zM9 7h3v1H9zM9 9h2v1H9z',
+    projects: ['cupertab','ios4-uikit','kui website','pfetch.me','hazardous atelier'],
+  },
+  games: {
+    glyph: 'M3 4h10v1h1v2h1v6h-3v-1h-1v-1H5v1H4v1H1V7h1V5h1zM4 6v1H3v2h1v1h2V9h1V7H6V6zM11 6v2h2V6zM9 8v2h2V8z',
+    projects: ['deep dig','picogb','portal2-reconstruction','l4d2-reconstruction','strata','tenetone'],
+  },
+  hardware: {
+    glyph: 'M3 3h10v10H3zM5 5v6h6V5zM6 6h4v4H6zM4 1h2v2H4zM7 1h2v2H7zM10 1h2v2h-2zM4 13h2v2H4zM7 13h2v2H7zM10 13h2v2h-2zM1 4h2v2H1zM1 7h2v2H1zM1 10h2v2H1zM13 4h2v2h-2zM13 7h2v2h-2zM13 10h2v2h-2z',
+    projects: ['verispeed','terminaldeck','picogb','latitude-metal','prodesk-opencore'],
+  },
+  tools: {
+    glyph: 'M10 1h2v3h3v2h-1v1h-1v1h-3v1H9v1H8v1H7v1H6v1H5v1H4v1H2v-1H1v-2h1v-1h1v-1h1V9h1V8h1V7h1V6h1V3h1V2h1zM3 12v1h1v-1z',
+    projects: ['cortex-bot','errata-piano','microcodex-windows','microcodex-web','plistcheck'],
+  },
+};
+const categories = Object.keys(topics);
+const entries = [
+  ...work.map(p=>({
+    id:p.slug, name:p.name, href:'/p/'+p.slug+'/', line:p.index, status:p.status,
+    links:p.links.filter(l=>['try it','source','open terminal','listen to the takes','boot guide'].includes(l.label)),
+  })),
+  ...more.map(p=>({
+    ...p,id:p.name,
+    destination: {'github.com':'github','sprig.hackclub.com':'sprig gallery'}[new URL(p.href).hostname] || 'website',
+  })),
+].map(entry=>{
+  const groups = categories.filter(name=>topics[name].projects.includes(entry.id));
+  return {...entry,groups};
+}).sort((a,b)=>a.name.localeCompare(b.name,'en'));
 ---
 <section id="more" class="wrap block" aria-labelledby="archive-title">
   <div class="heading">
@@ -15,42 +49,135 @@ const entries=[
       <output for="filter"></output>
     </div>
   </div>
+  <div class="categories" role="group" aria-label="project categories" hidden>
+    {['all',...categories].map(name=>
+      <button class="keycap" value={name} aria-controls="projects" aria-pressed={name==='all'}>
+        {name!=='all' && <svg viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges">
+          <path id={'topic-'+name} fill="currentColor" fill-rule="evenodd" d={topics[name].glyph}/>
+        </svg>}
+        {name}
+      </button>)}
+  </div>
   <ul id="projects" class="index-list">
-    {entries.map(({name,href,line,links})=><li>
-      <a class="row-name" href={href}><strong>{name}</strong><span>{line}</span></a>
-      <div class="shortcuts">
-        {links ? links.map(link=><a href={link.href} aria-label={name+', '+link.label}>{link.label}</a>) : <Icon name="out" size={18}/>}
-      </div>
+    {entries.map(({name,href,line,status,links,groups,destination})=><li data-groups={groups.join(' ')}>
+      <a class:list={['row-name',{external:destination}]} href={href}>
+        <strong>
+          {groups.length>0 && <svg class={'topic '+groups[0]} width="32" height="32" viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges">
+            <use href={'#topic-'+groups[0]}/>
+          </svg>}
+          {name}
+        </strong>
+        <span>{line}</span>
+        {status && <small>{status}</small>}
+        {destination && <small class="destination">{destination} <Icon name="out" size={16}/></small>}
+      </a>
+      {links && <div class="shortcuts">
+        {links.map(link=><a href={link.href} aria-label={name+', '+link.label}>{link.label}</a>)}
+      </div>}
     </li>)}
   </ul>
+  <button class="clear-filters keycap" hidden>clear filters <Icon name="close" size={16}/></button>
   <button class="more-projects keycap" hidden aria-controls="projects" aria-expanded="false">show all {entries.length} projects <Icon name="down" size={17}/></button>
 </section>
+<style>
+  #more .heading{margin-bottom:1.45rem}
+  .filter label:focus-within{outline:3px solid var(--mint);outline-offset:3px;border-radius:.25rem}
+  .filter input:focus-visible{outline:none}
+  .filter input::placeholder{color:var(--soft);opacity:1}
+  .categories{display:flex;gap:.75rem;margin-bottom:1.65rem}
+  .categories button{font-size:1.25rem}
+  .categories button svg{width:1em;height:1em}
+  .categories button:not([aria-pressed=true]) svg,.topic{color:var(--topic)}
+  .systems,[value=systems]{--topic:var(--mint)}
+  .web,[value=web]{--topic:var(--rose)}
+  .games,[value=games]{--topic:var(--gold)}
+  .hardware,[value=hardware]{--topic:var(--coral)}
+  .tools,[value=tools]{--topic:var(--soft)}
+  #more .more-projects,#more .clear-filters{display:flex;margin:1.5rem auto 0}
+  .index-list li{grid-template-columns:minmax(0,1fr) clamp(14rem,18vw,16rem)}
+  #projects .row-name{grid-template-columns:1.15fr 1fr .85fr;line-height:1.25;min-height:44px;padding-block:1.25rem}
+  .row-name strong{display:flex;align-items:center;gap:1rem;overflow-wrap:anywhere}
+  .row-name small{font-size:1rem;color:var(--muted)}
+  .row-name.external{grid-column:1/-1;position:relative;padding-right:clamp(14rem,18vw,16rem)}
+  .external .destination{position:absolute;right:0;color:var(--gold);display:flex;gap:.34rem;align-items:center;font-size:1.125rem}
+  .topic{flex:none}
+  @media(max-width:70rem){
+    #projects .row-name{grid-template-columns:1fr 1fr;gap:.25rem 1rem}
+    .row-name strong{grid-row:1/3}
+    .row-name small{grid-column:2}
+    .categories{gap:.6rem}
+    .categories button{padding-inline:.65em}
+  }
+  @media(max-width:57rem){
+    #projects .row-name{grid-template-columns:minmax(0,1fr);gap:.25rem;padding-block:1rem}
+    .row-name strong,.row-name small{grid-area:auto}
+    .row-name span,.row-name small{padding-left:3rem}
+    .shortcuts{flex-wrap:wrap}
+  }
+  @media(max-width:42rem){
+    .categories{display:grid;grid-template-columns:repeat(3,1fr)}
+    .categories button{font-size:1.1rem;padding-inline:.35em}
+    #more .heading{row-gap:.85rem}
+    .row-name.external{padding-right:0}
+    .external .destination{position:static;font-size:1rem}
+    .filter,.filter label{flex:1}
+    .filter input{width:100%;min-width:0}
+    .filter output{min-width:0;white-space:nowrap}
+    .shortcuts:has(a){padding-left:3rem;gap:.25rem 1.1rem}
+  }
+  @media(max-width:23.75rem){
+    .categories{grid-template-columns:repeat(2,1fr)}
+  }
+</style>
 <script>
   const input = document.querySelector<HTMLInputElement>('#filter')!;
   const tally = document.querySelector<HTMLOutputElement>('.filter output')!;
   const toggle = document.querySelector<HTMLButtonElement>('.more-projects')!;
+  const clear = document.querySelector<HTMLButtonElement>('.clear-filters')!;
+  const categories = document.querySelector<HTMLElement>('#more .categories')!;
+  const buttons = categories.querySelectorAll('button');
   const rows = Array.from(document.querySelectorAll<HTMLElement>('#projects > li'));
-  let all = false;
+  let expanded = false;
+  let category = 'all';
   const limit=7;
   const label = toggle.firstChild!;
   function update() {
     const query = input.value.trim().toLowerCase();
+    const filtering = !!query || category!=='all';
     let found=0;
     rows.forEach((row,index)=>{
-      row.hidden = query ? !row.textContent!.toLowerCase().includes(query) : !all && index >= limit;
+      const groups = row.dataset.groups!.split(' ');
+      const matches = (category==='all' || groups.includes(category)) && row.textContent!.toLowerCase().includes(query);
+      row.hidden = filtering ? !matches : !expanded && index >= limit;
       if (!row.hidden) found++;
     });
-    toggle.hidden = !!query || rows.length <= limit;
+    toggle.hidden = filtering || rows.length <= limit;
+    clear.hidden = found>0;
     tally.value = found ? found+' of '+rows.length : 'no matches';
-    toggle.setAttribute('aria-expanded',String(all));
-    label.textContent = all ? 'show fewer' : 'show all '+rows.length+' projects';
+    toggle.setAttribute('aria-expanded',String(expanded));
+    label.textContent = expanded ? 'show fewer' : 'show all '+rows.length+' projects';
+    for (const option of buttons) option.setAttribute('aria-pressed',String(option.value===category));
   }
-  toggle.addEventListener('click',()=>{
-    all = !all;
+  for(const button of buttons) button.addEventListener('click',()=>{
+    category=button.value;
     update();
-    if(all) rows[limit].querySelector('a')?.focus({preventScroll:true});
-    else document.getElementById('more')!.scrollIntoView();
   });
+  clear.addEventListener('click',()=>{
+    category='all';
+    input.value='';
+    update();
+    input.focus();
+  });
+  toggle.addEventListener('click',()=>{
+    expanded = !expanded;
+    update();
+    if(expanded) rows[limit].querySelector('a')?.focus({preventScroll:true});
+    else {
+      buttons[0].focus({preventScroll:true});
+      document.getElementById('more')!.scrollIntoView();
+    }
+  });
+  categories.hidden = false;
   document.querySelector<HTMLElement>('.filter')!.hidden = false;
   input.addEventListener('input',update);
   window.addEventListener('pageshow',update);

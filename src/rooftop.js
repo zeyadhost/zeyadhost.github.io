@@ -99,6 +99,7 @@ cat.addEventListener('click',()=>{
   cat.querySelector('.meow').textContent = replies[pets++ % replies.length];
   cat.classList.remove('purring');
   void cat.offsetWidth;
+  cat.classList.toggle('loved',pets%3===0);
   cat.classList.add('purring');
   sleep = setTimeout(()=>cat.classList.remove('purring'),2200);
 });

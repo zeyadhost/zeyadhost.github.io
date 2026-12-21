@@ -1,0 +1,57 @@
+---
+import KuiFilm from './KuiFilm.astro';
+const moments = [
+  ['before',5,'before launch, the monitor shows 11,142 KiB in use.'],
+  ['horse opens',33,'the horse covers part of the graph. look at the number on the left. it’s up to 11,663 KiB.'],
+  ['after quitting',51,'back down to 11,145 KiB. now you can see the whole peak.'],
+  ['three runs',114,'three launches, three peaks. the heap ends up at 11,149 KiB.'],
+];
+---
+<div class="playback">
+  <KuiFilm/>
+  <div class="stops" hidden>
+    <p class="annotation">step through the recording</p>
+    <div class="cues" role="group" aria-label="pause at a moment in the recording">
+      {moments.map(([title,frame,text])=>
+        <button class="keycap" data-frame={frame} data-text={text} aria-pressed="false">{title}</button>)}
+    </div>
+  </div>
+</div>
+<script>
+  const player = document.querySelector<HTMLElement>('.playback')!;
+  const film = player.querySelector('video')!;
+  const cues = player.querySelectorAll('button');
+  const text = player.querySelector('figcaption')!;
+  const description = text.textContent;
+  player.querySelector<HTMLElement>('.stops')!.hidden = false;
+  text.setAttribute('aria-live','polite');
+  let selected: HTMLButtonElement | undefined;
+  function describe(moment?: HTMLButtonElement) {
+    selected = moment;
+    cues.forEach(ctl=>ctl.setAttribute('aria-pressed',String(ctl===moment)));
+    text.textContent = moment?.dataset.text ?? description;
+  }
+  // Seek to the middle of an actual captured frame. A cold player loads on the first pause.
+  function seek(){
+    if(selected) film.currentTime = (Number(selected.dataset.frame)+.5)/18;
+  }
+  film.addEventListener('loadedmetadata',seek);
+  cues.forEach(cue=>cue.addEventListener('click',()=>{
+    film.pause();
+    describe(cue);
+    if(film.readyState) seek();
+    else film.load();
+  }));
+  film.addEventListener('play',()=>describe());
+  film.addEventListener('seeked',()=>{
+    if(selected && Math.floor(film.currentTime*18)!==Number(selected.dataset.frame)) describe();
+  });
+</script>
+<style>
+  .playback :global(video){border-radius:.25rem;box-shadow:0 0 0 3px var(--night),.42rem .48rem var(--mint),var(--lift)}
+  .playback :global(figcaption){padding-top:1.35rem;min-height:4.65rem}
+  .stops{margin-top:.65rem}
+  .cues{display:flex;flex-wrap:wrap;justify-content:center;gap:.65rem;margin-top:1.1rem}
+  .cues button{font-size:clamp(1.14rem,1.55vw,1.35rem);padding-inline:.66em}
+  @media(max-width:64rem){.cues{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>

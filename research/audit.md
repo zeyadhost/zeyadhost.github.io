@@ -31,9 +31,24 @@ All screenshots are from Chromium. JPGs show one viewport. Full views include th
 |---|---|---|
 | Home · desktop | [1440](../review/before-home-1440-full.webp) | [1440](../review/after-home-1440-full.webp) · [midnight](../review/after-home-1440-dark.jpg) · [768](../review/after-home-768.jpg) |
 | Home · phone | [390](../review/before-home-390-full.webp) | [390](../review/after-home-390-full.webp) |
-| PicoGB | [1440](../review/before-p-picogb-1440-full.webp) | [1440](../review/after-p-picogb-1440-full.webp) |
-| kui | New | [1440](../review/after-p-kui-1440-full.webp) · [390](../review/after-p-kui-390.jpg) |
+| PicoGB | [1440](../review/before-p-picogb-1440-full.webp) | [1440](../review/after-p-picogb-1440-full.webp) · [display clock](../review/after-picogb-clock-1440.jpg) |
+| kui | New | [1440](../review/after-p-kui-1440-full.webp) · [390](../review/after-p-kui-390.jpg) · [paused demo](../review/after-kui-steps-1440.jpg) |
+| Verispeed | Existing project | [Play F♯ on desktop](../review/after-p-verispeed-1440.jpg) · [phone](../review/after-p-verispeed-390.jpg) |
+| Cupertab | Existing project | [Gallery](../review/after-p-cupertab-1440.jpg) |
+| Archive | Part of the old home | [Topic filters](../review/after-archive-1440.jpg) |
+| Writing | Part of the old home | [Notebook](../review/after-writing-1440.jpg) |
 | Blog | [390](../review/before-blog-390-full.webp) | [390](../review/after-blog-390-full.webp) |
 | Email | [390](../review/before-email-390-full.webp) | [390](../review/after-email-390-full.webp) |
 | Missing route | [390](../review/before-missing-page-390-full.webp) | [390](../review/after-no-such-page-390-full.webp) |
 | plistcheck | [1440](../review/before-plistcheck-1440-full.webp) | Same independently published app |
+
+## First-view image check
+
+I compared the [previous rooftop](https://github.com/zeyadhost/zeyadhost.github.io/tree/cd58cfd2a031490751f358239d23e3f88b259e19) and this version in Chromium. Each run used a fresh browser context at 390 × 844, 110 ms latency and 200,000 bytes/s downstream on loopback. I set the saved lighting before navigation and waited for network idle without scrolling. The figures sum `encodedBodySize` for PNG, JPEG and WebP resource entries, excluding HTML, fonts and scripts.
+
+| Saved lighting | Previous image bytes | Current image bytes |
+|---|---:|---:|
+| Dusk | 1,015,215 | 462,129 |
+| Midnight | 1,015,215 | 441,093 |
+
+The [rooftop](../src/styles/rooftop.css) requests one skyline. The [lighting switch](../src/site.js) waits for the other image to decode before fading. The [footer illustration](../src/components/Flight.astro) loads as it approaches the viewport. Neither page load requested audio or video. These local measurements describe the opening view only.

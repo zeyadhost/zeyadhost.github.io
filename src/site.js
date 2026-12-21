@@ -15,6 +15,20 @@ lights.hidden = false;
 lights.setAttribute('aria-pressed', String(root.dataset.sky==='night'));
 lights.addEventListener('click', () => {
   const night = root.dataset.sky !== 'night';
+  // Hold the old scene in place until the other illustration can actually paint.
+  const overlay = document.querySelector('.midnight');
+  if (overlay && !document.querySelector('.art.painted')) {
+    document.querySelector(night ? '.sunset' : '.midnight').classList.add('painted');
+    overlay.style.opacity = night ? '0' : '1';
+    const scene = new Image();
+    scene.src = night ? '/midnight.webp' : '/rooftop.webp';
+    scene.decode().catch(() => {
+      // Keep the current artwork on a failed request, and allow the next click to retry.
+      remember('sky',night?'dusk':'night');
+      lights.setAttribute('aria-pressed',String(!night));
+      document.querySelector('.art.painted').classList.remove('painted');
+    }).finally(() => overlay.style.removeProperty('opacity'));
+  }
   remember('sky',night?'night':'dusk');
   lights.setAttribute('aria-pressed',String(night));
 });

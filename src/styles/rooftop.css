@@ -7,8 +7,10 @@
 .panorama{width:100%;position:relative;aspect-ratio:2;max-width:120rem;margin:auto}
 .art,.starlight{position:absolute;inset:0;pointer-events:none}
 .art{background:center/100% 100% no-repeat;mask-image:linear-gradient(transparent,black 7%,black 91%,transparent);z-index:-2}
-.sunset{background-image:url(/rooftop.webp)}
-.midnight{opacity:0;transition:opacity .85s ease-in-out;background-image:url(/midnight.webp)}
+/* Only download the chosen sky. Retain the previous one for subsequent crossfades. */
+:root:not([data-sky=night]) .sunset,.sunset.painted{background-image:url(/rooftop.webp)}
+[data-sky=night] .midnight,.midnight.painted{background-image:url(/midnight.webp)}
+.midnight{opacity:0;transition:opacity .85s ease-in-out}
 [data-sky=night] .midnight{opacity:1}
 .greeting{position:absolute;z-index:2;left:max(7.6%,50% - 39rem);top:calc(var(--shift) + min(4.8vw,6rem))}
 .greeting h1{font-size:clamp(3.45rem,7.65vw,8.6rem);line-height:.85;text-shadow:0 .034em #9b4759,0 .065em var(--on-gold);white-space:nowrap}
@@ -32,6 +34,18 @@
 .meow::after{content:'';position:absolute;left:35%;top:99%;border:.45rem solid transparent;border-top-color:var(--paper)}
 #cat.purring .meow{display:block}
 #cat.purring .dream{display:none}
+.hearts{display:none;position:absolute;pointer-events:none;left:72%;bottom:82%;filter:drop-shadow(0 3px var(--plum))}
+#cat.purring.loved .hearts{display:flex;align-items:end;gap:.22rem}
+.hearts i{width:clamp(.72rem,1.4vw,1.4rem);aspect-ratio:11/10;background:var(--coral);
+  clip-path:polygon(0 10%,10% 10%,10% 0,36% 0,36% 10%,45% 10%,45% 20%,55% 20%,55% 10%,64% 10%,64% 0,90% 0,90% 10%,100% 10%,100% 49%,91% 49%,91% 60%,82% 60%,82% 70%,73% 70%,73% 80%,64% 80%,64% 90%,55% 90%,55% 100%,45% 100%,45% 90%,36% 90%,36% 80%,27% 80%,27% 70%,18% 70%,18% 60%,9% 60%,9% 49%,0 49%)}
+.hearts i:nth-child(2){margin-bottom:.85rem;background:var(--gold)}
+.hearts i:last-child{scale:.75}
+@media(prefers-reduced-motion:no-preference){
+  .hearts i{animation:float-heart 1.35s .05s var(--ease) both}
+  .hearts i:nth-child(2){animation-delay:.27s}
+  .hearts i:last-child{animation-delay:.48s}
+  @keyframes float-heart{from{opacity:.1;transform:scale(.5)}30%{opacity:1}to{opacity:0;transform:translateY(-2rem) scale(1.15)}}
+}
 .monitor{
   position:absolute;left:62.66%;top:33.45%;width:22.92%;height:32.35%;isolation:isolate;
   font:400 clamp(1.12rem,1.75vw,1.85rem)/1 var(--pixel);text-decoration:none;

@@ -16,6 +16,10 @@ const destinations = [
   ...posts.map(p=>[p.title, '/blog/'+p.slug+'/', 'post']),
   ...more.map(p=>[p.name,p.href,p.line]),
   ['verispeed keyboard','/#synth','play the octave'],
+  ['project archive','/#more','filter the projects'],
+  ['writing','/#writing','posts'],
+  ['about me','/#about','story and certificates'],
+  ['contact','/#contact','say hi'],
   ['email','/email/','copy address'],
 ];
 ---
@@ -63,7 +67,7 @@ const destinations = [
     <nav aria-label="main">{sections.map(([hash,label])=><a href={'/#'+hash} aria-current={(hash==='work'&&path.startsWith('/p/'))||(hash==='writing'&&path.startsWith('/blog/')) ? 'location':undefined}>{label}</a>)}</nav>
     <div class="utilities">
       <span class="clock"><Icon name="pin" size={16}/> cairo <time></time></span>
-      <button id="find-page" aria-label="find a project or post" aria-haspopup="dialog" title="search (ctrl or ⌘ + k)" hidden><Icon name="search"/></button>
+      <button id="find-page" aria-label="find a project, post or section" aria-haspopup="dialog" title="search (ctrl or ⌘ + k)" hidden><Icon name="search"/></button>
       <button id="lights" aria-label="midnight lighting" aria-pressed="false" title="switch between dusk and midnight" hidden><Icon name="moon"/><Icon name="sun"/></button>
     </div>
   </header>
@@ -75,7 +79,7 @@ const destinations = [
   </footer>
   <dialog id="lookup" aria-labelledby="lookup-title">
     <form method="dialog"><h2 id="lookup-title">quick find</h2><button class="keycap compact" aria-label="close"><Icon name="close"/></button></form>
-    <label><Icon name="search"/><input type="search" autofocus placeholder="find a project or post" aria-label="find a project or post"/></label>
+    <label><Icon name="search"/><input type="search" autofocus placeholder="find a project, post or section" aria-label="find a project, post or section"/></label>
     <ul>{destinations.map(([name,href,hint])=><li><a href={href}><strong>{name}</strong><small>{hint}</small></a></li>)}</ul>
     <p hidden role="status">nothing here. try “kui” or “piano”.</p>
   </dialog>

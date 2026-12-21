@@ -7,15 +7,21 @@
       "tagline": "my x86-64 operating system",
       "date": "2026-12-20",
       "status": "experimental release v0.4.0",
-      "line": "i saw someone on x trying to rewrite linux in rust. i immediately wanted an os of my own. i wrote the prompts and ai wrote kui in rust.",
+      "line": "i saw a post on x about rewriting linux in rust. i wanted my own os. i wrote the prompts. ai wrote kui.",
       "summary": "kui is my experimental x86-64 operating system in Rust. Watch the heap monitor track three runs of the horse demo on v0.4.0 in QEMU.",
+      "chapters": {
+        "where-it-started": "the idea",
+        "why-three-peaks": "heap monitor",
+        "try-it-offline": "offline boot",
+        "what-still-needs-testing": "limits"
+      },
       "body": [
         "## where it started",
-        "i’d just joined [burn the chat](https://burnthechat.com/) when i saw that post. kui now has its own desktop, shell and window manager. my favorite part is the x11 port, still in progress and separate from this v0.4.0 demo.",
+        "i’d just joined [burn the chat](https://burnthechat.com/). my favorite part of kui is the x11 port. it’s still in progress, separate from this v0.4.0 demo.",
         "## why three peaks?",
-        "run `horse` in a terminal. a spinning horse pops up and memory use climbs. press `q` to quit and watch it drop. repeat twice.",
+        "run `horse` in a terminal. memory use climbs as the horse spins. press `q` and it drops. repeat twice.",
         "[nine lines of openui](https://kernelui.pages.dev/heap.oui.txt) draw this window. `Query` samples memory every quarter second. `Sparkline` plots it. [explore each line](/#work).",
-        "openui gateway lets a model write those lines. here the kernel ran a written example offline, without a model.",
+        "openui gateway can ask a model to write those lines. this recording runs a saved example offline.",
         "## try it offline",
         "boot the iso as a virtual cd in qemu. choose start → run, type `/pulse` and approve a task. try changing its rate from 2 hz to 10 hz.",
         "the boot guide attaches no persistent disk, so rebooting resets your home folder.",
@@ -107,9 +113,9 @@
       "tagline": "iOS 4 in a browser tab",
       "date": "2026-11",
       "status": "experimental web port",
-      "line": "that’s apple’s springboard running in a browser tab. i wrote the prompts and ai handled the whole web port of touchhle.",
+      "line": "can a browser boot an iphone 3g? i prompted ai to port touchhle to the web.",
       "summary": "Cupertab brings touchHLE to WebAssembly and can boot iOS 4.2.1 from your own firmware.",
-      "note": "bring your own decrypted .ipa, or an .ipsw and its root filesystem key. the site includes no apple firmware.",
+      "note": "bring a decrypted .ipa or your own .ipsw and root filesystem key. no firmware included.",
       "thumb": {
         "src": "media/p/cupertab/thumb.webp",
         "alt": "ios 4.2.1 on the lock screen inside a dark browser page, with the status line running iPhone1,2_4.2.1_8C148_Restore.ipsw above it"
@@ -118,16 +124,25 @@
         {
           "src": "media/p/cupertab/lock-screen.webp",
           "alt": "the ios 4.2.1 lock screen with slide to unlock, running in a browser tab, under the status line running iPhone1,2_4.2.1_8C148_Restore.ipsw",
-          "caption": "ios 4.2.1 for the iphone 3g, booted from an ipsw in a chromium tab."
+          "caption": "apple’s springboard in a chromium tab. only iphone 3g firmware 4.2.1 was tested.",
+          "afterBlock": 3
         }
       ],
+      "chapters": {
+        "slide-to-unlock": "unlock",
+        "what-s-running-in-the-tab": "boot paths",
+        "where-did-the-map-go": "maps"
+      },
       "body": [
         "## slide to unlock",
-        "drag the slider with your mouse. open utilities, then calculator. the home key on your keyboard takes you back to the iphone home screen. the only firmware tested so far is ios 4.2.1 for the iphone 3g.",
+        "drag the slider in the [demo](https://cupertab.dino.icu/). try utilities → calculator. press home on your keyboard to go back.",
+        "black screen? the first boot takes a while. cupertab saves a snapshot for next time.",
         "## what’s running in the tab?",
-        "there are two ways in. for an early iphone app, [touchhle](https://github.com/touchHLE/touchHLE) runs the app’s arm code and supplies its own versions of the system frameworks. for a firmware boot, cupertab loads springboard from your ipsw.",
-        "the screen stays black during the first boot. once springboard reaches the lock screen, cupertab saves a snapshot in your browser. pick the same firmware and key again and you can start right there.",
-        "this started as a fork of touchhle by hikari_no_yume and contributors. please report browser issues to cupertab."
+        "[touchhle](https://github.com/touchHLE/touchHLE) runs early apps’ arm code with replacement frameworks. an ipsw boots apple’s springboard.",
+        "this is a touchhle fork. report browser issues to cupertab.",
+        "## where did the map go?",
+        "compare the maps shots above. a 3d rendering issue hid the search bar and grid.",
+        "[switching to 2d](https://github.com/zeyadhost/cupertab/pull/92) brought them back. the page curl went flat."
       ],
       "facts": [
         [
@@ -188,21 +203,28 @@
           "src": "media/p/picogb/menu.webp",
           "alt": "the picogb game list on the sprig: akumanor gaiden, two pokemon hacks and super mario land",
           "caption": "the game list, with the library on the sd card.",
-          "afterBlock": 3
+          "afterBlock": 4
         },
         {
           "src": "media/p/picogb/sprig-and-laptop.webp",
           "alt": "the sprig running mario in front of a laptop",
-          "caption": "the sprig in front of the chat that built it."
+          "caption": "the sprig in front of the chat that built it.",
+          "afterBlock": 2
         }
       ],
+      "chapters": {
+        "squeezing-144-rows-into-128": "the display",
+        "the-card-was-answering-the-screen": "sd card",
+        "why-color-games-stuttered": "frame drops"
+      },
       "body": [
-        "a game boy draws 144 rows. the sprig has room for 128. one core on the raspberry pi pico runs the emulator while the other shrinks the picture and sends it to the screen.",
+        "## squeezing 144 rows into 128",
+        "a game boy draws 144 rows. the sprig has room for 128. one pico core runs the emulator while the other shrinks the picture and sends it to the screen.",
         "## the card was answering the screen",
-        "my dad had an old raspberry pi sd card that fit. the first reads failed. the screen and card share wires, so drawing to the screen left junk in the receive buffer. the card reader kept picking it up. clearing that buffer after each screen transfer fixed it.",
-        "## the screen was just under a millisecond too slow",
-        "color games felt laggy. a new frame arrived every 16.7 ms, but sending one to the screen took 17.6 ms. the sprig was dropping 29% of the frames. taking the screen clock from 20.8 to 25 mhz cut that to 1.4% in the test.",
-        "i picked what to build and reported the glitches i heard and saw. claude wrote the firmware, loader and test tools too. [here’s the whole story](blog/vibecoding-a-gameboy-emulator/)."
+        "my dad’s old raspberry pi sd card fit, but the first reads failed. the card shares wires with the screen. drawing left junk in the receive buffer and the card reader picked it up. clearing the buffer after each transfer fixed it.",
+        "## why color games stuttered",
+        "a frame arrived every 16.7 ms. transferring it took 17.6 ms. raising the display clock from 20.8 to 25 mhz cut missed frames from 29% to 1.4% in this test.",
+        "i tested each build on my sprig. claude wrote the code and test tools. [how we debugged it](blog/vibecoding-a-gameboy-emulator/)."
       ],
       "table": {
         "caption": "test results, from the readme",
@@ -282,7 +304,7 @@
       "tagline": "a 12-key MIDI controller board",
       "date": "2026-10",
       "status": "pcb design, unbuilt",
-      "line": "i routed every trace in kicad and wrote the firmware myself. claude was my tutor. this is a render of my one-octave midi keyboard. i haven’t built the board yet.",
+      "line": "i designed this midi keyboard in kicad and wrote the firmware. claude was my tutor.",
       "summary": "A MIDI controller with 12 keys, 2 knobs and a screen, designed in KiCad around an ESP32-S3. The board is designed but not built yet.",
       "thumb": {
         "src": "media/p/verispeed/thumb.webp",
@@ -292,7 +314,8 @@
         {
           "src": "media/p/verispeed/board-3d.webp",
           "alt": "kicad 3d view of the verispeed board: hack club flag, a 2 inch screen between two knobs, the esp32-s3 module and 12 red key switches",
-          "caption": "kicad's 3d view. there is no photo yet, because the board is not built."
+          "caption": "kicad's 3d view. there is no photo yet, because the board is not built.",
+          "afterBlock": 3
         },
         {
           "src": "media/p/verispeed/pcb-wires.webp",
@@ -301,15 +324,21 @@
           "afterBlock": 5
         }
       ],
+      "chapters": {
+        "learning-to-draw-a-circuit": "learning kicad",
+        "wires-that-go-underground": "traces",
+        "how-it-should-sound": "midi"
+      },
       "body": [
         "## learning to draw a circuit",
-        "the [early version](https://lapse.hackclub.com/timelapse/eDJl05hpEyVW) had me lining up the pcb with the case in fusion 360. later i sat down to [draw the usb-c and battery charger circuit](https://lapse.hackclub.com/timelapse/ufri19dewZyY). i asked claude to explain the terms as i went.",
-        "i thought labels in kicad were comments. then i found out that two wires with the same label can be connected, even when there’s no line between them.",
+        "i [lined up the first pcb and case](https://lapse.hackclub.com/timelapse/eDJl05hpEyVW) in fusion 360. later, claude explained the terms as i [drew the usb-c charging circuit](https://lapse.hackclub.com/timelapse/ufri19dewZyY).",
+        "i thought labels in kicad were comments. give two wires the same label and they connect, even without a line between them.",
         "## wires that go underground",
         "then came the twelve keys and twelve diodes. when two traces had to cross, i used a via. i think of it as a rabbit burrow for a wire. it goes down through the board, runs along the other side and comes back up.",
+        "twelve switches share three rows and four columns. play c above. the [firmware](https://github.com/zeyadhost/verispeed/blob/a866c24c71ac85d4409257bf206579a2c577abd8/firmware-v2/src/main.cpp) maps k1 (row 1, column 1) to midi note 60.",
         "## how it should sound",
-        "the keys go from middle c to b. the plan is to send midi over usb and have the computer make the sound. you can [play that octave here](/#synth) with web audio.",
-        "the c++ firmware builds for the keys. the knobs, display and battery still need work. nothing has run on a physical board yet."
+        "web audio plays these notes. the board would send usb midi. [try the full keyboard](/#synth) to change octave and volume.",
+        "the key scanning code compiles. the knobs, screen and battery still need work. the board’s still unbuilt."
       ],
       "facts": [
         [

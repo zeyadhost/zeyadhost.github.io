@@ -19,6 +19,20 @@ The [silent recording](../media/p/kui/horse.webm) and [frame 96](../media/p/kui/
 
 QEMU produced 116 successive 1280 × 720 screen dumps at 18 fps. FFmpeg encoded them in order as VP9 WebM. The [kui demo](https://github.com/zeyadhost/kui/blob/v0.4.0/README.md) renders the horse from [glmark2 2023.01](https://github.com/glmark2/glmark2/tree/2023.01), with source and GPLv3 materials supplied by the guest. The video is a screen recording of the bundled demo. The original screenshot and new recording are separate runs. Their memory readings differ.
 
+The [playback controls](../src/components/Playback.astro) stop on zero-based frames 5, 33, 51 and 114 of that WebM. The heap monitor reads 11,142 KiB, 11,663 KiB, 11,145 KiB and 11,149 KiB respectively. The horse window covers the right end of the chart while the demo runs. All three peaks are visible together on frame 114. These readings describe this recording only.
+
+## Cupertab gallery
+
+[Cupertab PR 92](https://github.com/zeyadhost/cupertab/pull/92) records the SpringBoard crash on the OpenGL ES path and the effect of forcing MBX 2D. The Maps search bar and grid return in the second screenshot, with a flat page curl. [PR 94](https://github.com/zeyadhost/cupertab/pull/94) supplies the Calendar capture after the memory-window change. The [gallery](../src/components/Phone.astro) uses unmodified Chromium screenshots from the project. Apple owns the depicted interface. The images document the port, and the portfolio does not run iOS or distribute firmware.
+
+- [notes.png](../media/p/cupertab/notes.png) · [Notes capture](https://api.capy.ai/pr-assets/NXQ7N3biq7SlXJLQutVJdMTfERyM_yMGyumy3czFQSM.png)
+- [mic.png](../media/p/cupertab/mic.png) · [Voice Memos capture](https://api.capy.ai/pr-assets/RtHCcQtumI32FFSdfcMn2Bt59ewoXf6q1xao9owqlcM.png)
+- [calendar.png](../media/p/cupertab/calendar.png) · [Calendar capture](https://api.capy.ai/pr-assets/C5F57yS1euRqwMbfh_mpyPQRJjD4YRI3JEdwBvCjz64.png)
+- [before.png](../media/p/cupertab/before.png) · [Maps before capture](https://api.capy.ai/pr-assets/sWg2I2fgSjirdTgKT5FssTeG6Zzub7uUM1TY5ZvLQTg.png)
+- [after.png](../media/p/cupertab/after.png) · [Maps after capture](https://api.capy.ai/pr-assets/7oMhduj6s8lkenQRfkB5GcBufI4g-9CdvjYZlNy46J8.png)
+
+[phone.png](../media/p/cupertab/phone.png) is the [device frame used by Cupertab](https://raw.githubusercontent.com/zeyadhost/cupertab/a18b55a9219ed3e73c4d744277e9ea04ef03ad63/web/cupertab-iphone-3g.png). Credit to [JoBot164, CC0](https://commons.wikimedia.org/wiki/File:IPhone_3G_or_3GS_digital_render.png). The screen placement follows [Cupertab’s web layout](https://github.com/zeyadhost/cupertab/blob/a18b55a9219ed3e73c4d744277e9ea04ef03ad63/web/index.html#L47-L69).
+
 ## Portfolio art and type
 
 - The [Verispeed license](../media/p/verispeed/LICENSE) accompanies the board images. The [browser keyboard](../src/components/Instrument.astro) is drawn in CSS. Its oscillator and oscilloscope use Web Audio. The [clock](../src/site.js) formats the viewer’s current instant in Africa/Cairo.
@@ -80,6 +94,7 @@ These link to the exact previous portfolio files used as documentation, includin
 
 Checked the outbound HTTPS links in the rendered HTML on 21 December 2026. HTTP status follows redirects. A successful request does not validate a credential or exercise the linked software. The VideoCardz article blocked the automated client but opened with the expected article title in the browser. [Original post](https://zeyad.is-a.dev/blog/rebuilding-portal-2/).
 
+- [burnthechat.com/](https://burnthechat.com/) · 200
 - [cognition.com/blog/swe-2-1](https://cognition.com/blog/swe-2-1) · 200
 - [cupertab.dino.icu/](https://cupertab.dino.icu/) · 200
 - [donteatthis.vercel.app/](https://donteatthis.vercel.app/) · 200
@@ -88,6 +103,7 @@ Checked the outbound HTTPS links in the rendered HTML on 21 December 2026. HTTP 
 - [freemusicarchive.org/music/holiznacc0/chiptunes/level-1-2/](https://freemusicarchive.org/music/holiznacc0/chiptunes/level-1-2/) · 200
 - [github.com/coldsofthardware](https://github.com/coldsofthardware) · 200
 - [github.com/coldsofthardware/l4d2-reconstruction](https://github.com/coldsofthardware/l4d2-reconstruction) · 200
+- [github.com/coldsofthardware/l4d2-reconstruction/blob/95df2b1138d6c64f8528c45a5aba7f7942af4948/docs/WINDOWS_RUNTIME_INVENTORY.md#L489-L492](https://github.com/coldsofthardware/l4d2-reconstruction/blob/95df2b1138d6c64f8528c45a5aba7f7942af4948/docs/WINDOWS_RUNTIME_INVENTORY.md#L489-L492) · 200
 - [github.com/coldsofthardware/l4d2-reconstruction/blob/linux-togl-replacement/docs/LINUX_TOGL_INVENTORY.md](https://github.com/coldsofthardware/l4d2-reconstruction/blob/linux-togl-replacement/docs/LINUX_TOGL_INVENTORY.md) · 200
 - [github.com/coldsofthardware/portal2-reconstruction](https://github.com/coldsofthardware/portal2-reconstruction) · 200
 - [github.com/coldsofthardware/portal2-reconstruction/releases/tag/v0.1](https://github.com/coldsofthardware/portal2-reconstruction/releases/tag/v0.1) · 200
@@ -99,6 +115,7 @@ Checked the outbound HTTPS links in the rendered HTML on 21 December 2026. HTTP 
 - [github.com/zeyadhost/TenetOne/releases/tag/checkpoints-2026-12-15](https://github.com/zeyadhost/TenetOne/releases/tag/checkpoints-2026-12-15) · 200
 - [github.com/zeyadhost/cortex-bot](https://github.com/zeyadhost/cortex-bot) · 200
 - [github.com/zeyadhost/cupertab](https://github.com/zeyadhost/cupertab) · 200
+- [github.com/zeyadhost/cupertab/pull/92](https://github.com/zeyadhost/cupertab/pull/92) · 200
 - [github.com/zeyadhost/errata-piano](https://github.com/zeyadhost/errata-piano) · 200
 - [github.com/zeyadhost/hp-prodesk-600-g3-skylake-monterey-opencore](https://github.com/zeyadhost/hp-prodesk-600-g3-skylake-monterey-opencore) · 200
 - [github.com/zeyadhost/ios4-uikit](https://github.com/zeyadhost/ios4-uikit) · 200
@@ -114,9 +131,13 @@ Checked the outbound HTTPS links in the rendered HTML on 21 December 2026. HTTP 
 - [github.com/zeyadhost/strata](https://github.com/zeyadhost/strata) · 200
 - [github.com/zeyadhost/terminaldeck](https://github.com/zeyadhost/terminaldeck) · 200
 - [github.com/zeyadhost/verispeed](https://github.com/zeyadhost/verispeed) · 200
+- [github.com/zeyadhost/verispeed/blob/a866c24c71ac85d4409257bf206579a2c577abd8/firmware-v2/src/main.cpp](https://github.com/zeyadhost/verispeed/blob/a866c24c71ac85d4409257bf206579a2c577abd8/firmware-v2/src/main.cpp) · 200
 - [github.com/zeyadhost/verispeed/blob/main/JOURNAL.md](https://github.com/zeyadhost/verispeed/blob/main/JOURNAL.md) · 200
 - [kernelui.pages.dev/](https://kernelui.pages.dev/) · 200
 - [kernelui.pages.dev/heap.oui.txt](https://kernelui.pages.dev/heap.oui.txt) · 200
+- [lapse.hackclub.com/timelapse/eDJl05hpEyVW](https://lapse.hackclub.com/timelapse/eDJl05hpEyVW) · 200
+- [lapse.hackclub.com/timelapse/ufri19dewZyY](https://lapse.hackclub.com/timelapse/ufri19dewZyY) · 200
+- [lapse.hackclub.com/user/@zeyadhost](https://lapse.hackclub.com/user/@zeyadhost) · 200
 - [pfetch.me/](https://pfetch.me/) · 200
 - [sprig.hackclub.com/](https://sprig.hackclub.com/) · 200
 - [sprig.hackclub.com/gallery/deep_dig](https://sprig.hackclub.com/gallery/deep_dig) · 200

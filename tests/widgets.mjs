@@ -82,6 +82,8 @@ try {
     return [outside !== badge, hit(.77,.19) === badge, outside.closest('a') === badge.closest('a')];
   });
   assert.deepEqual(corner, [true, true, true]);
+  for (let pet=0; pet<3; pet++) await activate('#cat');
+  assert.equal(await tab.evaluate(() => document.querySelector('#cat .hearts').clientWidth > 0), true);
   await activate('#lights');
   await activate('.monitor');
   assert.equal(await tab.evaluate(() => document.activeElement.matches('#project-tv[open] .tv-controls a')), true);
@@ -153,6 +155,14 @@ try {
   await tab.call('Input.insertText',{text:'verispeed'});
   assert.deepEqual(await tab.evaluate(() => [...document.querySelectorAll('#projects li:not([hidden]) .row-name')].map(a => a.pathname)), ['/p/verispeed/']);
 
+  await activate('.categories [value=hardware]');
+  assert.equal(await tab.evaluate(() => document.querySelector('#projects li:not([hidden]) a').pathname), '/p/verispeed/');
+  await activate('.categories [value=web]');
+  assert.equal(await tab.evaluate(() => !document.querySelector('.clear-filters').hidden), true);
+  await activate('.clear-filters');
+  assert.deepEqual(await tab.evaluate(() => [document.activeElement.id, document.activeElement.value,
+    document.querySelector('.categories [aria-pressed=true]').value]), ['filter','','all']);
+
   await tab.go(site.url + '/p/kui/');
   assert.equal(await tab.evaluate(() => document.documentElement.dataset.sky), 'night');
   await activate('.capture a');
@@ -161,10 +171,59 @@ try {
   await key('Escape');
   assert.equal(await tab.evaluate(() => document.activeElement.matches('.capture a')), true);
 
+  await activate('.cues [data-frame="33"]');
+  assert.deepEqual(await tab.evaluate(async () => {
+    const film = document.querySelector('.playback video');
+    const end = performance.now() + 5000;
+    while ((film.readyState < 2 || film.seeking || !film.currentTime) && !film.error && performance.now() < end) {
+      await new Promise(resolve => setTimeout(resolve, 30));
+    }
+    return [film.paused, film.readyState >= 2, Math.floor(film.currentTime*18),
+      document.querySelector('.cues [aria-pressed=true]')?.dataset.frame];
+  }), [true, true, 33, '33']);
+
+  await tab.go(site.url + '/p/cupertab/');
+  for (const name of ['before','after']) {
+    await activate('.roll button:nth-child(' + (name === 'before' ? 4 : 5) + ')');
+    assert.equal(await tab.evaluate(async () => {
+      const screen = document.querySelector('.handset img');
+      await screen.decode();
+      return new URL(screen.currentSrc).pathname;
+    }), '/media/p/cupertab/'+name+'.png');
+  }
+
+  await tab.go(site.url + '/p/picogb/');
+  await activate('.frame-test [data-dropped="1.4"]');
+  assert.deepEqual(await tab.evaluate(() => {
+    const fill = document.querySelector('.frame-bar i');
+    return [document.querySelector('.measure strong').textContent,
+      Math.round(1000 * fill.getBoundingClientRect().width / fill.parentElement.getBoundingClientRect().width)];
+  }), ['1.4%',14]);
+
+  // Check real matrix addresses in chromatic order at the narrowest supported width.
+  await tab.call('Emulation.setDeviceMetricsOverride', {width:320,height:800,deviceScaleFactor:1,mobile:true});
+  await tab.go(site.url + '/p/verispeed/');
+  assert.equal(await tab.evaluate(() => {
+    const boxes = [...document.querySelectorAll('.board button')].map(el=>el.getBoundingClientRect());
+    return boxes.length === 12 && boxes.every(a => a.width>=44 && a.height>=44 &&
+      boxes.every(b=>a===b || a.right<=b.left || b.right<=a.left || a.bottom<=b.top || b.bottom<=a.top));
+  }), true);
+  for (const [offset,sw] of [1,9,5,10,2,6,11,3,12,7,8,4].entries()) {
+    await activate('.board [data-midi="'+(60+offset)+'"]');
+    assert.deepEqual(await tab.evaluate(() => [...document.querySelectorAll('[data-wire].lit')].map(w=>w.dataset.wire)),
+      ['r'+Math.ceil(sw/4),'c'+(1+(sw-1)%4),'K'+sw]);
+  }
+  await key('ArrowRight');
+  assert.equal(await tab.evaluate(() => document.activeElement.dataset.midi), '60');
+  await activate('.chapters summary');
+  await activate('.chapters li:last-child a');
+  assert.equal(await tab.evaluate(() => location.hash), '#build-notes');
+  await activate('.chapters .icon-link');
+  assert.equal(await tab.evaluate(() => location.hash), '#top');
   await tab.go(site.url + '/missing/nested/path/');
   assert.equal(await tab.evaluate(() => document.querySelector('main .keylink')?.pathname), '/');
   await tab.close();
-  console.log('ok — hero links, three recordings, search, monitor, motion, heap inspector, film, pcb, piano, archive, lighting, viewer and 404 recovery');
+  console.log('ok — hero links, three recordings, search, monitor, motion, heap inspector, film, pcb, piano, archive filters, phone gallery, frame rates, chapters, lighting, viewer and 404 recovery');
 } finally {
   await browser.close();
   site.close();

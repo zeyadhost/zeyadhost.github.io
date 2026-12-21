@@ -49,7 +49,7 @@ function sizeOf(file) {
   throw new Error(`${file}: cannot read the image size`);
 }
 
-const slugify = s => s.toLowerCase().replace(/<[^>]+>/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export const slugify = s => s.toLowerCase().replace(/<[^>]+>/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 function markdown(src, root = '/') {
   const url = u => {
