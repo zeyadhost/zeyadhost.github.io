@@ -1,6 +1,6 @@
 <figure class="run">
   <video controls playsinline muted preload="none" width="1280" height="720" aria-label="kui heap monitor during three runs of horse" aria-describedby="run-description"
-    poster="/media/p/kui/horse.png" src="/media/p/kui/horse.webm">
+    poster={Astro.props.inDialog ? undefined : '/media/p/kui/horse.png'} src="/media/p/kui/horse.webm">
     <a href="/media/p/kui/horse.webm">download the recording</a>
   </video>
   <figcaption id="run-description">each peak on the left is one run of horse. recorded offline in qemu on kui v0.4.0.</figcaption>

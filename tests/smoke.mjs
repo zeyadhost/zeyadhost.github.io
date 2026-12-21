@@ -71,6 +71,15 @@ async function check(view, path) {
     await new Promise(r => setTimeout(r, 300));
     scrollTo({ top: 0, behavior: 'instant' });
     const out = { errors: [], links: [] };
+    if (location.pathname === '/') {
+      const expected = innerWidth <= 752 ? '/rooftop-mobile.webp' : '/rooftop.webp';
+      const hint = document.querySelector('link[rel=preload][as=image]');
+      if (hint?.getAttribute('href') !== expected || hint.fetchPriority !== 'high') out.errors.push('wrong skyline preload');
+      const paths = performance.getEntriesByType('resource').map(entry => new URL(entry.name).pathname);
+      const skies = paths.filter(path => /^\/(rooftop|midnight)(-mobile)?\.webp$/.test(path));
+      if (skies.length !== 1 || skies[0] !== expected) out.errors.push('unexpected skylines: ' + skies.join(', '));
+      if (paths.includes('/media/p/kui/horse.png')) out.errors.push('hidden video fetched its poster');
+    }
     if (!document.title.trim()) out.errors.push('empty <title>');
     for (const [selector, attr] of required) if (!document.querySelector(selector)?.getAttribute(attr)) out.errors.push(`missing ${selector}`);
     if (document.querySelector('meta[name="twitter:card"]')?.content !== 'summary_large_image') out.errors.push('twitter:card is not summary_large_image');

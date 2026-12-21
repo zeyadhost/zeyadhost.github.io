@@ -59,6 +59,16 @@ const destinations = [
       if (localStorage.getItem('motion') === 'still') document.documentElement.dataset.motion = 'still';
     } catch {}
   </script>
+  {home && <script is:inline>
+    // Request just the visible skyline before the stylesheet discovers its background.
+    const skyHint = document.createElement('link');
+    skyHint.rel = 'preload';
+    skyHint.as = 'image';
+    skyHint.fetchPriority = 'high';
+    const skyName = document.documentElement.dataset.sky === 'night' ? 'midnight' : 'rooftop';
+    skyHint.href = '/' + skyName + (matchMedia('(max-width:47rem)').matches ? '-mobile.webp' : '.webp');
+    document.head.append(skyHint);
+  </script>}
 </head>
 <body class={home?'home':'inner'}>
   <a href="#content" class="skip">skip to content</a>
