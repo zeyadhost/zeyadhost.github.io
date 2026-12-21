@@ -1,0 +1,59 @@
+---
+import Picture from './Picture.astro';
+const apps = [
+  ['notes','notes', 'Notes in Cupertab with the onscreen keyboard and a typed note saying this is cupertab.'],
+  ['mic','voice memos', 'Voice Memos showing its microphone and level meter on iOS 4.2.1.'],
+  ['calendar','calendar', 'The old Calendar list, with Wednesday November 17 selected.'],
+  ['before','maps before', 'Maps before the rendering fix. An empty gray surface without the search bar.'],
+  ['after','maps after', 'Maps after the fix. The search field and map grid are visible.'],
+].map(([id,label,alt])=>({src:'media/p/cupertab/'+id+'.png',label,alt}));
+---
+<figure class="phone-shots">
+  <div class="handset">
+    <div class="screen" aria-live="polite">
+      <Picture item={apps[0]} eager/>
+    </div>
+  </div>
+  <figcaption>
+    <p class="annotation">ios 4 in chromium</p>
+    <div role="group" aria-label="Cupertab screenshots" class="roll">
+      {apps.map(app=><a class="keycap" href={'/'+app.src} data-alt={app.alt}>{app.label}</a>)}
+    </div>
+    <small>screenshots from the web port</small>
+  </figcaption>
+</figure>
+<script>
+  const phone = document.querySelector<HTMLElement>('.phone-shots')!;
+  const screen = phone.querySelector('img')!;
+  const links = [...phone.querySelectorAll('a')];
+  const buttons = links.map((link,i)=>{
+    const button = document.createElement('button');
+    button.className = link.className;
+    button.textContent = link.textContent;
+    button.setAttribute('aria-pressed',String(i===0));
+    button.addEventListener('click',()=>{
+      screen.src = link.href;
+      screen.alt = link.dataset.alt!;
+      for(const option of buttons) option.setAttribute('aria-pressed',String(option===button));
+    });
+    link.replaceWith(button);
+    return button;
+  });
+</script>
+<style>
+  .phone-shots{display:flex;justify-content:center;align-items:center;gap:clamp(1rem,3vw,3rem)}
+  .handset{width:min(51%,18.5rem);aspect-ratio:1036/1916;position:relative;background:url(/media/p/cupertab/phone.png) center/contain no-repeat;filter:drop-shadow(0 1rem 1.4rem #0008)}
+  .screen{position:absolute;top:16.075%;left:8.495%;width:83.9768%;aspect-ratio:2/3;background:black;overflow:hidden}
+  img{height:100%;width:100%}
+  figcaption{padding:0;text-align:center}
+  .roll{display:grid;gap:.7rem;max-width:10rem;margin:1.4rem auto 1.25rem}
+  .roll :global(.keycap){font-size:1.28rem;padding-inline:.68em}
+  small{display:block;font-size:1rem;line-height:1.3;max-width:15ch;margin:auto}
+  @media(max-width:36rem){
+    .phone-shots{flex-direction:column}
+    .handset{width:min(64%,14rem)}
+    .roll{display:flex;max-width:none;flex-wrap:wrap;justify-content:center;gap:.55rem;margin:1rem auto}
+    .roll :global(.keycap){font-size:1.2rem}
+    small{max-width:none}
+  }
+</style>

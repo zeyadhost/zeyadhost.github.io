@@ -1,0 +1,81 @@
+---
+import Layout from '../../components/Layout.astro';
+import Icon from '../../components/Icon.astro';
+import Board from '../../components/Board.astro';
+import Playback from '../../components/Playback.astro';
+import Phone from '../../components/Phone.astro';
+import FrameTest from '../../components/FrameTest.astro';
+import Chapters from '../../components/Chapters.astro';
+import Capture from '../../components/Capture.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import { work, markdown, made, PREVIEW } from '../../content.mjs';
+import '../../styles/reading.css';
+import '../../styles/featured.css';
+
+export function getStaticPaths() {
+  return work.map((project,index)=>({params:{slug:project.slug},props:{project,index}}));
+}
+const {project:p,index}=Astro.props;
+const featured=p.featured;
+const Demo=({kui:Playback,verispeed:Board,cupertab:Phone})[p.slug];
+const lead=p.images?.[0];
+const captures=p.images?.slice(Demo?0:1) || [];
+// Only split Markdown at complete blocks with a requested inline capture.
+const story = [];
+let start = 0;
+const inserts = captures.filter(item=>item.afterBlock);
+if (p.slug==='picogb') inserts.push({afterBlock:6,chart:true});
+inserts.sort((a,b)=>a.afterBlock-b.afterBlock);
+for (const item of inserts) {
+  if (item.afterBlock > p.body.length) throw Error('Missing block for '+item.src);
+  story.push({text:p.body.slice(start,item.afterBlock),item});
+  start = item.afterBlock;
+}
+story.push({text:p.body.slice(start)});
+const {table}=p;
+const line=made.lines[p.slug];
+const prev=work[index-1], next=work[index+1];
+---
+<Layout title={p.title+' — '+p.tagline+' — zeyad'} description={p.summary} image={p.slug} type="article">
+  <article class:list={["wrap reading",featured && "featured",p.slug]}>
+    <a class="return icon-link" href="/#more"><Icon name="left" size={16}/> all projects</a>
+    <div class:list={['spread',{illustrated:lead}]}>
+      <header>
+        <div class="meta"><time datetime={p.date}>{p.date}</time><span>{p.status}</span></div>
+        <h1>{p.name}</h1>
+        <p class="lede">{p.line}</p>
+        <div class="actions">
+          {p.links.map(({label,href},i)=><a class:list={[{keylink:i===0}]} href={href.startsWith('http')?href:'/'+href}>{label} <Icon name={href.startsWith('http')?'out':'next'} size={17}/></a>)}
+        </div>
+        {p.note && <p class="note">{p.note}</p>}
+      </header>
+      {Demo ? <Demo/> : lead && <Capture item={lead} eager/>}
+    </div>
+    <div class:list={[{"with-index":featured}]}>
+      {featured && <Chapters project={p}/>}
+      <div class="prose">
+        {story.map(({text,item})=><>
+          <Fragment set:html={markdown(text.join('\n\n'))}/>
+          {item?.chart ? <FrameTest/> : item && <Capture item={item}/>}
+        </>)}
+        <h2 id="build-notes">build notes</h2>
+        <dl>{p.facts.map(([k,v])=><div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        {table && <table>
+          <caption>{table.caption}</caption>
+          <thead><tr>{table.head.map(c=><th>{c}</th>)}</tr></thead>
+          <tbody>{table.rows.map(r=><tr>{r.map(c=><td>{c}</td>)}</tr>)}</tbody>
+        </table>}
+        {captures.filter(item=>!item.afterBlock).map(item=><Capture item={item}/>)}
+        {line && (made.approved || PREVIEW) && <>
+          <h2>how i made it</h2>
+          <p class:list={[{draft:!made.approved}]}>{line}{!made.approved && ' (draft, pending review)'}</p>
+        </>}
+      </div>
+    </div>
+    <nav class="turn" aria-label="more work">
+      {prev && <a href={'/p/'+prev.slug+'/'}><Icon name="left"/> {prev.name}</a>}
+      {next && <a rel="next" href={'/p/'+next.slug+'/'}>{next.name} <Icon name="right"/></a>}
+    </nav>
+  </article>
+  {lead && <Lightbox/>}
+</Layout>

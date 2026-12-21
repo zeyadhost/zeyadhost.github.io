@@ -24,19 +24,18 @@ jobs:
         with:
           node-version: 22
 
+      - run: npm ci
+
       - name: Build
         run: node build.mjs
         env:
           SITE_URL: https://zeyad.is-a.dev
 
-      - name: Collect the site
-        run: |
-          mkdir _site
-          cp -r index.html 404.html style.css main.js sound.js feed.xml sitemap.xml robots.txt favicon.ico favicon.svg apple-touch-icon.png preview.png blog p email fonts media _site/
-
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
 
   deploy:
     needs: build

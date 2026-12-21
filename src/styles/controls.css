@@ -1,0 +1,49 @@
+/* Two stepped frames keep the key edges sharp at every label width. */
+.actions{gap:.8rem;flex-wrap:wrap;margin-top:1.3rem}
+:is(.actions > a,.keycap){
+  --label:var(--ink);--rim:var(--paper);
+  --face:#292442;--bevel:#575276;--side:var(--deep);
+  display:inline-flex;align-items:center;text-align:center;
+  position:relative;isolation:isolate;justify-content:center;gap:.42em;
+  padding:.45em .8em .57em;min-height:46px;min-width:44px;
+  font:400 1.4rem/1 var(--pixel);text-decoration:none;
+  color:var(--label);filter:drop-shadow(0 3px var(--on-gold));
+  transition:transform .14s var(--ease),filter .14s ease;
+}
+.actions > a:first-child,.keycap[aria-pressed=true],.keycap.primary{
+  --label:var(--on-gold);--rim:var(--on-gold);
+  --face:var(--gold);--bevel:#fff0ad;--side:var(--key);
+}
+/* Give text a solid ground even before the stepped bevel paints. */
+:is(.actions > a,.keycap){background:var(--face) content-box}
+.keycap.compact{padding:0 0 2px;width:44px;height:44px;min-height:44px;flex:none}
+.keycap.compact svg{width:1em;height:1em}
+@media(max-width:40rem){
+  .actions{gap:.65rem}
+  .actions > a{font-size:1.26rem;padding-inline:.67em}
+}
+:is(.actions > a,.keycap)::before,:is(.actions > a,.keycap)::after{
+  content:"";position:absolute;inset:0;z-index:-1;background:var(--rim);
+  clip-path:polygon(
+    0 8px,4px 8px,4px 4px,8px 4px,8px 0,
+    calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,
+    100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),
+    calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,
+    8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px)
+  );
+}
+:is(.actions > a,.keycap)::after{
+  inset:2px;background:var(--face);
+  box-shadow:inset 0 3px var(--bevel),inset 0 -5px var(--side);
+}
+:is(.actions > a,.keycap) svg{width:.78em;height:.78em;flex:none}
+:is(.actions > a,.keycap):focus-visible{outline:3px solid var(--mint);outline-offset:3px;box-shadow:0 0 0 7px var(--night)}
+@media (hover:hover){
+  :is(.actions > a,.keycap):hover{transform:translateY(-2px);filter:drop-shadow(0 5px var(--on-gold)) brightness(1.1)}
+}
+:is(.actions > a,.keycap):active{transform:translateY(3px);filter:none}
+:is(.actions > a,.keycap):active::after{box-shadow:inset 0 2px var(--side)}
+@media(forced-colors:active){
+  :is(.actions > a,.keycap){border:2px solid LinkText;filter:none}
+  :is(.actions > a,.keycap)::before,:is(.actions > a,.keycap)::after{display:none}
+}

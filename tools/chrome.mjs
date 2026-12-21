@@ -7,7 +7,7 @@ import { extname, join, normalize } from 'node:path';
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json',
   '.xml': 'application/xml', '.txt': 'text/plain', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.woff2': 'font/woff2',
+  '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.webm': 'video/webm', '.ico': 'image/x-icon', '.woff2': 'font/woff2',
 };
 
 export function serve(root, allowed = null) {
@@ -31,8 +31,28 @@ export function serve(root, allowed = null) {
       res.writeHead(301, { location: `${pathname}/` }).end();
       return;
     }
-    const body = readFileSync(found || join(root, '404.html'));
-    res.writeHead(found ? 200 : 404, { 'content-type': TYPES[extname(found || '.html')] || 'application/octet-stream', 'cache-control': 'no-store' });
+    let body = readFileSync(found || join(root, '404.html'));
+    res.statusCode = found ? 200 : 404;
+    res.setHeader('content-type', TYPES[extname(found || '404.html')] || 'application/octet-stream');
+    res.setHeader('cache-control', 'no-store');
+    // Mirror serve.py. Without byte ranges Chromium resets a cold video seek to zero.
+    if (found && /\.(webm|mp3)$/.test(found)) {
+      res.setHeader('accept-ranges', 'bytes');
+      const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+      if (range && (range[1] || range[2])) {
+        const size = body.length;
+        const start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+        const end = range[1] && range[2] ? Math.min(size - 1, Number(range[2])) : size - 1;
+        if (start > end) {
+          res.writeHead(416, { 'content-range': `bytes */${size}`, 'content-length': 0 }).end();
+          return;
+        }
+        res.statusCode = 206;
+        res.setHeader('content-range', `bytes ${start}-${end}/${size}`);
+        body = body.subarray(start, end + 1);
+      }
+    }
+    res.setHeader('content-length', body.length);
     res.end(req.method === 'HEAD' ? undefined : body);
   });
   return new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve({ url: `http://127.0.0.1:${server.address().port}`, close: () => server.close() })));

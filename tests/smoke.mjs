@@ -5,9 +5,10 @@ import { gzipSync } from 'node:zlib';
 import { launch, serve } from '../tools/chrome.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const deployed = readFileSync(join(ROOT, '.github/workflows/deploy.yml'), 'utf8').match(/cp -r (.+) _site\//)[1].split(/\s+/);
+// Run against the same self-contained Astro output uploaded by Pages.
+const DIST = join(ROOT, 'dist');
 const { work } = JSON.parse(readFileSync(join(ROOT, 'projects.json'), 'utf8'));
-const posts = readdirSync(join(ROOT, 'blog'), { withFileTypes: true }).filter(d => d.isDirectory()).map(d => `/blog/${d.name}/`);
+const posts = readdirSync(join(DIST, 'blog'), { withFileTypes: true }).filter(d => d.isDirectory()).map(d => `/blog/${d.name}/`);
 const paths = ['/', '/blog/', ...posts, ...work.map(p => `/p/${p.slug}/`)];
 const views = [
   { name: '360', width: 360, height: 780, mobile: true },
@@ -32,7 +33,7 @@ const failures = [];
 const external = new Set();
 const fail = (where, message) => failures.push(`${where}: ${message}`);
 
-const site = await serve(ROOT, deployed);
+const site = await serve(DIST);
 const browser = await launch();
 
 async function check(view, path) {
@@ -145,6 +146,23 @@ async function check(view, path) {
 
 try {
   for (const view of views) for (const path of paths) await check(view, path);
+  // A stored pause setting adds data-motion to <html> as well as the toggle.
+  // Check a second route after saving, then restore the default for later checks.
+  const motionTab = await browser.tab();
+  await motionTab.call('Page.enable');
+  await motionTab.go(site.url + '/');
+  await motionTab.evaluate(() => document.querySelector('button[data-motion]').click());
+  await motionTab.go(site.url + '/p/kui/');
+  const restored = await motionTab.evaluate(() => {
+    const button = document.querySelector('button[data-motion]');
+    const ok = document.documentElement.dataset.motion === 'still' &&
+      button?.textContent === 'resume motion' && document.querySelector('main h1')?.textContent === 'kui';
+    localStorage.removeItem('motion');
+    return ok;
+  });
+  if (!restored) fail('pause motion', 'did not preserve both the setting and the project page after navigation');
+  await motionTab.close();
+
   const missing = await fetch(`${site.url}/no-such-page/`);
   if (missing.status !== 404 || !(await missing.text()).includes('This page does')) fail('/no-such-page/', 'does not answer with the 404 page');
   for (const file of ['robots.txt', 'sitemap.xml', 'feed.xml']) {
@@ -154,7 +172,25 @@ try {
   const sitemap = await (await fetch(`${site.url}/sitemap.xml`)).text();
   for (const path of paths) if (!sitemap.includes(`<loc>https://zeyad.is-a.dev${path}</loc>`)) fail('sitemap.xml', `missing ${path}`);
   const home = await (await fetch(`${site.url}/`)).text();
-  const first = [home, ...[...home.matchAll(/<(?:link rel="stylesheet"|link rel="preload"|script)[^>]*(?:href|src)="([^"]+)"/g)].map(m => readFileSync(join(ROOT, m[1])))];
+  // Keep the published URLs covered even if a future edit drops an entry from projects.json.
+  const originalProjects = ['cupertab', 'portal2-reconstruction', 'picogb', 'plistcheck', 'verispeed', 'strata', 'microcodex-windows', 'ios4-uikit', 'latitude-metal'];
+  for (const slug of originalProjects) {
+    if (!paths.includes(`/p/${slug}/`)) fail('projects.json', `missing published project ${slug}`);
+  }
+  for (const { slug } of work) {
+    if (!home.includes(`href="/p/${slug}/"`)) fail('/', `no path to ${slug}`);
+    const detail = await (await fetch(`${site.url}/p/${slug}/`)).text();
+    if (!detail.includes(`/media/share/${slug}.jpg`)) fail(slug, 'no project share image');
+    if (detail.includes('class="draft"')) fail(slug, 'contains an unapproved draft');
+  }
+  const rss = await (await fetch(`${site.url}/feed.xml`)).text();
+  for (const slug of ['rebuilding-portal-2', 'vibecoding-a-gameboy-emulator']) {
+    if (!posts.includes(`/blog/${slug}/`) || !rss.includes(`<guid>https://zeyad.is-a.dev/blog/${slug}/</guid>`)) fail('feed.xml', `missing post or changed guid for ${slug}`);
+  }
+  if (!home.includes('href="https://zeyad.is-a.dev/plistcheck/"')) fail('/', 'no direct link to the independently deployed checker');
+  const email = await (await fetch(`${site.url}/email/`)).text();
+  if (!email.includes('href="mailto:') || !email.includes('name="robots" content="noindex"')) fail('/email/', 'missing email link or noindex');
+  const first = [home, ...[...home.matchAll(/<(?:link rel="stylesheet"|link rel="preload"|script)[^>]*(?:href|src)="([^"]+)"/g)].map(m => readFileSync(join(DIST, m[1])))];
   const kb = first.reduce((sum, body) => sum + gzipSync(body).length, 0) / 1024;
   console.log(`first load before images: ${kb.toFixed(1)} KB gzipped`);
   if (kb > 100) fail('/', `first load is ${kb.toFixed(1)} KB gzipped`);

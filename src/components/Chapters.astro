@@ -1,0 +1,59 @@
+---
+import {slugify} from '../content.mjs';
+import Icon from './Icon.astro';
+const {project}=Astro.props;
+const chapters = project.body.filter(s=>s.startsWith('## ')).map(s=>s.slice(3));
+chapters.push('build notes');
+---
+<nav class="chapters" aria-label="on this page">
+  <details open>
+    <summary>in this build <Icon name="down" size={18}/></summary>
+    <ol>
+      {chapters.map(title=><li><a href={'#'+slugify(title)}>{project.chapters?.[slugify(title)] || title}</a></li>)}
+    </ol>
+  </details>
+  <a class="icon-link" href="#top"><Icon name="up" size={16}/> back to top</a>
+</nav>
+<script>
+  const nav = document.querySelector<HTMLElement>('.chapters')!;
+  const menu = nav.querySelector('details')!;
+  const links = [...menu.querySelectorAll('a')];
+  const sections = links.map(link=>document.getElementById(link.hash.slice(1))!);
+  const mobile = matchMedia('(max-width:60rem)');
+  function adapt(){ menu.open = !mobile.matches; }
+  mobile.addEventListener('change',adapt);
+  adapt();
+  let active = -1;
+  function mark(){
+    let index=0;
+    sections.forEach((section,i)=>{ if (section.getBoundingClientRect().top<=innerHeight*.32) index=i; });
+    if(window.scrollY + innerHeight >= document.documentElement.scrollHeight-2) index=links.length-1;
+    if (active===index) return;
+    active=index;
+    for (const [i,link] of links.entries()) {
+      if(index===i) link.setAttribute('aria-current','location');
+      else link.removeAttribute('aria-current');
+    }
+  }
+  window.addEventListener('scroll',mark,{passive:true});
+  window.addEventListener('resize',mark);
+  mark();
+</script>
+<style>
+  .chapters{position:sticky;top:2.25rem;align-self:start;color:var(--soft)}
+  .chapters summary{font:400 1.8rem/1 var(--pixel);display:flex;justify-content:space-between;cursor:pointer;color:var(--gold)}
+  .chapters summary::-webkit-details-marker{display:none}
+  .chapters details[open] :global(.i-down){transform:rotate(180deg)}
+  ol{list-style:none;padding:0;margin:.75rem 0 0;position:relative}
+  ol::before{content:'';position:absolute;top:1.25rem;bottom:1.25rem;left:5px;border-left:2px dotted var(--edge)}
+  ol a{position:relative;display:flex;align-items:center;min-height:44px;text-decoration:none;color:var(--soft);line-height:1.2;gap:.85rem;padding:.55rem 0}
+  ol a::before{content:'';width:8px;height:8px;background:var(--rim);margin-inline:2px;box-shadow:0 0 0 4px var(--bg);flex:none}
+  ol a:is([aria-current],:hover){color:var(--mint)}
+  ol a:is([aria-current],:hover)::before{background:var(--mint)}
+  .icon-link{margin-top:1.5rem;color:var(--gold)}
+  @media(max-width:60rem){
+    .chapters{position:relative;top:0;max-width:44rem;margin:auto;width:100%}
+    .icon-link{position:absolute;top:0;right:0;margin-top:0;font-size:1rem}
+    .chapters summary{width:fit-content;font-size:1.5rem;gap:.65rem}
+  }
+</style>

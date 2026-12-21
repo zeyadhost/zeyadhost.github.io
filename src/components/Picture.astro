@@ -1,0 +1,6 @@
+---
+import {size} from '../content.mjs';
+const {item, eager=false, ...attrs}=Astro.props;
+const [width,height]=size(item.src);
+---
+<img src={'/'+item.src} alt={item.alt} width={width} height={height} loading={eager?'eager':'lazy'} decoding="async" {...attrs}/>

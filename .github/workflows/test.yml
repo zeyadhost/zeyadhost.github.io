@@ -14,6 +14,8 @@ jobs:
         with:
           node-version: 22
 
+      - run: npm ci
+
       - name: Build
         run: node build.mjs
 
@@ -21,3 +23,6 @@ jobs:
         run: node tests/smoke.mjs
         env:
           WIDTHS: 320,390,768
+
+      - name: Widget interactions
+        run: node tests/widgets.mjs

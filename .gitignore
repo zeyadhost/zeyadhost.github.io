@@ -1,7 +1,14 @@
-blog/
+/blog/
 /p/
 feed.xml
 sitemap.xml
 icons.css
 media/icons/chips/
 _site/
+
+.taste-skill/
+.hallmark/
+
+node_modules/
+dist/
+.astro/

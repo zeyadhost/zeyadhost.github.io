@@ -1,0 +1,121 @@
+---
+import board from '../verispeed.json';
+// The matrix and coordinates are from the v2 PCB and firmware. See research/hardware.md.
+const notes = ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const first = board.keys[0];
+// Switch footprints use 19.05 mm pitch. F is the middle white key.
+const middle = board.keys.find(key=>key.midi===65)!;
+---
+<figure class="matrix">
+  <div class="board" role="toolbar" aria-label="Verispeed switches, use the arrow keys then press Enter to play">
+    <svg viewBox="10 15 155 99" aria-hidden="true">
+      <image href="/media/p/verispeed/pcb-wires.webp" x="10" y="15" width="155" height="99" preserveAspectRatio="none"/>
+      <g fill="none" stroke-linecap="round" stroke-width=".85">
+        {board.rows.map((d,i)=><path class="row" data-wire={'r'+(i+1)} d={d}/>)}
+        {board.columns.map((d,i)=><path class="column" data-wire={'c'+(i+1)} d={d}/>)}
+        {board.keys.map(key=><path class="row" data-wire={key.switch} d={key.bridge}/>)}
+      </g>
+    </svg>
+    {board.keys.map((key,i)=>
+      <button disabled aria-pressed={i===0} tabindex={i===0?0:-1} data-midi={key.midi}
+        data-row={key.row} data-col={key.col} data-switch={key.switch} data-diode={key.diode}
+        aria-label={'play '+notes[i].replace('♯',' sharp')+' 4, '+key.switch}
+        style={`--step:${((key.x-middle.x)/19.05).toFixed(1)}`}
+        class:list={[{sharp:notes[i].includes('♯')}]}
+      >{notes[i]}</button>
+    )}
+  </div>
+  <figcaption>
+    <output aria-live="polite" aria-atomic="true">
+      <strong>C4</strong><span>midi {first.midi}</span><b>{first.switch} / {first.diode}</b>
+      <span class="row">row {first.row}</span><span class="column">column {first.col}</span>
+    </output>
+    <p class="annotation" hidden>play a switch to see its wiring</p>
+    <noscript>enable javascript to play the switches. the full board and traces are below.</noscript>
+  </figcaption>
+</figure>
+<script>
+  const panel = document.querySelector<HTMLElement>('.matrix')!;
+  const switches = Array.from(panel.querySelectorAll('button'));
+  const wires = panel.querySelectorAll<SVGPathElement>('[data-wire]');
+  const readout = panel.querySelector('output')!;
+  const hint = panel.querySelector<HTMLElement>('.annotation')!;
+  hint.hidden = false;
+  if (!window.AudioContext) hint.textContent = "pick a switch to see its wiring";
+  let audio: AudioContext | undefined;
+  function play(midi: number) {
+    audio ??= new AudioContext();
+    if (audio.state === 'suspended') void audio.resume();
+    const time = audio.currentTime;
+    const tone = audio.createOscillator();
+    const level = audio.createGain();
+    tone.type = 'triangle';
+    tone.frequency.value = 440 * 2 ** ((midi-69)/12);
+    level.gain.setValueAtTime(0,time);
+    level.gain.linearRampToValueAtTime(.13,time+.012);
+    level.gain.exponentialRampToValueAtTime(.0001,time+.62);
+    tone.connect(level).connect(audio.destination);
+    tone.start();
+    tone.stop(time+.64);
+  }
+  function show(button: HTMLButtonElement) {
+    const key = button.dataset;
+    for(const wire of wires){
+      wire.classList.toggle('lit', ['r'+key.row,'c'+key.col,key.switch].includes(wire.dataset.wire));
+    }
+    switches.forEach(btn=>btn.setAttribute('aria-pressed',String(btn===button)));
+    const labels = [button.textContent+'4','midi '+key.midi,key.switch+' / '+key.diode,'row '+key.row,'column '+key.col];
+    labels.forEach((text,i)=>readout.children[i].textContent=text);
+  }
+  switches.forEach((button,i)=>{
+    button.disabled = false;
+    button.addEventListener('focus',()=>switches.forEach(b=>b.tabIndex=b===button?0:-1));
+    button.addEventListener('keydown',event=>{
+      const moves: Record<string,number> = {ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:switches.length-1};
+      const to = moves[event.key];
+      if(to===undefined) return;
+      event.preventDefault();
+      switches[(to+switches.length)%switches.length].focus();
+    });
+    button.addEventListener('click',()=>{
+      show(button);
+      if (window.AudioContext) play(Number(button.dataset.midi));
+    });
+  });
+  show(switches[0]);
+</script>
+<style>
+  .matrix{container-type:inline-size}
+  .board{position:relative;isolation:isolate;aspect-ratio:155/99;border-radius:2.2cqw;box-shadow:0 0 0 2px #658487,0 5px #25434a,0 9px #090718,var(--lift);background:#081a24}
+  svg{display:block;width:100%;height:auto;border-radius:inherit}
+  image{opacity:.58}
+  path{display:none;stroke:currentColor}
+  .row{color:var(--gold)}.column{color:var(--mint)}
+  .lit{display:block;filter:drop-shadow(0 0 .6px currentColor)}
+  /* Stem centres relative to the 155 × 99 mm outline. Keep all 12 hit areas separate on phones. */
+  .board button{
+    --pitch:max(44px,calc(100cqw * 19.05 / 155));
+    position:absolute;left:calc(49.774% + var(--step) * var(--pitch));top:85.859%;translate:-50% -50%;
+    --face:var(--paper);background:var(--face) content-box;padding:max(6px,1.5cqw);
+    display:grid;place-items:center;aspect-ratio:1;width:max(44px,11.5%);font:400 max(18px,5.2cqw)/1 var(--pixel);color:var(--on-gold)
+  }
+  @media(max-width:26.5rem){.matrix{width:calc(100vw - 16px);margin-inline:calc(8px + 50% - 50vw)}}
+  .board button::before{content:"";position:absolute;inset:7% 7% 10%;border-radius:12%;background:var(--face);box-shadow:inset 0 .5cqw #fff,0 .9cqw #b09987,0 1.2cqw .25cqw #000;z-index:-1}
+  .board .sharp{--face:#2a2941;top:calc(85.859% - var(--pitch));color:var(--ink)}
+  .board .sharp::before{box-shadow:inset 0 .5cqw #696781,0 .9cqw #0c0b1c,0 0 0 1px #777393}
+  .board button:is(:hover,[aria-pressed=true]){--face:var(--gold);color:var(--on-gold)}
+  .board button:is(:hover,[aria-pressed=true])::before{box-shadow:inset 0 .5cqw #ffeab7,0 .9cqw var(--key),0 0 2cqw #f6884055}
+  .board button:active{transform:translateY(.65cqw)}
+  .board button:focus-visible{outline-offset:0}
+  output{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.25rem 1.25rem;margin-top:.85rem;font:400 clamp(1.25rem,4.4cqw,1.65rem)/1.05 var(--pixel);color:var(--ink)}
+  output strong,output b{font-weight:400}
+  output b{color:var(--soft)}
+  .matrix .annotation{margin-top:1rem}
+  @container(max-width:460px){output{gap:.4rem .8rem}output b{display:none}}
+  @container(max-width:315px){output{gap:.35rem .55rem;font-size:1.05rem}}
+  @media(prefers-reduced-motion:no-preference){
+    .board button{transition:transform .1s var(--ease)}
+    .lit{animation:wire-on .38s var(--ease)}
+    @keyframes wire-on{from{stroke-width:1.55;opacity:.5}}
+  }
+</style>
