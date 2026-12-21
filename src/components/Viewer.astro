@@ -1,38 +1,65 @@
 ---
 import { bySlug } from '../content.mjs';
 import Picture from './Picture.astro';
+import Instrument from './Instrument.astro';
 import Icon from './Icon.astro';
-const { slug }=Astro.props;
-const {name,images}=bySlug.get(slug);
+const {images}=bySlug.get('verispeed');
 ---
-<figure class={'viewer '+slug}>
-  <div class="slide">
-    <a class="large" href={'/'+images[0].src} aria-label={'view full size '+name+' capture'}>
-      <Picture item={images[0]}/>
-      <span class="enlarge"><Icon name="expand" size={18}/></span>
-    </a>
+<div class="workbench" data-arrive>
+  <div class="switches" role="group" aria-label="verispeed views" hidden>
+    {['play','3d board','traces'].map((title,i)=><button class="keycap" aria-pressed={i===0}>{title}</button>)}
   </div>
-  <figcaption hidden class="switches" role="group" aria-label={name+' captures'}>
-    {images.map((image,i)=><button class="keycap" data-src={'/'+image.src} data-alt={image.alt} aria-pressed={i===0}>{image.label||['3d view','traces'][i]}</button>)}
-  </figcaption>
-</figure>
+  <div class="views">
+    <div>
+      <Instrument/>
+      <p class="hand-note" hidden>tap a key, then try the letters</p>
+    </div>
+    {images.map((image,i)=><figure hidden>
+      <a href={'/'+image.src} aria-label={'view full size, '+image.alt}>
+        <template><Picture item={image} eager/></template>
+        <span><Icon name="expand" size={18}/></span>
+      </a>
+      <figcaption class="hand-note">{i?'red on top, blue underneath':'kicad render, still unbuilt'}</figcaption>
+    </figure>)}
+  </div>
+  <noscript><div class="actions">
+    {images.map((image,i)=><a href={'/'+image.src}>{i?'traces':'3d board'}</a>)}
+  </div></noscript>
+</div>
+<style>
+  .switches{display:flex;gap:.65rem;justify-content:center;flex-wrap:wrap;margin-bottom:1.8rem}
+  .switches button{font-size:1.25rem}
+  .views{display:grid;align-items:center}
+  .views>*{grid-area:1/1;min-width:0}
+  /* Reserve the keyboard's height when inspecting either side of the board. */
+  .views>div[hidden]{display:block!important;visibility:hidden}
+  .views figure{position:relative;align-self:stretch;display:flex;flex-direction:column}
+  a{display:block;position:relative;flex:1}
+  img{width:100%;height:100%;object-fit:contain;position:absolute;inset:0;filter:drop-shadow(0 10px 12px var(--night))}
+  a span{position:absolute;right:.4rem;top:.25rem;display:grid;place-items:center;background:var(--shade);width:2.5rem;height:2.5rem;border-radius:.4rem}
+  .views .hand-note{font:700 clamp(1.4rem,2.3vw,1.9rem)/1.1 var(--hand);text-align:center;color:var(--gold);margin:1.5rem auto 0;transform:rotate(-3deg)}
+  @media(prefers-reduced-motion:no-preference){
+    figure:not([hidden]){animation:board .32s var(--ease)}
+    @keyframes board{from{opacity:.25;transform:translateY(7px) rotate(-2deg)}}
+  }
+  @media(max-width:27rem){.switches button{font-size:1.2rem;padding-inline:.64em}}
+</style>
 <script>
- for (const viewer of document.querySelectorAll('.viewer')) {
-   const buttonRow = viewer.querySelector<HTMLElement>('.switches')!;
-   const image = viewer.querySelector('img')!;
-   const link = viewer.querySelector('a')!;
-   const buttons = buttonRow.querySelectorAll('button');
-   buttonRow.hidden = false;
-   for(const button of buttons) {
-     button.addEventListener('click',()=>{
-       image.src = button.dataset.src!;
-       image.alt = button.dataset.alt!;
-       link.href = image.src;
-       for (const option of buttons) option.setAttribute('aria-pressed',String(button===option));
-       viewer.classList.remove('changing');
-       void image.offsetWidth;
-       viewer.classList.add('changing');
-     });
-   }
- }
+  const controls = document.querySelector<HTMLElement>('.workbench .switches')!;
+  const buttons = controls.querySelectorAll('button');
+  const views = document.querySelectorAll<HTMLElement>('.views > *');
+  controls.hidden = false;
+  views[0].querySelector<HTMLElement>('.hand-note')!.hidden = false;
+  buttons.forEach((button,selected)=>{
+    button.addEventListener('click',()=>{
+      views.forEach((view,i)=>{
+        view.hidden = selected!==i;
+        if (!view.hidden) {
+          const template = view.querySelector('template');
+          if (template) template.replaceWith(template.content);
+        }
+        buttons[i].setAttribute('aria-pressed',String(selected===i));
+      });
+    });
+  });
 </script>

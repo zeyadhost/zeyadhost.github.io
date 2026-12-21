@@ -54,6 +54,7 @@
   background:linear-gradient(var(--night),#0a232d);color:var(--gold);z-index:1;
 }
 .glass b{font-weight:400;color:var(--ink)}
+.monitor small{color:var(--soft);margin-left:auto;margin-right:5%;font-size:.85em}
 .monitor .icon{width:.98em;height:.98em;transition:transform .2s var(--ease)}
 .monitor:is(:hover,:focus-visible) .icon{transform:scale(1.2)}
 .monitor:is(:hover,:focus-visible) b{color:var(--gold)}

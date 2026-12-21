@@ -15,7 +15,7 @@ class Site(http.server.SimpleHTTPRequestHandler):
     def send_head(self):
         # Browsers request byte ranges when starting or seeking a media file.
         path = self.translate_path(self.path)
-        if not path.endswith(".mp3") or not os.path.isfile(path):
+        if not path.endswith((".mp3", ".webm")) or not os.path.isfile(path):
             return super().send_head()
         size = os.path.getsize(path)
         start, end = 0, size - 1
@@ -38,7 +38,7 @@ class Site(http.server.SimpleHTTPRequestHandler):
             self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
         else:
             self.send_response(200)
-        self.send_header("Content-Type", "audio/mpeg")
+        self.send_header("Content-Type", self.guess_type(path))
         self.send_header("Accept-Ranges", "bytes")
         self.send_header("Content-Length", str(end - start + 1))
         self.end_headers()

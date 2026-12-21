@@ -2,16 +2,17 @@
 import {posts,work} from '../content.mjs';
 import Picture from './Picture.astro';
 import Icon from './Icon.astro';
+const selected=Astro.props.personalFirst ? [...posts].sort((a,b)=>Number(a.author==='Devin')-Number(b.author==='Devin')) : posts;
 const cover=slug=>work.find(p=>p.links.some(l=>l.href==='blog/'+slug+'/'))?.thumb;
 ---
 <ul class="posts">
-  {posts.map(post=><li>
+  {selected.map(post=><li>
     {cover(post.slug)&& <Picture item={cover(post.slug)}/>}
     <div>
       <a class="post-title" href={'/blog/'+post.slug+'/'}>{post.title} <Icon name="next"/></a>
       <div class="meta">
         <time datetime={post.date}>{post.date}</time>
-        {post.author==='Devin'? <a href="https://cognition.com/blog/swe-2-1">by devin (swe 2.1)</a>:<span>by zeyad</span>}
+        {post.author==='Devin'? <a href="https://cognition.com/blog/swe-2-1">by devin (ai coding agent)</a>:<span>by zeyad</span>}
         <span>{post.minutes} min read</span>
       </div>
     </div>

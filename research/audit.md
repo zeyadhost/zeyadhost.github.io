@@ -25,7 +25,7 @@ Reviewed 21 December 2026 before designing. The HTML served by [zeyad.is-a.dev](
 
 ## Screenshots
 
-All screenshots are from Chromium. JPGs show one viewport. Full views include the whole page. The [recording](../review/rooftop-motion.webp) shows the [monitor zoom](../review/after-monitor-1440.jpg), channel changes and dusk turning into night. The [certificate view](../review/after-certificates-1440.jpg) shows the seven badges and a frame of the animated paper trail. The [keyboard view](../review/after-synth-1440.jpg) shows two notes held down with the live waveform.
+All screenshots are from Chromium. JPGs show one viewport. Full views include the whole page. The [recording](../review/rooftop-motion.webp) shows the [monitor zoom](../review/after-monitor-1440.jpg), channel changes and dusk turning into night. The [certificate view](../review/after-certificates-1440.jpg) shows the seven badges and a frame of the animated paper trail. The [interactive heap monitor](../review/after-heap-1440.jpg) pairs the release screenshot with its OpenUI code. The [desk](../review/after-about-1440.jpg) accompanies Zeyad’s Colab story. The [keyboard view](../review/after-synth-1440.jpg) shows two notes held down with the live waveform.
 
 | View | Before | Branch |
 |---|---|---|

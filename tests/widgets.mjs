@@ -98,6 +98,52 @@ try {
   await key('Escape');
   assert.equal(await tab.evaluate(() => !document.querySelector('#project-tv').open && document.activeElement.matches('.monitor')), true);
 
+  // The nine real OpenUI lines map to the window, even with motion paused.
+  const heap = () => tab.evaluate(() => {
+    const selected = document.querySelector('.explorer input:checked');
+    const region = document.querySelector('.explorer .target').getBoundingClientRect();
+    const frame = document.querySelector('.explorer .window').getBoundingClientRect();
+    return [selected.closest('label').querySelector('code').textContent,
+      document.querySelector('.explorer output').textContent === selected.dataset.note,
+      Math.round(267 * (region.y-frame.y) / frame.height)];
+  });
+  assert.deepEqual(await heap(), ['plot = Sparkline(mem.history)', true, 99]);
+  await tab.evaluate(() => document.querySelector('.explorer input:checked').focus());
+  await key('ArrowRight');
+  assert.deepEqual(await heap(), ['bar = Progress("Heap usage", mem.used_kb, mem.total_kb)', true, 163]);
+  assert.equal(await tab.evaluate(() => performance.getEntriesByType('resource')
+    .some(entry => entry.name.endsWith('.webm'))), false);
+  await activate('.watch');
+  assert.deepEqual(await tab.evaluate(async () => {
+    const video = document.querySelector('#kui-film video');
+    const end = performance.now() + 5000;
+    while (!video.currentTime && !video.error && performance.now() < end) {
+      await new Promise(resolve => setTimeout(resolve, 40));
+    }
+    return [video.closest('dialog').open, video.videoWidth, video.videoHeight, video.currentTime>0];
+  }), [true, 1280, 720, true]);
+  await key('Escape');
+  assert.equal(await tab.evaluate(async () => {
+    const video = document.querySelector('#kui-film video');
+    const end = performance.now() + 1500;
+    while (!video.paused && performance.now() < end) await new Promise(resolve => setTimeout(resolve, 20));
+    return video.paused && !video.closest('dialog').open && document.activeElement.matches('.watch');
+  }), true);
+
+  assert.equal(await tab.evaluate(() => document.querySelectorAll('.workbench figure img').length), 0);
+  for (const [view,file] of [[2,'board-3d.webp'],[3,'pcb-wires.webp']]) {
+    await activate(`.workbench .switches button:nth-child(${view})`);
+    assert.deepEqual(await tab.evaluate(async () => {
+      const link = document.querySelector('.workbench figure:not([hidden]) a');
+      const image = link.querySelector('img');
+      image.loading = 'eager';
+      await image.decode();
+      return [link.pathname, link.href === image.src, image.clientHeight > 0,
+        document.querySelectorAll('.workbench [aria-pressed=true]').length];
+    }), ['/media/p/verispeed/'+file, true, true, 1]);
+  }
+  await activate('.workbench .switches button:first-child');
+
   await tab.evaluate(() => document.querySelector('.key[data-key="A"]').focus());
   await key('ArrowRight');
   assert.equal(await tab.evaluate(() => document.activeElement.dataset.key), 'W');
@@ -118,7 +164,7 @@ try {
   await tab.go(site.url + '/missing/nested/path/');
   assert.equal(await tab.evaluate(() => document.querySelector('main .keylink')?.pathname), '/');
   await tab.close();
-  console.log('ok — hero links, three recordings, search, monitor, motion, piano, archive, lighting, viewer and 404 recovery');
+  console.log('ok — hero links, three recordings, search, monitor, motion, heap inspector, film, pcb, piano, archive, lighting, viewer and 404 recovery');
 } finally {
   await browser.close();
   site.close();

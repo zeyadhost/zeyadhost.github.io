@@ -8,20 +8,12 @@
 .block p+p,.block h3+p,.about h2+p{margin-top:1em}
 .block h3 a{color:var(--ink);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
 .block h3 a:hover{color:var(--gold)}
-.kui-title{display:flex;gap:.3em;align-items:center;font:400 clamp(2.75rem,4.75vw,4.5rem)/1 var(--pixel);letter-spacing:normal}
-.kui-title span{width:.9em;height:.9em;background:var(--mint);mask:url(/media/marks/kui.svg) center/contain}
-.slide,.map{display:block;isolation:isolate;position:relative}
-.slide::before,.map::before{content:'';position:absolute;inset:.7rem -.65rem -.7rem .65rem;background:var(--edge);z-index:-1;border-radius:.8rem}
-.slide::before{background:var(--mint)}
-.large,.map img,.large img{display:block;border-radius:.75rem;width:100%}
-.large img{aspect-ratio:16/9;object-fit:contain;background:var(--screen)}
-.verispeed .large img{aspect-ratio:1.41;background:var(--deep)}
-.verispeed .slide::before{background:var(--jar)}
-.verispeed .enlarge{display:none}
-.enlarge{position:absolute;right:.55rem;top:.55rem;display:grid;place-items:center;background:var(--shade);color:var(--ink);width:2.4rem;height:2.4rem;border-radius:.5rem}
-.large:is(:hover,:focus-visible) .enlarge{color:var(--bg);background:var(--gold)}
-.switches{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:1.55rem}
-.switches button{font-size:1.25rem;min-height:44px}
+.map{display:block;isolation:isolate;position:relative}
+.map::before{content:'';position:absolute;inset:.7rem -.65rem -.7rem .65rem;z-index:-1;border-radius:.8rem}
+.map img{display:block;border-radius:.75rem;width:100%}
+.constellation{color:var(--edge);max-width:22rem;width:64%;margin:-1.25rem auto 2rem}
+.constellation path[fill]{color:var(--gold)}
+.constellation path[fill]:nth-child(3n){color:var(--mint)}
 .emulators{margin-top:3.75rem;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.55rem var(--gap);align-items:start}
 .emulators article{position:relative}
 .phone-story .actions,.sprig .actions{margin-top:1.2rem}
@@ -38,11 +30,10 @@
 .polaroid::before{content:'';position:absolute;width:30%;height:2.4rem;transform:rotate(-5deg);top:-1.1rem;left:35%;opacity:.88;background:var(--gold);clip-path:polygon(1% 0,99% 0,100% 14%,98% 50%,100% 71%,99% 100%,1% 100%,2% 80%,0 64%,2% 38%)}
 .polaroid img{width:100%;aspect-ratio:1.65;object-fit:cover}
 .polaroid span{font:700 1.55rem/1.2 var(--hand);display:block;margin-top:.45rem}
-.mixdesk{padding:clamp(3rem,6vw,6rem) 0;background:radial-gradient(var(--edge) .9px,transparent 1px) 0 0/16px 16px,var(--deep);position:relative}
+.mixdesk{padding:clamp(5.25rem,10vw,11rem) 0;background:radial-gradient(var(--edge) .9px,transparent 1px) 0 0/16px 16px,var(--deep);position:relative}
 .mixdesk::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,var(--deep) 25%,transparent 80%);pointer-events:none}
 .mixdesk .feature{position:relative;grid-template-columns:minmax(0,1fr) minmax(0,1.48fr)}
 .mixdesk .heading{margin-bottom:1.5rem}
-.mixdesk .hand-note{font:700 clamp(1.4rem,2.3vw,1.9rem)/1.1 var(--hand);text-align:center;color:var(--gold);margin:1.5rem auto 0;transform:rotate(-3deg)}
 .map::before{background:var(--coral);transform:rotate(-3deg)}
 .games .note{color:var(--soft);margin-bottom:1rem}
 .games .note a{min-height:44px;display:inline-flex;align-items:center;vertical-align:middle;margin-block:-.45rem}
@@ -65,6 +56,12 @@
 .more-projects[aria-expanded=true] svg{transform:rotate(180deg)}
 .heading .actions{margin:0}
 .about{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.about p a{min-height:44px;display:inline-flex;align-items:center;vertical-align:middle;margin-block:-.4rem}
+.about .memory{text-wrap:balance;font:700 clamp(1.95rem,2.7vw,2.75rem)/1.08 var(--hand);color:var(--gold);transform:rotate(-2deg);margin-top:.65em}
+.night-desk{position:relative;isolation:isolate;transform:rotate(1deg)}
+.night-desk img{clip-path:polygon(0 14px,7px 14px,7px 7px,14px 7px,14px 0,calc(100% - 14px) 0,calc(100% - 14px) 7px,calc(100% - 7px) 7px,calc(100% - 7px) 14px,100% 14px,100% calc(100% - 14px),calc(100% - 7px) calc(100% - 14px),calc(100% - 7px) calc(100% - 7px),calc(100% - 14px) calc(100% - 7px),calc(100% - 14px) 100%,14px 100%,14px calc(100% - 7px),7px calc(100% - 7px),7px calc(100% - 14px),0 calc(100% - 14px))}
+.night-desk i{position:absolute;inset:6% 46% 24% 13%;background:radial-gradient(ellipse,#ffb64645,transparent 65%);mix-blend-mode:screen}
+.night-desk::before{content:'';position:absolute;inset:-14%;background:radial-gradient(ellipse,var(--plum),transparent 68%);z-index:-1}
 .about details{margin-top:1.65rem;border-top:1px solid var(--edge);padding-block:.35rem}
 .about details p{font-size:1.1rem;margin-bottom:.5rem}
 .about summary{display:list-item;cursor:pointer;padding-top:.55rem;font-weight:600;color:var(--gold)}
@@ -73,8 +70,12 @@
 .contact .notice{margin-top:.65rem}
 .contact h2{font-size:clamp(3rem,6.6vw,7rem);margin-bottom:.75rem}
 @media (prefers-reduced-motion:no-preference){
- .changing .large img{animation:change-picture .4s var(--ease)}
- @keyframes change-picture{from{opacity:.3;transform:translateY(6px)}}
+ .night-desk i{animation:lamp 4s ease-in-out infinite alternate}
+ @keyframes lamp{to{opacity:.22}}
+ .constellation path[fill]{animation:glint 3s ease-in-out infinite alternate}
+ @keyframes glint{to{opacity:.36}}
+ #more .folder-sheet{transition:transform .32s var(--ease)}
+ #more:has(.more-projects[aria-expanded=true],input:focus) .folder-sheet{transform:translateY(-4px)}
  .row-name,.question .icon{transition:transform .26s var(--ease)}
  .row-name:hover,.question:hover .icon{transform:translateX(6px)}
  .polaroid,.phone-shot{transition:transform .3s var(--ease)}
@@ -88,16 +89,14 @@
 @media(max-width:58rem){
  .feature,.about,.mixdesk .feature{grid-template-columns:minmax(0,1fr)}
  .block p{max-width:52ch}
- .slide,.map{width:calc(100% - .65rem)}
+ .map{width:calc(100% - .65rem)}
  .contact{min-height:32rem}
  .index-list .row-name{grid-template-columns:minmax(0,1fr);gap:.1rem;padding-block:.9rem}
 }
 @media(max-width:42rem){
  .heading h2{gap:.3em}.heading{margin-bottom:1.75rem}
  .emulators{grid-template-columns:minmax(0,1fr);gap:3.8rem}
- .kui .switches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
- .kui .switches button{padding-inline:.3em}
- .emulators{margin-top:2.5rem}.ports h2{text-align:left}
+ .emulators{margin-top:2.5rem}
  .phone-story{display:grid;grid-template-columns:35% minmax(0,1fr);gap:1.4rem}
  .phone-shot{width:100%;margin:0}.polaroid{width:90%}
  .index-list li{display:block}.shortcuts{justify-content:flex-start}

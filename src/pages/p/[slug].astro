@@ -1,6 +1,7 @@
 ---
 import Layout from '../../components/Layout.astro';
 import Icon from '../../components/Icon.astro';
+import KuiFilm from '../../components/KuiFilm.astro';
 import Capture from '../../components/Capture.astro';
 import Lightbox from '../../components/Lightbox.astro';
 import { work, markdown, made, PREVIEW } from '../../content.mjs';
@@ -10,7 +11,9 @@ export function getStaticPaths() {
   return work.map((project,index)=>({params:{slug:project.slug},props:{project,index}}));
 }
 const {project:p,index}=Astro.props;
-const [lead,...captures]=p.images || [];
+const film=p.slug==='kui';
+const lead=p.images?.[0];
+const captures=p.images?.slice(film?0:1) || [];
 // Only split Markdown at complete blocks with a requested inline capture.
 const story = [];
 let start = 0;
@@ -38,7 +41,7 @@ const prev=work[index-1], next=work[index+1];
         </div>
         {p.note && <p class="note">{p.note}</p>}
       </header>
-      {lead && <Capture item={lead} eager/>}
+      {film ? <KuiFilm/> : lead && <Capture item={lead} eager/>}
     </div>
     <div class="prose">
       {story.map(({text,item})=><>

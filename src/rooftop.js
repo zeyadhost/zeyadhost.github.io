@@ -13,10 +13,10 @@ function tune(step) {
   for (const screen of [monitor,scene]) {
     Object.assign(screen.querySelector('img'),{src,alt,width,height});
     screen.querySelector('b').textContent = next.title;
+    screen.querySelector('small').textContent = (channel+1)+' / '+channels.length;
   }
   openProject.href = next.href;
   monitor.setAttribute('aria-label','zoom in on '+next.title);
-  scene.querySelector('small').textContent = (channel+1)+' / '+channels.length;
   scene.classList.remove('switching');
   void scene.offsetWidth;
   scene.classList.add('switching');
