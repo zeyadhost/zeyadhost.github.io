@@ -29,6 +29,8 @@ Zeyad described his dad introducing him to [Google Colab](https://colab.research
 
 In the same interview, Zeyad recalled joining [Burn the Chat](https://burnthechat.com/) and seeing a post on X about rewriting Linux in Rust. That inspired kui. The post itself is unidentified. The story makes no claim about the completeness of anyone else’s kernel. Zeyad named the X11 port as a favorite and described it as ongoing. It is outside the release demonstration.
 
+In his [homepage introduction](../src/pages/index.astro), Zeyad credits his mom with helping him come up with every project idea except [kui](https://github.com/zeyadhost/kui). He says she laid the foundation for everything his dad didn’t teach him.
+
 Zeyad confirmed that he supplied the prompts for kui and the Cupertab port and that AI handled their implementation. He proposed checks for the two Valve reconstructions and AI did the remaining work. For Verispeed, he designed the hardware and wrote the firmware himself, with Claude tutoring him. See the [public design sessions](hardware.md#verispeed-design-sessions) and [checkpoint record](cold.md#what-crossed-the-checkpoint). These first-person statements have no public interview URL. They supersede the earlier unapproved drafts. The [four other drafts](../projects.json) stay unpublished.
 
 ## kui and its website
