@@ -77,18 +77,21 @@ button:not(:disabled):hover, a:hover { color:var(--accent) }
 .skip:not(:focus) {transform:translateY(-160%)}
 .mast, .mast nav, .tools, .heading, .meta, .actions, .turn { display:flex; align-items:center }
 .mast { flex-wrap:wrap; gap:.35rem; margin:clamp(1rem,5.2vw,3rem) 0 clamp(2.2rem,4.5vw,3.2rem); justify-content:space-between; font-size:.9375rem; color:var(--muted) }
-.mast nav { gap:clamp(1rem,4vw,1.8rem) }
+/* Each link contributes 6px to both adjoining gaps, including the narrowest label. */
+.mast nav { margin-inline:-6px; gap:calc(clamp(12px,4vw,1.8rem) - 12px) }
+.mast nav a { padding-inline:6px; font-weight:430 }
 .mast nav a,.heading a,.actions a,.turn a,.return,.text-button,.keycap {
   display:inline-flex; align-items:center; gap:.45rem; min-height:44px; min-width:44px;
 }
 .mast a span { position:relative; display:flex; align-items:center; min-height:44px }
-.mast a[aria-current] { font-weight:550; color:var(--ink) }
-.mast a[aria-current] span::after { content:""; position:absolute; height:2px; bottom:.3rem; left:0; right:0; background:var(--accent); border-radius:2px }
+.mast a[aria-current] { color:var(--ink); -webkit-text-stroke:.025em currentColor }
+.nav-line { position:absolute; height:2px; bottom:.3rem; left:0; right:0; background:var(--accent); border-radius:2px }
 .tools { --size:2rem; margin-right:-.45rem; flex-shrink:0; isolation:isolate }
 .tools > * { display:grid; place-items:center; border-radius:50%; min-width:var(--size); min-height:var(--size); position:relative; color:var(--muted) }
 .tools > :hover { color:var(--ink) }
 .tools > :hover::before { inset:0; margin:auto; position:absolute; content:""; width:1.75rem; height:1.75rem; border-radius:50%; background:var(--wash); z-index:-1 }
 .tools > :focus-visible { outline-offset:1px }
+@media (scripting:none) { .tools [data-theme-toggle] { display:none } }
 @media(pointer:coarse) and (min-width:25rem) { .tools { --size:2.5rem } }
 @media(max-width:24.99rem) { .tools { --size:1.875rem } }
 @media(max-width:21rem) { .tools { --size:1.75rem } }
@@ -117,7 +120,6 @@ button:not(:disabled):hover, a:hover { color:var(--accent) }
 .posts a:hover .post-name { color:var(--accent) }
 .posts time { color:var(--muted); font-size:.83rem; font-variant-numeric:tabular-nums }
 @media(max-width:35rem) {
-  .mast nav {gap:clamp(.65rem,4vw,1.5rem)}
   .mast {font-size:.9rem}
   .posts a {grid-template-columns:minmax(0,1fr); gap:.2rem; padding-block:.85rem}
   .posts .summary {grid-row:2}
@@ -126,7 +128,6 @@ button:not(:disabled):hover, a:hover { color:var(--accent) }
 }
 @media(max-width:23rem) {
   .mast {font-size:.855rem}
-  .mast nav {gap:.6rem}
   h1 {font-size:2rem}
   h2 {font-size:1.5rem}
 }
@@ -145,6 +146,20 @@ button:not(:disabled):hover, a:hover { color:var(--accent) }
     from { clip-path:circle(0 at var(--origin)) }
     to { clip-path:circle(var(--radius) at var(--origin)) }
   }
+}
+
+/* Only document navigations share the underline. The theme switch keeps its circular reveal. */
+@media (prefers-reduced-motion:no-preference) {
+  @view-transition { navigation:auto; types:page }
+  :root:active-view-transition-type(page) .nav-line { view-transition-name:nav-line }
+  :root:active-view-transition-type(page) main { view-transition-name:content }
+  :root:active-view-transition-type(page)::view-transition-new(root) { animation:none }
+  ::view-transition-group(nav-line) { animation-duration:.32s; animation-timing-function:var(--ease) }
+  ::view-transition-group(content) { animation:none }
+  ::view-transition-old(content) { animation:leave .1s ease-out both }
+  ::view-transition-new(content) { animation:enter .22s .09s var(--ease) both }
+  @keyframes leave { to { opacity:0; transform:translateY(-5px) } }
+  @keyframes enter { from { opacity:0; transform:translateY(8px) } }
 }
 
 /* Text links and their destination previews use the same small site mark. */
@@ -166,7 +181,7 @@ a.inline-link[href*="github.com/"] { --icon:url('simple-icons/icons/github.svg')
 a.inline-link[href*="colab.research.google.com"] { --icon:url('simple-icons/icons/googlecolab.svg'); --icon-color:var(--colab) }
 a.inline-link[href*="hackclub.com"] { --icon:url('simple-icons/icons/hackclub.svg') }
 a.inline-link[href*="/blog/"] { --icon:url('lucide-static/icons/book-open.svg') }
-a.inline-link[href="https://kernelui.pages.dev/"] { --image:url('/marks/kui.svg') }
+a.inline-link[href="https://kernelui.pages.dev/"] { --image:url('/marks/kui.svg?v=2') }
 a.inline-link[href="/p/cupertab/"] { --icon:url('lucide-static/icons/smartphone.svg') }
 a.inline-link[href="/p/picogb/"],a.inline-link[href^="https://sprig.hackclub.com"] { --image:url('/marks/sprig.png') }
 a.inline-link[href="/p/verispeed/"] { --icon:url('lucide-static/icons/piano.svg'); --icon-color:var(--piano) }

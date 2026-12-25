@@ -10,9 +10,9 @@ const resources = [
 ---
 <Layout title="projects — zeyad" description="Zeyad Bekhet’s software and hardware projects, experiments, ports and build notes.">
   <h1>projects</h1>
-  <label class="find" hidden>
+  <label class="find">
     <Icon name="search" size={17}/>
-    <input type="search" autocomplete="off" placeholder="search projects" aria-label="search projects"/>
+    <input type="search" disabled autocomplete="off" placeholder="search projects" aria-label="search projects"/>
   </label>
   <p class="visually-hidden" role="status" id="count"></p>
   <section class="archive">
@@ -42,7 +42,6 @@ const resources = [
 </Layout>
 <script>
   const input = document.querySelector('input')!;
-  input.parentElement!.hidden = false;
   const groups = [...document.querySelectorAll<HTMLElement>('.archive')];
   const empty = document.querySelector<HTMLElement>('.empty')!;
   function filter() {
@@ -60,6 +59,7 @@ const resources = [
     document.getElementById('count')!.textContent = count === 1 ? '1 result' : count + ' results';
   }
   input.addEventListener('input', filter);
+  input.disabled = false;
   empty.querySelector('button')!.onclick = () => {
     input.value = '';
     filter();
@@ -70,6 +70,7 @@ const resources = [
 <style>
   .find { display:flex; align-items:center; gap:.6rem; color:var(--muted); padding:0 .9rem;
     margin-top:1.8rem; border:1px solid var(--edge); border-radius:.6rem; background:var(--wash) }
+  @media (scripting:none) { .find {display:none} }
   .find:focus-within { outline:2px solid var(--accent); outline-offset:2px }
   input {width:100%; min-width:0; height:2.9rem; outline:none; font:inherit; background:none; border:none; color:var(--ink)}
   input::placeholder {color:var(--muted)}

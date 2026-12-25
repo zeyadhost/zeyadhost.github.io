@@ -30,8 +30,8 @@ try {
   assert.deepEqual(await tab.evaluate(() => [
     document.querySelectorAll('.tools a').length,
     !!document.querySelector('footer, #cairo'),
-    !!document.querySelector('[data-weather]:not(:disabled)'),
-  ]), [3, false, true]);
+    document.querySelector('[data-weather]:not(:disabled)')?.textContent.trim(),
+  ]), [3, false, 'qena, egypt']);
   assert.equal(await tab.evaluate(() => document.title), 'zeyad');
   // Check painted content against its clipping ancestors, including the body.
   async function checkEdges(selector, padding = 0) {
@@ -69,7 +69,15 @@ try {
     }), ['/postage/' + image + '.webp', '3', true, 0]);
   }
 
+  const navPositions = () => tab.evaluate(async () => {
+    await document.fonts.ready;
+    return [...document.querySelectorAll('.mast nav a span')].map(label => label.getBoundingClientRect().x);
+  });
+  const homePositions = await navPositions();
+  await tab.go(site.url + '/blog/');
+  assert.deepEqual(await navPositions(), homePositions, 'writing should not shift the navigation');
   await tab.go(site.url + '/projects/');
+  assert.deepEqual(await navPositions(), homePositions, 'projects should not shift the navigation');
   await activate('.find input');
   await checkEdges('.find', 4);
   const search = query => tab.evaluate(value => {
@@ -159,9 +167,11 @@ try {
   ]) {
     await tab.go(site.url + route);
     assert.ok(await tab.evaluate(sel => document.querySelector(sel)?.getBoundingClientRect().height, selector), route);
+    assert.equal(await tab.evaluate(() => [...document.querySelectorAll('.find, [data-theme-toggle]')]
+      .some(control => control.getClientRects().length > 0)), false, 'script-only controls should be hidden');
   }
   await tab.close();
-  console.log('ok — skip link, contact controls, stamps, search, certificates, baseline, lightbox, kui recording, cupertab, email, 404, no-JS navigation');
+  console.log('ok — skip link, contact controls, stamps, navigation spacing, search, certificates, baseline, lightbox, kui recording, cupertab, email, 404, no-JS navigation');
 } finally {
   await browser.close();
   site.close();

@@ -91,9 +91,12 @@ async function check(view, path) {
     if (!current) out.errors.push('missing active navigation label');
     else {
       const range = document.createRange();
-      range.selectNodeContents(current);
+      range.selectNodeContents(current.firstChild);
       const label = range.getBoundingClientRect().width;
-      const line = parseFloat(getComputedStyle(current, '::after').width);
+      const line = current.querySelector('.nav-line')?.getBoundingClientRect().width;
+      const [home, projects, writing] = [...document.querySelectorAll('.mast nav a span')].map(el=>el.getBoundingClientRect());
+      const delta = (projects.left - home.right) - (writing.left - projects.right);
+      if (Math.abs(delta) > .25) out.errors.push('unequal navigation gaps by ' + delta + 'px');
       if (!(Math.abs(label - line) < 1)) out.errors.push('active underline does not fit the text');
     }
     if (!document.title.trim()) out.errors.push('empty <title>');
