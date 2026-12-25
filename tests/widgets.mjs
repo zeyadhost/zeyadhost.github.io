@@ -119,6 +119,21 @@ try {
 
   await tab.go(site.url + '/p/kui/');
   assert.equal(await tab.evaluate(() => document.querySelector('.playback video').getAttribute('poster')), '/media/p/kui/horse.png');
+  // Project actions should paint and decode the same local marks as the intro.
+  for (const [href, expected] of [
+    ['https://kernelui.pages.dev/', /\/marks\/kui\.svg/],
+    ['https://github.com/zeyadhost/kui/releases/', /github/i],
+  ]) {
+    const icon = await tab.evaluate(async href => {
+      document.querySelector(`.actions a[href^="${href}"]`).focus();
+      const style = getComputedStyle(document.querySelector('.destination:not([hidden]) i'));
+      const image = new Image();
+      image.src = (style.backgroundImage === 'none' ? style.maskImage : style.backgroundImage).slice(5, -2);
+      await image.decode();
+      return image.src;
+    }, href);
+    assert.match(icon, expected, 'unexpected preview icon for ' + href);
+  }
   await activate('.capture a');
   await key('ArrowRight');
   assert.equal(await tab.evaluate(() => document.querySelector('#lightbox[open] a')?.pathname), '/media/p/kui/heap.png');

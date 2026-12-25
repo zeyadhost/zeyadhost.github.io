@@ -175,20 +175,28 @@ button:not(:disabled):hover, a:hover { color:var(--accent) }
 }
 a.inline-link::before,.destination i {
   content:""; display:block; flex:none; align-self:center; width:.97em; height:.97em;
-  background:var(--icon-color,currentColor); mask:var(--icon,url('lucide-static/icons/globe.svg')) center/contain no-repeat;
+  background:var(--image,var(--icon-color,currentColor)) center/contain no-repeat;
+  mask:var(--icon,url('lucide-static/icons/globe.svg')) center/contain no-repeat;
 }
-a.inline-link[href*="github.com/"] { --icon:url('simple-icons/icons/github.svg') }
-a.inline-link[href*="colab.research.google.com"] { --icon:url('simple-icons/icons/googlecolab.svg'); --icon-color:var(--colab) }
-a.inline-link[href*="hackclub.com"] { --icon:url('simple-icons/icons/hackclub.svg') }
-a.inline-link[href*="/blog/"] { --icon:url('lucide-static/icons/book-open.svg') }
-a.inline-link[href="https://kernelui.pages.dev/"] { --image:url('/marks/kui.svg?v=2') }
-a.inline-link[href="/p/cupertab/"] { --icon:url('lucide-static/icons/smartphone.svg') }
-a.inline-link[href="/p/picogb/"],a.inline-link[href^="https://sprig.hackclub.com"] { --image:url('/marks/sprig.png') }
-a.inline-link[href="/p/verispeed/"] { --icon:url('lucide-static/icons/piano.svg'); --icon-color:var(--piano) }
-a.inline-link:is([href="https://kernelui.pages.dev/"],[href="/p/picogb/"],[href^="https://sprig.hackclub.com"])::before,
-.destination i.photo {
-  mask:none; background:var(--image) center/contain no-repeat; border-radius:.15rem;
-}
+/* Match the destination in every context, including project actions and archive rows. */
+a[href^="https://kernelui.pages.dev/"] { --image:url('/marks/kui.svg?v=2'); --icon:none }
+a[href="/p/picogb/"], a[href="https://sprig.hackclub.com"], a[href^="https://sprig.hackclub.com/"] { --image:url('/marks/sprig.png'); --icon:none }
+a[href^="https://zeyad.is-a.dev/"] { --image:url('/favicon.ico?v=6'); --icon:none }
+a[href^="https://github.com/"] { --icon:url('simple-icons/icons/github.svg') }
+a[href^="https://colab.research.google.com/"] { --icon:url('simple-icons/icons/googlecolab.svg'); --icon-color:var(--colab) }
+a[href^="https://lapse.hackclub.com/"] { --icon:url('simple-icons/icons/hackclub.svg') }
+a[href^="https://www.credly.com/"] { --icon:url('simple-icons/icons/credly.svg') }
+a[href^="https://www.hackerrank.com/"] { --icon:url('simple-icons/icons/hackerrank.svg?no-inline') }
+a[href^="https://commons.wikimedia.org/"] { --icon:url('simple-icons/icons/wikimediacommons.svg?no-inline') }
+a[href^="https://zeyadhost-errata-demo.static.hf.space/"] { --icon:url('simple-icons/icons/huggingface.svg?no-inline') }
+a[href^="/blog/"] { --icon:url('lucide-static/icons/book-open.svg') }
+a[href="/p/cupertab/"], a[href^="https://cupertab.dino.icu/"] { --icon:url('lucide-static/icons/smartphone.svg') }
+a[href="/p/verispeed/"] { --icon:url('lucide-static/icons/piano.svg'); --icon-color:var(--piano) }
+a[href="/p/microcodex-windows/"], a[href="https://pfetch.me"] { --icon:url('lucide-static/icons/terminal.svg?no-inline') }
+a[href="https://donteatthis.vercel.app"] { --icon:url('lucide-static/icons/croissant.svg?no-inline') }
+a[href^="https://burnthechat.com/"] { --icon:url('lucide-static/icons/flame.svg?no-inline') }
+a[href^="https://cognition.com/"] { --icon:url('lucide-static/icons/bot.svg?no-inline') }
+a[href^="https://videocardz.com/"] { --icon:url('lucide-static/icons/gpu.svg?no-inline') }
 .destination {
   pointer-events:none; position:fixed; z-index:10; padding:.38rem .65rem;
   max-width:calc(100% - 1.5rem); font-size:.855rem; line-height:1.4; font-weight:500;

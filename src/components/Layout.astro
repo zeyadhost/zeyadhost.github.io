@@ -34,6 +34,7 @@ const active = path.startsWith('/p/') ? '/projects/' : path.startsWith('/blog/')
   <meta property="og:image:height" content="630"/>
   <meta property="og:image:alt" content={alt}/>
   <meta name="twitter:card" content="summary_large_image"/>
+  <meta name="twitter:description" content={description}/>
   <meta name="twitter:image" content={share}/>
   <meta name="twitter:image:alt" content={alt}/>
   {home && <script type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@type':'Person',name:AUTHOR,url:SITE_URL+'/',sameAs:SAME_AS})}/>}
