@@ -7,6 +7,10 @@
       "tagline": "my x86-64 operating system",
       "date": "2026-12-20",
       "status": "experimental release v0.4.0",
+      "award": {
+        "name": "best wildcard at burn the chat",
+        "href": "https://www.burnthechat.com/#winners"
+      },
       "line": "i saw someone on x rewriting linux in rust and wanted to try building my own os. i wrote the prompts. ai wrote the code.",
       "summary": "kui is my experimental x86-64 operating system in Rust. Watch the heap monitor track three runs of the horse demo on v0.4.0 in QEMU.",
       "body": [

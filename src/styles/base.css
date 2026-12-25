@@ -111,6 +111,10 @@ button:not(:disabled):hover, a:hover { color:var(--accent) }
 .heading { justify-content:space-between; gap:.75rem; flex-wrap:wrap; margin-bottom:.55rem }
 .heading > a { gap:.38rem; color:var(--muted); font-size:.875rem }
 .heading a:hover { color:var(--accent) }
+.award, .meta a.award {
+  display:flex; align-items:center; gap:.32rem; font-size:.85rem; font-weight:500;
+  line-height:1.4; text-wrap:balance; color:var(--accent);
+}
 .page-title { margin-bottom:1.8rem }
 .summary,.byline { color:var(--muted); font-size:.91rem; line-height:1.5 }
 .posts { padding:0; list-style:none }
@@ -143,19 +147,17 @@ button:not(:disabled):hover, a:hover { color:var(--accent) }
   animation:none; mix-blend-mode:normal;
 }
 @media (prefers-reduced-motion:no-preference) {
-  ::view-transition-new(root) { animation:reveal .7s cubic-bezier(.22,1,.36,1) both }
+  :root:not([data-astro-transition])::view-transition-new(root) { animation:reveal .7s cubic-bezier(.22,1,.36,1) both }
   @keyframes reveal {
     from { clip-path:circle(0 at var(--origin)) }
     to { clip-path:circle(var(--radius) at var(--origin)) }
   }
 }
 
-/* Only document navigations share the underline. The theme switch keeps its circular reveal. */
+/* Astro marks both sides of a page swap, keeping the underline separate from the theme reveal. */
 @media (prefers-reduced-motion:no-preference) {
-  @view-transition { navigation:auto; types:page }
-  :root:active-view-transition-type(page) .nav-line { view-transition-name:nav-line }
-  :root:active-view-transition-type(page) main { view-transition-name:content }
-  :root:active-view-transition-type(page)::view-transition-new(root) { animation:none }
+  :root[data-astro-transition] .nav-line { view-transition-name:nav-line }
+  :root[data-astro-transition] main { view-transition-name:content }
   ::view-transition-group(nav-line) { animation-duration:.32s; animation-timing-function:var(--ease) }
   ::view-transition-group(content) { animation:none }
   ::view-transition-old(content) { animation:leave .1s ease-out both }
@@ -196,7 +198,7 @@ a[href="/p/cupertab/"], a[href^="https://cupertab.dino.icu/"] { --icon:url('luci
 a[href="/p/verispeed/"] { --icon:url('lucide-static/icons/piano.svg'); --icon-color:var(--piano) }
 a[href="/p/microcodex-windows/"], a[href="https://pfetch.me"] { --icon:url('lucide-static/icons/terminal.svg?no-inline') }
 a[href="https://donteatthis.vercel.app"] { --icon:url('lucide-static/icons/croissant.svg?no-inline') }
-a[href^="https://burnthechat.com/"] { --icon:url('lucide-static/icons/flame.svg?no-inline') }
+a[href^="https://www.burnthechat.com/"], a[href^="https://burnthechat.com/"] { --icon:url('lucide-static/icons/flame.svg?no-inline') }
 a[href^="https://cognition.com/"] { --icon:url('lucide-static/icons/bot.svg?no-inline') }
 a[href^="https://videocardz.com/"] { --icon:url('lucide-static/icons/gpu.svg?no-inline') }
 .destination {

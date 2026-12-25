@@ -23,21 +23,23 @@ const apps = [
   </figcaption>
 </figure>
 <script>
-  const phone = document.querySelector<HTMLElement>('.phone-shots')!;
-  const screen = phone.querySelector('img')!;
-  const links = [...phone.querySelectorAll('a')];
-  const buttons = links.map((link,i)=>{
-    const button = document.createElement('button');
-    button.className = link.className;
-    button.textContent = link.textContent;
-    button.setAttribute('aria-pressed',String(i===0));
-    button.addEventListener('click',()=>{
-      screen.src = link.href;
-      screen.alt = link.dataset.alt!;
-      for(const option of buttons) option.setAttribute('aria-pressed',String(option===button));
+  import { onPage } from '../on-page';
+  onPage('.phone-shots', phone => {
+    const screen = phone.querySelector('img')!;
+    const links = [...phone.querySelectorAll('a')];
+    const buttons = links.map((link,i)=>{
+      const button = document.createElement('button');
+      button.className = link.className;
+      button.textContent = link.textContent;
+      button.setAttribute('aria-pressed',String(i===0));
+      button.addEventListener('click',()=>{
+        screen.src = link.href;
+        screen.alt = link.dataset.alt!;
+        for(const option of buttons) option.setAttribute('aria-pressed',String(option===button));
+      });
+      link.replaceWith(button);
+      return button;
     });
-    link.replaceWith(button);
-    return button;
   });
 </script>
 <style>

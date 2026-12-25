@@ -12,9 +12,10 @@
 }
 .picks strong,.picks .summary {display:block}
 .picks strong {line-height:1.45; margin-bottom:.08rem; letter-spacing:-.015em}
-.picks .icon { color:var(--muted); transition:transform .25s var(--ease),color .16s }
+.picks .award { margin-top:.15rem }
+.picks a > .icon { color:var(--muted); transition:transform .25s var(--ease),color .16s }
 .picks a:is(:hover,:focus-visible) { background:var(--wash) }
-.picks a:is(:hover,:focus-visible) .icon {color:var(--accent); transform:translateX(2px)}
+.picks a:is(:hover,:focus-visible) > .icon {color:var(--accent); transform:translateX(2px)}
 @media(prefers-reduced-motion:no-preference) {
   .picks a:is(:hover,:focus-visible) img {transform:rotate(-4deg) scale(1.08);box-shadow:0 3px 7px var(--shadow)}
 }

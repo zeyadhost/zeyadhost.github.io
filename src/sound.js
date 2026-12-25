@@ -16,7 +16,7 @@ function save(key, value) {
   try { localStorage.setItem('sound.' + key, value); } catch {}
 }
 
-// Keep playback position local to this tab, including full page navigations.
+// The same detached player survives route swaps. Save its position for hard reloads.
 let index = 0;
 let position = 0;
 let paused = false;
@@ -107,6 +107,11 @@ function cue(name) {
   clip.currentTime = 0;
   clip.play().catch(() => {});
 }
+// A browser that denied autoplay can accept the next real key, click or tap.
+document.addEventListener('keydown', event => {
+  if (needsGesture && event.isTrusted && !event.repeat && !event.metaKey && !event.ctrlKey &&
+      !event.altKey && event.key !== 'Escape' && !event.target.closest('#sound-panel, #audio-toggle')) play();
+});
 document.addEventListener('click', event => {
   if (!event.isTrusted || event.target.closest('video, input, #sound-panel, #audio-toggle')) return;
   if (needsGesture) play();
@@ -126,8 +131,12 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) remember();
   else if (error.hidden && music.paused) play();
 });
-window.addEventListener('pageshow', () => {
-  restore();
-  play();
+window.addEventListener('pageshow', event => {
+  if (event.persisted) {
+    restore();
+    play();
+  }
 });
 toggle.disabled = false;
+restore();
+play();
