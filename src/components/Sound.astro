@@ -1,7 +1,7 @@
 ---
 import Icon from './Icon.astro';
 ---
-<div id="sound-panel" popover="auto" role="group" aria-label="sound settings">
+<div id="sound-panel" transition:persist="player" popover="auto" role="group" aria-label="sound settings">
   <div class="transport">
     <button id="listen" type="button" aria-label="play music">
       <Icon name="play" size={17}/><Icon name="pause" size={17}/>

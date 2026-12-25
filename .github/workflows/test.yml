@@ -26,3 +26,6 @@ jobs:
 
       - name: Widget interactions
         run: node tests/widgets.mjs
+
+      - name: Music continuity
+        run: node tests/navigation.mjs

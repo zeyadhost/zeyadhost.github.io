@@ -14,109 +14,112 @@ const symbols = ['sun', 'moon', 'cloud-sun', 'cloud-moon', 'cloud', 'cloud-fog',
       <span class="visually-hidden">weather from Open-Meteo, CC BY 4.0</span>
     </a>
   </span></span><script>
-  const button = document.querySelector<HTMLButtonElement>('[data-weather]')!;
-  const wrapper = button.parentElement!;
-  const panel = document.getElementById('local-weather')!;
-  const status = panel.querySelector<HTMLElement>('[role=status]')!;
-  const endpoint = 'https://api.open-meteo.com/v1/forecast?latitude=26.16418&longitude=32.72671&current=temperature_2m,weather_code,is_day';
-  let nextCheck = 0;
-  let pending = false;
-  let pinned = false;
-  let timer: number;
+  import { onPage } from '../on-page';
+  onPage<HTMLButtonElement>('[data-weather]', (button, signal) => {
+    const wrapper = button.parentElement!;
+    const panel = document.getElementById('local-weather')!;
+    const status = panel.querySelector<HTMLElement>('[role=status]')!;
+    const endpoint = 'https://api.open-meteo.com/v1/forecast?latitude=26.16418&longitude=32.72671&current=temperature_2m,weather_code,is_day';
+    let nextCheck = 0;
+    let pending = false;
+    let pinned = false;
+    let timer: number;
 
-  // Open-Meteo's WMO codes. Keep the temperature at the reported precision.
-  function describe(code: number, day: number) {
-    const sky = day ? 'sun' : 'moon';
-    if (code === 0) return [sky, 'clear'];
-    if (code === 1 || code === 2) return ['cloud-' + sky, code === 1 ? 'mainly clear' : 'partly cloudy'];
-    if (code === 3) return ['cloud', 'overcast'];
-    if ([45, 48].includes(code)) return ['cloud-fog', 'fog'];
-    if ([51, 53, 55, 56, 57].includes(code)) return ['cloud-drizzle', code >= 56 ? 'freezing drizzle' : 'drizzle'];
-    if ([61, 63, 65, 66, 67].includes(code)) return ['cloud-rain', code >= 66 ? 'freezing rain' : 'rain'];
-    if ([80, 81, 82].includes(code)) return ['cloud-rain', 'showers'];
-    if ([71, 73, 75, 77, 85, 86].includes(code)) return ['cloud-snow', 'snow'];
-    if ([95, 96, 97, 99].includes(code)) return ['cloud-lightning', 'thunderstorm'];
-    throw new Error('Unknown weather code');
-  }
-
-  function position() {
-    if (panel.hidden) return;
-    const rect = button.getBoundingClientRect();
-    const { offsetWidth: w, offsetHeight: h } = panel;
-    const x = rect.left + (rect.width - w) / 2;
-    const y = rect.top >= h + 16 ? rect.top - h - 6 : rect.bottom + 6;
-    panel.style.left = Math.max(10, Math.min(x, document.documentElement.clientWidth - w - 10)) + 'px';
-    panel.style.top = Math.max(10, Math.min(y, innerHeight - h - 10)) + 'px';
-  }
-
-  function render(icon: string, text: string) {
-    for (const el of panel.querySelectorAll<HTMLElement>('[data-symbol]')) el.hidden = el.dataset.symbol !== icon;
-    status.textContent = text;
-    position();
-  }
-
-  async function openWeather() {
-    clearTimeout(timer);
-    button.setAttribute('aria-expanded', 'true');
-    panel.hidden = false;
-    position();
-    if (pending || Date.now() < nextCheck) return;
-    pending = true;
-    render('', 'checking weather…');
-    try {
-      const response = await fetch(endpoint, { referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(6000) });
-      if (!response.ok) throw new Error('Weather unavailable');
-      const { current, current_units } = await response.json();
-      if (!Number.isFinite(current.temperature_2m) || current_units.temperature_2m !== '°C') throw new Error('No temperature');
-      const [icon, condition] = describe(current.weather_code, current.is_day);
-      render(icon, `${current.temperature_2m}°C, ${condition}`);
-      nextCheck = Date.now() + 10 * 60_000;
-    } catch {
-      render('cloud-off', 'weather unavailable');
-    } finally {
-      pending = false;
+    // Open-Meteo's WMO codes. Keep the temperature at the reported precision.
+    function describe(code: number, day: number) {
+      const sky = day ? 'sun' : 'moon';
+      if (code === 0) return [sky, 'clear'];
+      if (code === 1 || code === 2) return ['cloud-' + sky, code === 1 ? 'mainly clear' : 'partly cloudy'];
+      if (code === 3) return ['cloud', 'overcast'];
+      if ([45, 48].includes(code)) return ['cloud-fog', 'fog'];
+      if ([51, 53, 55, 56, 57].includes(code)) return ['cloud-drizzle', code >= 56 ? 'freezing drizzle' : 'drizzle'];
+      if ([61, 63, 65, 66, 67].includes(code)) return ['cloud-rain', code >= 66 ? 'freezing rain' : 'rain'];
+      if ([80, 81, 82].includes(code)) return ['cloud-rain', 'showers'];
+      if ([71, 73, 75, 77, 85, 86].includes(code)) return ['cloud-snow', 'snow'];
+      if ([95, 96, 97, 99].includes(code)) return ['cloud-lightning', 'thunderstorm'];
+      throw new Error('Unknown weather code');
     }
-  }
 
-  function closeWeather() {
-    clearTimeout(timer);
-    pinned = false;
-    panel.hidden = true;
-    button.setAttribute('aria-expanded', 'false');
-  }
+    function position() {
+      if (panel.hidden) return;
+      const rect = button.getBoundingClientRect();
+      const { offsetWidth: w, offsetHeight: h } = panel;
+      const x = rect.left + (rect.width - w) / 2;
+      const y = rect.top >= h + 16 ? rect.top - h - 6 : rect.bottom + 6;
+      panel.style.left = Math.max(10, Math.min(x, document.documentElement.clientWidth - w - 10)) + 'px';
+      panel.style.top = Math.max(10, Math.min(y, innerHeight - h - 10)) + 'px';
+    }
 
-  button.disabled = false;
-  wrapper.addEventListener('pointerenter', event => {
-    if (event.pointerType !== 'mouse') return;
-    clearTimeout(timer);
-    if (panel.hidden) timer = window.setTimeout(openWeather, 180);
+    function render(icon: string, text: string) {
+      for (const el of panel.querySelectorAll<HTMLElement>('[data-symbol]')) el.hidden = el.dataset.symbol !== icon;
+      status.textContent = text;
+      position();
+    }
+
+    async function openWeather() {
+      clearTimeout(timer);
+      button.setAttribute('aria-expanded', 'true');
+      panel.hidden = false;
+      position();
+      if (pending || Date.now() < nextCheck) return;
+      pending = true;
+      render('', 'checking weather…');
+      try {
+        const response = await fetch(endpoint, { referrerPolicy: 'no-referrer', signal: AbortSignal.any([signal, AbortSignal.timeout(6000)]) });
+        if (!response.ok) throw new Error('Weather unavailable');
+        const { current, current_units } = await response.json();
+        if (!Number.isFinite(current.temperature_2m) || current_units.temperature_2m !== '°C') throw new Error('No temperature');
+        const [icon, condition] = describe(current.weather_code, current.is_day);
+        render(icon, `${current.temperature_2m}°C, ${condition}`);
+        nextCheck = Date.now() + 10 * 60_000;
+      } catch {
+        render('cloud-off', 'weather unavailable');
+      } finally {
+        pending = false;
+      }
+    }
+
+    function closeWeather() {
+      clearTimeout(timer);
+      pinned = false;
+      panel.hidden = true;
+      button.setAttribute('aria-expanded', 'false');
+    }
+
+    button.disabled = false;
+    wrapper.addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'mouse') return;
+      clearTimeout(timer);
+      if (panel.hidden) timer = window.setTimeout(openWeather, 180);
+    });
+    wrapper.addEventListener('pointerleave', event => {
+      if (event.pointerType !== 'mouse') return;
+      clearTimeout(timer);
+      if (!pinned && !wrapper.matches(':focus-within')) timer = window.setTimeout(closeWeather, 180);
+    });
+    button.addEventListener('focus', () => {
+      if (button.matches(':focus-visible')) openWeather();
+    });
+    button.addEventListener('click', () => {
+      if (pinned) return closeWeather();
+      pinned = true;
+      openWeather();
+    });
+    wrapper.addEventListener('focusout', event => {
+      if (!wrapper.contains(event.relatedTarget as Node)) closeWeather();
+    });
+    document.addEventListener('pointerdown', event => {
+      if (!wrapper.contains(event.target as Node)) closeWeather();
+    }, { signal });
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape') return;
+      if (panel.contains(document.activeElement)) button.focus();
+      closeWeather();
+    }, { signal });
+    window.addEventListener('scroll', position, { passive: true, signal });
+    window.addEventListener('resize', position, { signal });
+    signal.addEventListener('abort', closeWeather);
   });
-  wrapper.addEventListener('pointerleave', event => {
-    if (event.pointerType !== 'mouse') return;
-    clearTimeout(timer);
-    if (!pinned && !wrapper.matches(':focus-within')) timer = window.setTimeout(closeWeather, 180);
-  });
-  button.addEventListener('focus', () => {
-    if (button.matches(':focus-visible')) openWeather();
-  });
-  button.addEventListener('click', () => {
-    if (pinned) return closeWeather();
-    pinned = true;
-    openWeather();
-  });
-  wrapper.addEventListener('focusout', event => {
-    if (!wrapper.contains(event.relatedTarget as Node)) closeWeather();
-  });
-  document.addEventListener('pointerdown', event => {
-    if (!wrapper.contains(event.target as Node)) closeWeather();
-  });
-  document.addEventListener('keydown', event => {
-    if (event.key !== 'Escape') return;
-    if (panel.contains(document.activeElement)) button.focus();
-    closeWeather();
-  });
-  window.addEventListener('scroll', position, { passive: true });
-  window.addEventListener('resize', position);
 </script>
 <style>
   .weather { display:inline-flex; vertical-align:baseline }

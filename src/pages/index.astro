@@ -31,7 +31,11 @@ const picks = [
         return <li>
           <a href={'/p/' + slug + '/'}>
             <img width="216" height="150" src={'/work/' + slug + '.webp'} alt={slug === 'cupertab' ? 'the iOS 4 voice memos microphone' : p.images[0].alt}/>
-            <span><strong>{p.name}</strong><span class="summary">{line}</span></span>
+            <span>
+              <strong>{p.name}</strong>
+              <span class="summary">{line}</span>
+              {p.award && <span class="award"><Icon name="trophy" size={14}/>{p.award.name}</span>}
+            </span>
             <Icon name="arrow-right" size={17}/>
           </a>
         </li>;

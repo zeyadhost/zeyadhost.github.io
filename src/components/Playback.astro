@@ -18,33 +18,35 @@ const moments = [
   </div>
 </div>
 <script>
-  const player = document.querySelector<HTMLElement>('.playback')!;
-  const film = player.querySelector('video')!;
-  const cues = player.querySelectorAll('button');
-  const text = player.querySelector('figcaption')!;
-  const description = text.textContent;
-  player.querySelector<HTMLElement>('.stops')!.hidden = false;
-  text.setAttribute('aria-live','polite');
-  let selected: HTMLButtonElement | undefined;
-  function describe(moment?: HTMLButtonElement) {
-    selected = moment;
-    cues.forEach(ctl=>ctl.setAttribute('aria-pressed',String(ctl===moment)));
-    text.textContent = moment?.dataset.text ?? description;
-  }
-  // Seek to the middle of an actual captured frame. A cold player loads on the first pause.
-  function seek(){
-    if(selected) film.currentTime = (Number(selected.dataset.frame)+.5)/18;
-  }
-  film.addEventListener('loadedmetadata',seek);
-  cues.forEach(cue=>cue.addEventListener('click',()=>{
-    film.pause();
-    describe(cue);
-    if(film.readyState) seek();
-    else film.load();
-  }));
-  film.addEventListener('play',()=>describe());
-  film.addEventListener('seeked',()=>{
-    if(selected && Math.floor(film.currentTime*18)!==Number(selected.dataset.frame)) describe();
+  import { onPage } from '../on-page';
+  onPage('.playback', player => {
+    const film = player.querySelector('video')!;
+    const cues = player.querySelectorAll('button');
+    const text = player.querySelector('figcaption')!;
+    const description = text.textContent;
+    player.querySelector<HTMLElement>('.stops')!.hidden = false;
+    text.setAttribute('aria-live','polite');
+    let selected: HTMLButtonElement | undefined;
+    function describe(moment?: HTMLButtonElement) {
+      selected = moment;
+      cues.forEach(ctl=>ctl.setAttribute('aria-pressed',String(ctl===moment)));
+      text.textContent = moment?.dataset.text ?? description;
+    }
+    // Seek to the middle of an actual captured frame. A cold player loads on the first pause.
+    function seek(){
+      if(selected) film.currentTime = (Number(selected.dataset.frame)+.5)/18;
+    }
+    film.addEventListener('loadedmetadata',seek);
+    cues.forEach(cue=>cue.addEventListener('click',()=>{
+      film.pause();
+      describe(cue);
+      if(film.readyState) seek();
+      else film.load();
+    }));
+    film.addEventListener('play',()=>describe());
+    film.addEventListener('seeked',()=>{
+      if(selected && Math.floor(film.currentTime*18)!==Number(selected.dataset.frame)) describe();
+    });
   });
 </script>
 <style>

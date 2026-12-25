@@ -23,8 +23,8 @@ const {collection = false} = Astro.props;
   </div>
 }
 <script>
-  const button = document.querySelector<HTMLButtonElement>('.stamp button');
-  if (button) {
+  import { onPage } from '../on-page';
+  onPage<HTMLButtonElement>('.stamp button', button => {
     button.disabled = false;
     const stamps = [...button.querySelectorAll('img')];
     let index = 0;
@@ -43,7 +43,7 @@ const {collection = false} = Astro.props;
         stamp.style.setProperty('--order', String((i - index + stamps.length) % stamps.length));
         stamp.setAttribute('aria-hidden', String(i !== index));
       });
-      button!.nextElementSibling!.textContent = stamps[index].alt;
+      button.nextElementSibling!.textContent = stamps[index].alt;
       if (reduce.matches) return;
 
       // Turn the leading stamp edge-on before slipping it behind the next one.
@@ -62,7 +62,7 @@ const {collection = false} = Astro.props;
       };
     }
     button.addEventListener('click', advance);
-  }
+  });
 </script>
 <style>
   .stamp { float: right; margin: -.25rem .55rem .5rem 2rem; }

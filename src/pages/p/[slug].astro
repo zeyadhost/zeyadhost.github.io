@@ -31,7 +31,11 @@ const prev=work[index-1], next=work[index+1];
     <a class="return" href="/projects/"><Icon name="arrow-left" size={15}/> all projects</a>
     <header>
       <h1>{p.name}</h1>
-      <div class="meta"><time datetime={p.date}>{p.date}</time><span>{p.status}</span></div>
+      <div class="meta">
+        <time datetime={p.date}>{p.date}</time>
+        <span>{p.status}</span>
+        {p.award && <a class="award" href={p.award.href}><Icon name="trophy" size={15}/>{p.award.name}</a>}
+      </div>
       <p class="lede">{p.line}</p>
       <div class="actions">
         {p.links.map(({label,href})=>
