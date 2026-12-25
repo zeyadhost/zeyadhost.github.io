@@ -89,12 +89,14 @@ button:not(:disabled):hover, a:hover { color:var(--accent) }
 .tools { --size:2rem; margin-right:-.45rem; flex-shrink:0; isolation:isolate }
 .tools > * { display:grid; place-items:center; border-radius:50%; min-width:var(--size); min-height:var(--size); position:relative; color:var(--muted) }
 .tools > :hover { color:var(--ink) }
+#audio-toggle[data-playing] { color:var(--accent) }
 .tools > :hover::before { inset:0; margin:auto; position:absolute; content:""; width:1.75rem; height:1.75rem; border-radius:50%; background:var(--wash); z-index:-1 }
 .tools > :focus-visible { outline-offset:1px }
-@media (scripting:none) { .tools [data-theme-toggle] { display:none } }
-@media(pointer:coarse) and (min-width:25rem) { .tools { --size:2.5rem } }
+@media (scripting:none) { .tools button { display:none } }
+@media(pointer:coarse) and (min-width:25rem) { .tools { --size:min(9vw,2.5rem) } }
 @media(max-width:24.99rem) { .tools { --size:1.875rem } }
-@media(max-width:21rem) { .tools { --size:1.75rem } }
+@media(max-width:22rem) { .tools { --size:1.75rem } }
+@media(max-width:21rem) { .mast { margin-inline:min(0px,50vw - 10.4rem) } }
 [data-theme="dark"] [data-theme-toggle] svg:first-child, :root:not([data-theme="dark"]) [data-theme-toggle] svg:last-child { display:none }
 .prose { overflow-wrap:anywhere }
 .text-button,.actions a,.meta a {
@@ -181,7 +183,7 @@ a.inline-link::before,.destination i {
 /* Match the destination in every context, including project actions and archive rows. */
 a[href^="https://kernelui.pages.dev/"] { --image:url('/marks/kui.svg?v=2'); --icon:none }
 a[href="/p/picogb/"], a[href="https://sprig.hackclub.com"], a[href^="https://sprig.hackclub.com/"] { --image:url('/marks/sprig.png'); --icon:none }
-a[href^="https://zeyad.is-a.dev/"] { --image:url('/favicon.ico?v=6'); --icon:none }
+a[href^="https://zeyad.is-a.dev/"] { --image:url('/favicon.svg?v=7'); --icon:none }
 a[href^="https://github.com/"] { --icon:url('simple-icons/icons/github.svg') }
 a[href^="https://colab.research.google.com/"] { --icon:url('simple-icons/icons/googlecolab.svg'); --icon-color:var(--colab) }
 a[href^="https://lapse.hackclub.com/"] { --icon:url('simple-icons/icons/hackclub.svg') }

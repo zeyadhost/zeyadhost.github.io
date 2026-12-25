@@ -4,6 +4,7 @@ import sans from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2
 import { SITE_URL, AUTHOR, HOME_TITLE, HOME_DESCRIPTION, HOME_EMBED, SAME_AS } from '../content.mjs';
 import { shareImage } from '../share.mjs';
 import Icon from './Icon.astro';
+import Sound from './Sound.astro';
 import '../styles/base.css';
 
 const { title = HOME_TITLE, description = HOME_DESCRIPTION, image = 'home', type = 'website', noindex = false } = Astro.props;
@@ -21,7 +22,7 @@ const active = path.startsWith('/p/') ? '/projects/' : path.startsWith('/blog/')
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
   <title>{title}</title>
   <meta name="description" content={description}/>
-  <meta name="theme-color" content="#fcfbf8"/>
+  <meta name="theme-color" content={home ? '#000000' : '#fcfbf8'}/>
   {noindex ? <meta name="robots" content="noindex"/> : <link rel="canonical" href={SITE_URL+path}/>}
   <meta property="og:type" content={type}/>
   <meta property="og:site_name" content="zeyad"/>
@@ -39,8 +40,8 @@ const active = path.startsWith('/p/') ? '/projects/' : path.startsWith('/blog/')
   <meta name="twitter:image:alt" content={alt}/>
   {home && <script type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@type':'Person',name:AUTHOR,url:SITE_URL+'/',sameAs:SAME_AS})}/>}
   {home && <script id="discord:component-embed" type="application/json" set:html={JSON.stringify(HOME_EMBED)}/>}
-  <link rel="icon" href="/favicon.ico?v=6" sizes="16x16 32x32 48x48 64x64"/>
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=6" sizes="180x180"/>
+  <link rel="icon" href="/favicon.svg?v=7" type="image/svg+xml" sizes="any"/>
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=7" sizes="180x180"/>
   <link rel="alternate" href="/feed.xml" title="zeyad" type="application/rss+xml"/>
   <link rel="preload" href={sans} as="font" type="font/woff2" crossorigin/>
   <link rel="preload" href={serif} as="font" type="font/woff2" crossorigin/>
@@ -68,11 +69,15 @@ const active = path.startsWith('/p/') ? '/projects/' : path.startsWith('/blog/')
       <a href={SAME_AS[0]} aria-label="github"><Icon name="github" size={16}/></a>
       <a href={SAME_AS[1]} aria-label="x (twitter)"><Icon name="x-logo" size={14}/></a>
       <a href="/email/" aria-label="email"><Icon name="mail" size={17}/></a>
+      <button id="audio-toggle" popovertarget="sound-panel" disabled aria-label="sound settings" title="sound settings">
+        <Icon name="audio-lines" size={17}/>
+      </button>
       <button data-theme-toggle disabled aria-label="dark mode">
         <Icon name="moon" size={17}/><Icon name="sun" size={18}/>
       </button>
     </div>
   </header>
+  <Sound/>
   <main id="content" tabindex="-1"><slot /></main>
   <div class="destination" data-host={new URL(SITE_URL).hostname} aria-hidden="true" hidden></div>
   <script is:inline>

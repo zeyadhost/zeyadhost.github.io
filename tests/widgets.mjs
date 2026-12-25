@@ -19,7 +19,8 @@ try {
   }, selector);
   const key = async (key, code=key) => {
     for (const type of ['keyDown','keyUp']) {
-      await tab.call('Input.dispatchKeyEvent', { type, key, code, windowsVirtualKeyCode: { Escape:27, ArrowDown:40, ArrowLeft:37, ArrowRight:39, w:87 }[key] });
+      const text = key === 'Enter' && type === 'keyDown' ? '\r' : undefined;
+      await tab.call('Input.dispatchKeyEvent', { type, key, code, text, windowsVirtualKeyCode: { Enter:13, Escape:27, ArrowDown:40, ArrowLeft:37, ArrowRight:39, w:87 }[key] });
     }
   };
 
@@ -33,6 +34,51 @@ try {
     document.querySelector('[data-weather]:not(:disabled)')?.textContent.trim(),
   ]), [3, false, 'qena, egypt']);
   assert.equal(await tab.evaluate(() => document.title), 'zeyad');
+  // Only advertise the adaptive SVG. Chromium prefers a listed ICO over it.
+  const icons = await tab.evaluate(async () => {
+    const links = document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]');
+    const urls = [...links].map(link => link.href);
+    for (const url of [...urls, '/favicon.ico']) {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+    }
+    return urls.map(url => new URL(url).pathname);
+  });
+  assert.deepEqual(icons, ['/favicon.svg', '/apple-touch-icon.png']);
+  // The music controls should be operable without a mouse.
+  await activate('#audio-toggle');
+  assert.equal(await tab.evaluate(() => document.querySelector('#sound-panel').matches(':popover-open')), true);
+  const press = async selector => {
+    await tab.evaluate(sel => document.querySelector(sel).focus(), selector);
+    await key('Enter');
+  };
+  const waitFor = selector => tab.evaluate(async sel => {
+    for (let i = 0; i < 100; i++) {
+      if (document.querySelector(sel)) return true;
+      await new Promise(resolve => setTimeout(resolve, 40));
+    }
+    return false;
+  }, selector);
+  // A failed request must leave Play ready to retry in one press.
+  const setOffline = offline => tab.call('Network.emulateNetworkConditions', {
+    offline, latency: 0, downloadThroughput: -1, uploadThroughput: -1,
+  });
+  await tab.call('Network.enable');
+  await setOffline(true);
+  await press('#skip-track');
+  assert.equal(await tab.evaluate(() => document.querySelector('[data-track]:not([hidden])').textContent), 'busted jazz');
+  assert.ok(await waitFor('#sound-panel [role=status]:not([hidden])'), 'missing audio error');
+  assert.equal(await tab.evaluate(() => document.querySelector('#listen').getAttribute('aria-label')), 'play music');
+  await setOffline(false);
+  await press('#listen');
+  assert.ok(await waitFor('#listen[data-playing]'), 'could not retry playback');
+  await press('#listen');
+  assert.equal(await tab.evaluate(() => localStorage['sound.paused']), 'true');
+  await activate('.effects');
+  assert.equal(await tab.evaluate(() => document.querySelector('.effects').getAttribute('aria-checked')), 'false');
+  await key('Escape');
+  assert.equal(await tab.evaluate(() => document.querySelector('#sound-panel').matches(':popover-open')), false);
   // Check painted content against its clipping ancestors, including the body.
   async function checkEdges(selector, padding = 0) {
     const clipped = await tab.evaluate((selector, padding) => {
@@ -78,6 +124,7 @@ try {
   assert.deepEqual(await navPositions(), homePositions, 'writing should not shift the navigation');
   await tab.go(site.url + '/projects/');
   assert.deepEqual(await navPositions(), homePositions, 'projects should not shift the navigation');
+  assert.equal(await tab.evaluate(() => document.querySelector('.find input').disabled), false);
   await activate('.find input');
   await checkEdges('.find', 4);
   const search = query => tab.evaluate(value => {
@@ -182,11 +229,11 @@ try {
   ]) {
     await tab.go(site.url + route);
     assert.ok(await tab.evaluate(sel => document.querySelector(sel)?.getBoundingClientRect().height, selector), route);
-    assert.equal(await tab.evaluate(() => [...document.querySelectorAll('.find, [data-theme-toggle]')]
+    assert.equal(await tab.evaluate(() => [...document.querySelectorAll('.find, [data-theme-toggle], #audio-toggle')]
       .some(control => control.getClientRects().length > 0)), false, 'script-only controls should be hidden');
   }
   await tab.close();
-  console.log('ok — skip link, contact controls, stamps, navigation spacing, search, certificates, baseline, lightbox, kui recording, cupertab, email, 404, no-JS navigation');
+  console.log('ok — skip link, contact controls, music retry, effects, stamps, navigation spacing, search, certificates, baseline, lightbox, kui recording, cupertab, email, 404, no-JS navigation');
 } finally {
   await browser.close();
   site.close();

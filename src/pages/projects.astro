@@ -41,7 +41,7 @@ const resources = [
   </div>
 </Layout>
 <script>
-  const input = document.querySelector('input')!;
+  const input = document.querySelector<HTMLInputElement>('.find input')!;
   const groups = [...document.querySelectorAll<HTMLElement>('.archive')];
   const empty = document.querySelector<HTMLElement>('.empty')!;
   function filter() {

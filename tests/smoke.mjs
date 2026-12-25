@@ -78,12 +78,20 @@ async function check(view, path) {
     scrollTo({ top: 0, behavior: 'instant' });
     const out = { errors: [], links: [] };
     if (location.pathname === '/') {
+      const discord = document.getElementById('discord:component-embed');
+      const embed = JSON.parse(discord?.textContent || '{}').component;
+      const gallery = embed?.components?.[0];
+      const item = gallery?.items?.[0];
+      if (embed?.type !== 17 || embed.accent_color !== 0 || embed.components?.length !== 1 ||
+          gallery?.type !== 12 || gallery.items?.length !== 1 || !item?.description ||
+          item.media?.url !== 'https://zeyad.is-a.dev/hands.gif') out.errors.push('wrong Discord preview');
+      if (discord && new TextEncoder().encode(discord.textContent).length > 3000) out.errors.push('oversized Discord preview');
       const hints = [...document.querySelectorAll('link[rel~=preload]')];
       if (!hints.length || hints.some(hint => hint.as !== 'font' || !hint.href)) out.errors.push('expected font preloads only');
       if (document.querySelector('audio, video')) out.errors.push('unexpected audio or video on home');
       for (const entry of performance.getEntriesByType('resource')) {
         const path = new URL(entry.name).pathname;
-        if (/^\/radio\/|\.(?:mp3|webm|mp4)$/i.test(path)) out.errors.push('unexpected media request: ' + path);
+        if (/^\/radio\/|\.(?:mp3|wav|gif|webm|mp4)$/i.test(path)) out.errors.push('unexpected media request: ' + path);
       }
     }
     if (/\bnoindex\b/i.test(document.querySelector('meta[name="robots"]')?.content)) out.errors.push('unexpected noindex');
@@ -212,6 +220,9 @@ try {
     const res = await fetch(`${site.url}/${file}`);
     if (res.status !== 200) fail(file, `answers ${res.status}`);
   }
+  const animation = await fetch(site.url + '/hands.gif');
+  if (!animation.ok || animation.headers.get('content-type') !== 'image/gif' ||
+      !Buffer.from(await animation.arrayBuffer()).includes('NETSCAPE2.0')) fail('/', 'missing looping Discord GIF');
   const sitemap = await (await fetch(`${site.url}/sitemap.xml`)).text();
   for (const path of paths) if (!sitemap.includes(`<loc>https://zeyad.is-a.dev${path}</loc>`)) fail('sitemap.xml', `missing ${path}`);
   const home = await (await fetch(`${site.url}/`)).text();

@@ -1,6 +1,5 @@
 // Keep the established content format, image sizing and post parser.
 import {readFileSync, readdirSync} from 'node:fs';
-import {shareImage} from './share.mjs';
 import {join} from 'node:path';
 
 const ROOT = process.cwd();
@@ -9,23 +8,18 @@ const SITE_NAME = 'zeyad';
 const AUTHOR = 'Zeyad Bekhet';
 const HOME_TITLE = 'zeyad';
 const HOME_DESCRIPTION = 'I’m Zeyad Bekhet, the developer behind kui, an experimental operating system written in Rust. I also design circuit boards and test emulators in Qena, Egypt.';
-const HOME_IMAGE = `${SITE_URL}/media/share/home.jpg?v=6`;
-const HOME_IMAGE_ALT = shareImage().alt;
 const SAME_AS = ['https://github.com/zeyadhost', 'https://x.com/zeyadhost'];
 const HOME_EMBED = {
   component: {
     type: 17,
-    accent_color: 0xc83e26,
-    components: [
-      { type: 12, items: [{ media: { url: HOME_IMAGE }, description: HOME_IMAGE_ALT }] },
-      {
-        type: 1,
-        components: [
-          { type: 2, style: 5, label: 'github', url: SAME_AS[0] },
-          { type: 2, style: 5, label: 'email', url: `${SITE_URL}/email/` },
-        ],
-      },
-    ],
+    accent_color: 0x000000,
+    components: [{
+      type: 12,
+      items: [{
+        media: { url: `${SITE_URL}/hands.gif` },
+        description: 'Two white hands reach toward each other against a black background.',
+      }],
+    }],
   },
 };
 const { work, more } = JSON.parse(readFileSync(join(ROOT, 'projects.json'), 'utf8'));
@@ -207,5 +201,5 @@ ${urls.map(([path, date]) => `  <url><loc>${SITE_URL}/${path}</loc>${date ? `<la
 };
 
 export const size = src => sizeOf(join(ROOT, src));
-export { AUTHOR, HOME_TITLE, HOME_DESCRIPTION, HOME_IMAGE_ALT, HOME_EMBED, SAME_AS,
+export { AUTHOR, HOME_TITLE, HOME_DESCRIPTION, HOME_EMBED, SAME_AS,
   work, more, bySlug, posts, markdown, feed, sitemap };
