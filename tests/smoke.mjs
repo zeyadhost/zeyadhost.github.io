@@ -3,13 +3,14 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { launch, serve } from '../tools/chrome.mjs';
+import { shareImage } from '../src/share.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 // Run against the same self-contained Astro output uploaded by Pages.
 const DIST = join(ROOT, 'dist');
 const { work } = JSON.parse(readFileSync(join(ROOT, 'projects.json'), 'utf8'));
 const posts = readdirSync(join(DIST, 'blog'), { withFileTypes: true }).filter(d => d.isDirectory()).map(d => `/blog/${d.name}/`);
-const paths = ['/', '/blog/', ...posts, ...work.map(p => `/p/${p.slug}/`)];
+const paths = ['/', '/projects/', '/blog/', ...posts, ...work.map(p => `/p/${p.slug}/`)];
 const views = [
   { name: '360', width: 360, height: 780, mobile: true },
   { name: '1280', width: 1280, height: 800, mobile: false },
@@ -26,6 +27,7 @@ const required = [
   ['meta[property="og:description"]', 'content'],
   ['meta[property="og:url"]', 'content'],
   ['meta[property="og:image"]', 'content'],
+  ['meta[property="og:image:alt"]', 'content'],
   ['meta[name="twitter:card"]', 'content'],
 ];
 
@@ -61,8 +63,12 @@ async function check(view, path) {
   });
 
   await tab.go(site.url + path);
-  const report = await tab.evaluate(async (required, mobile) => {
+  const report = await tab.evaluate(async (required, mobile, share) => {
     await document.fonts.ready;
+    // Reveal lazy images inside native disclosures before waiting for them.
+    for (const details of document.querySelectorAll('details:not([open])')) {
+      details.querySelector('summary')?.click();
+    }
     for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight / 2) {
       scrollTo({ top: y, behavior: 'instant' });
       await new Promise(r => setTimeout(r, 30));
@@ -72,13 +78,23 @@ async function check(view, path) {
     scrollTo({ top: 0, behavior: 'instant' });
     const out = { errors: [], links: [] };
     if (location.pathname === '/') {
-      const expected = innerWidth <= 752 ? '/rooftop-mobile.webp' : '/rooftop.webp';
-      const hint = document.querySelector('link[rel=preload][as=image]');
-      if (hint?.getAttribute('href') !== expected || hint.fetchPriority !== 'high') out.errors.push('wrong skyline preload');
-      const paths = performance.getEntriesByType('resource').map(entry => new URL(entry.name).pathname);
-      const skies = paths.filter(path => /^\/(rooftop|midnight)(-mobile)?\.webp$/.test(path));
-      if (skies.length !== 1 || skies[0] !== expected) out.errors.push('unexpected skylines: ' + skies.join(', '));
-      if (paths.includes('/media/p/kui/horse.png')) out.errors.push('hidden video fetched its poster');
+      const hints = [...document.querySelectorAll('link[rel~=preload]')];
+      if (!hints.length || hints.some(hint => hint.as !== 'font' || !hint.href)) out.errors.push('expected font preloads only');
+      if (document.querySelector('audio, video')) out.errors.push('unexpected audio or video on home');
+      for (const entry of performance.getEntriesByType('resource')) {
+        const path = new URL(entry.name).pathname;
+        if (/^\/radio\/|\.(?:mp3|webm|mp4)$/i.test(path)) out.errors.push('unexpected media request: ' + path);
+      }
+    }
+    if (/\bnoindex\b/i.test(document.querySelector('meta[name="robots"]')?.content)) out.errors.push('unexpected noindex');
+    const current = document.querySelector('.mast a[aria-current] span');
+    if (!current) out.errors.push('missing active navigation label');
+    else {
+      const range = document.createRange();
+      range.selectNodeContents(current);
+      const label = range.getBoundingClientRect().width;
+      const line = parseFloat(getComputedStyle(current, '::after').width);
+      if (!(Math.abs(label - line) < 1)) out.errors.push('active underline does not fit the text');
     }
     if (!document.title.trim()) out.errors.push('empty <title>');
     for (const [selector, attr] of required) if (!document.querySelector(selector)?.getAttribute(attr)) out.errors.push(`missing ${selector}`);
@@ -109,7 +125,9 @@ async function check(view, path) {
       for (const el of document.querySelectorAll('a[href], [tabindex="0"]')) {
         if (el.closest('.prose p, .prose li, .prose figcaption, .note, .lede')) continue;
         const r = el.getBoundingClientRect();
-        if (r.width && (r.height < 44 || r.width < 44)) out.errors.push(`tap target ${Math.round(r.width)}x${Math.round(r.height)}: ${el.textContent.trim().slice(0, 40)}`);
+        // The compact social controls have a 28px minimum even on narrow screens.
+        const minimum = el.closest('.tools') ? 28 : 44;
+        if (r.width && (r.height < minimum || r.width < minimum)) out.errors.push(`tap target ${Math.round(r.width)}x${Math.round(r.height)}: ${el.textContent.trim().slice(0, 40)}`);
       }
     }
     const ld = document.querySelector('script[type="application/ld+json"]');
@@ -120,6 +138,8 @@ async function check(view, path) {
     } else if (location.pathname === '/') out.errors.push('home has no json-ld');
     const og = document.querySelector('meta[property="og:image"]')?.content;
     if (og) {
+      if (new URL(og).pathname !== `/media/share/${share.file}.jpg`) out.errors.push(`incorrect og:image: ${og}`);
+      if (document.querySelector('meta[property="og:image:alt"]')?.content !== share.alt) out.errors.push('incorrect og:image:alt');
       const local = new URL(new URL(og).pathname, location.origin).href;
       const size = await new Promise(resolve => {
         const img = new Image();
@@ -132,7 +152,7 @@ async function check(view, path) {
     for (const a of document.querySelectorAll('a[href]')) out.links.push(a.href);
     out.cls = window.__cls;
     return out;
-  }, required, view.mobile);
+  }, required, view.mobile, shareImage(path.split('/')[2]));
 
   for (const e of [...report.errors, ...problems]) fail(where, e);
   if (report.cls > 0.02) fail(where, `layout shift ${report.cls.toFixed(3)}`);
@@ -154,23 +174,34 @@ async function check(view, path) {
 }
 
 try {
+  // Check the output too, so unused assets cannot sneak back into the Pages upload.
+  for (const file of readdirSync(DIST, { recursive: true })) {
+    if (/(?:^|\/)(?:(?:rooftop|midnight)(?:-mobile)?|desk|nile)\.webp$|^radio\//.test(file)) fail(file, 'retired artwork or radio asset');
+  }
   for (const view of views) for (const path of paths) await check(view, path);
-  // A stored pause setting adds data-motion to <html> as well as the toggle.
-  // Check a second route after saving, then restore the default for later checks.
-  const motionTab = await browser.tab();
-  await motionTab.call('Page.enable');
-  await motionTab.go(site.url + '/');
-  await motionTab.evaluate(() => document.querySelector('button[data-motion]').click());
-  await motionTab.go(site.url + '/p/kui/');
-  const restored = await motionTab.evaluate(() => {
-    const button = document.querySelector('button[data-motion]');
-    const ok = document.documentElement.dataset.motion === 'still' &&
-      button?.textContent === 'resume motion' && document.querySelector('main h1')?.textContent === 'kui';
-    localStorage.removeItem('motion');
-    return ok;
-  });
-  if (!restored) fail('pause motion', 'did not preserve both the setting and the project page after navigation');
-  await motionTab.close();
+  const themeTab = await browser.tab();
+  await themeTab.call('Page.enable');
+  await themeTab.call('Emulation.setEmulatedMedia', { features: [
+    { name: 'prefers-color-scheme', value: 'light' },
+    { name: 'prefers-reduced-motion', value: 'reduce' },
+  ] });
+  await themeTab.go(site.url + '/');
+  const moving = await themeTab.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior === 'smooth' ||
+    document.getAnimations().some(animation => animation.playState === 'running' && animation.effect.getComputedTiming().activeDuration > 1));
+  if (moving) fail('/', 'page still animates with prefers-reduced-motion');
+  const toggle = () => {
+    document.querySelector('button[data-theme-toggle]')?.click();
+    const theme = document.documentElement.dataset.theme;
+    return theme === localStorage.getItem('theme') && theme;
+  };
+  if (await themeTab.evaluate(toggle) !== 'dark') fail('/', 'theme switch did not apply and save dark mode');
+  await themeTab.go(site.url + '/p/kui/');
+  const restored = await themeTab.evaluate(() => document.documentElement.dataset.theme === 'dark' &&
+    document.querySelector('main h1')?.textContent.trim() === 'kui');
+  if (!restored) fail('/p/kui/', 'did not preserve dark mode and project heading after navigation');
+  if (await themeTab.evaluate(toggle) !== 'light') fail('/p/kui/', 'theme switch did not apply and save light mode');
+  await themeTab.evaluate(() => localStorage.removeItem('theme'));
+  await themeTab.close();
 
   const missing = await fetch(`${site.url}/no-such-page/`);
   if (missing.status !== 404 || !(await missing.text()).includes('This page does')) fail('/no-such-page/', 'does not answer with the 404 page');
@@ -181,22 +212,27 @@ try {
   const sitemap = await (await fetch(`${site.url}/sitemap.xml`)).text();
   for (const path of paths) if (!sitemap.includes(`<loc>https://zeyad.is-a.dev${path}</loc>`)) fail('sitemap.xml', `missing ${path}`);
   const home = await (await fetch(`${site.url}/`)).text();
+  if (!home.includes('href="/projects/"')) fail('/', 'no link to projects');
+  const about = await (await fetch(site.url + '/about/')).text();
+  if (!about.includes('url=/#about') || !home.includes('id="about"') || !home.includes('certificates')) {
+    fail('/about/', 'about and credentials should resolve on the homepage');
+  }
+  const projects = await (await fetch(`${site.url}/projects/`)).text();
   // Keep the published URLs covered even if a future edit drops an entry from projects.json.
   const originalProjects = ['cupertab', 'portal2-reconstruction', 'picogb', 'plistcheck', 'verispeed', 'strata', 'microcodex-windows', 'ios4-uikit', 'latitude-metal'];
   for (const slug of originalProjects) {
     if (!paths.includes(`/p/${slug}/`)) fail('projects.json', `missing published project ${slug}`);
   }
   for (const { slug } of work) {
-    if (!home.includes(`href="/p/${slug}/"`)) fail('/', `no path to ${slug}`);
+    if (!projects.includes(`href="/p/${slug}/"`)) fail('/projects/', `no path to ${slug}`);
     const detail = await (await fetch(`${site.url}/p/${slug}/`)).text();
-    if (!detail.includes(`/media/share/${slug}.jpg`)) fail(slug, 'no project share image');
     if (detail.includes('class="draft"')) fail(slug, 'contains an unapproved draft');
   }
   const rss = await (await fetch(`${site.url}/feed.xml`)).text();
   for (const slug of ['rebuilding-portal-2', 'vibecoding-a-gameboy-emulator']) {
     if (!posts.includes(`/blog/${slug}/`) || !rss.includes(`<guid>https://zeyad.is-a.dev/blog/${slug}/</guid>`)) fail('feed.xml', `missing post or changed guid for ${slug}`);
   }
-  if (!home.includes('href="https://zeyad.is-a.dev/plistcheck/"')) fail('/', 'no direct link to the independently deployed checker');
+  if (!projects.includes('href="https://zeyad.is-a.dev/plistcheck/"')) fail('/projects/', 'no direct link to the independently deployed checker');
   const email = await (await fetch(`${site.url}/email/`)).text();
   if (!email.includes('href="mailto:') || !email.includes('name="robots" content="noindex"')) fail('/email/', 'missing email link or noindex');
   const first = [home, ...[...home.matchAll(/<(?:link rel="stylesheet"|link rel="preload"|script)[^>]*(?:href|src)="([^"]+)"/g)].map(m => readFileSync(join(DIST, m[1])))];

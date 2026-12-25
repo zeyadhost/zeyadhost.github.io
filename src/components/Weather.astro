@@ -1,0 +1,137 @@
+---
+import Icon from './Icon.astro';
+
+const symbols = ['sun', 'moon', 'cloud-sun', 'cloud-moon', 'cloud', 'cloud-fog', 'cloud-drizzle',
+  'cloud-rain', 'cloud-snow', 'cloud-lightning', 'cloud-off'];
+---
+<span class="weather"><button class="inline-link" type="button" data-weather disabled aria-expanded="false"
+  aria-label="egypt, weather in cairo" aria-controls="cairo-weather"><img src="/eg.svg" width="18" height="14"
+  alt="egyptian flag" aria-hidden="true"/>egypt</button><span id="cairo-weather" role="group" aria-label="weather in cairo" hidden>
+    <a class="conditions" href="https://open-meteo.com/en/licence" title="weather from Open-Meteo, CC BY 4.0">
+      {symbols.map(name => <span data-symbol={name} hidden><Icon name={name} size={17}/></span>)}
+      <strong>cairo</strong>
+      <span role="status" aria-atomic="true">checking weather…</span>
+      <span class="visually-hidden">weather from Open-Meteo, CC BY 4.0</span>
+    </a>
+  </span></span><script>
+  const button = document.querySelector<HTMLButtonElement>('[data-weather]')!;
+  const wrapper = button.parentElement!;
+  const panel = document.getElementById('cairo-weather')!;
+  const status = panel.querySelector<HTMLElement>('[role=status]')!;
+  const endpoint = 'https://api.open-meteo.com/v1/forecast?latitude=30.0444&longitude=31.2357&current=temperature_2m,weather_code,is_day';
+  let nextCheck = 0;
+  let pending = false;
+  let pinned = false;
+  let timer: number;
+
+  // Open-Meteo's WMO codes. Keep the temperature at the reported precision.
+  function describe(code: number, day: number) {
+    const sky = day ? 'sun' : 'moon';
+    if (code === 0) return [sky, 'clear'];
+    if (code === 1 || code === 2) return ['cloud-' + sky, code === 1 ? 'mainly clear' : 'partly cloudy'];
+    if (code === 3) return ['cloud', 'overcast'];
+    if ([45, 48].includes(code)) return ['cloud-fog', 'fog'];
+    if ([51, 53, 55, 56, 57].includes(code)) return ['cloud-drizzle', code >= 56 ? 'freezing drizzle' : 'drizzle'];
+    if ([61, 63, 65, 66, 67].includes(code)) return ['cloud-rain', code >= 66 ? 'freezing rain' : 'rain'];
+    if ([80, 81, 82].includes(code)) return ['cloud-rain', 'showers'];
+    if ([71, 73, 75, 77, 85, 86].includes(code)) return ['cloud-snow', 'snow'];
+    if ([95, 96, 97, 99].includes(code)) return ['cloud-lightning', 'thunderstorm'];
+    throw new Error('Unknown weather code');
+  }
+
+  function position() {
+    if (panel.hidden) return;
+    const rect = button.getBoundingClientRect();
+    const { offsetWidth: w, offsetHeight: h } = panel;
+    const x = rect.left + (rect.width - w) / 2;
+    const y = rect.top >= h + 16 ? rect.top - h - 6 : rect.bottom + 6;
+    panel.style.left = Math.max(10, Math.min(x, document.documentElement.clientWidth - w - 10)) + 'px';
+    panel.style.top = Math.max(10, Math.min(y, innerHeight - h - 10)) + 'px';
+  }
+
+  function render(icon: string, text: string) {
+    for (const el of panel.querySelectorAll<HTMLElement>('[data-symbol]')) el.hidden = el.dataset.symbol !== icon;
+    status.textContent = text;
+    position();
+  }
+
+  async function openWeather() {
+    clearTimeout(timer);
+    button.setAttribute('aria-expanded', 'true');
+    panel.hidden = false;
+    position();
+    if (pending || Date.now() < nextCheck) return;
+    pending = true;
+    render('', 'checking weather…');
+    try {
+      const response = await fetch(endpoint, { referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(6000) });
+      if (!response.ok) throw new Error('Weather unavailable');
+      const { current, current_units } = await response.json();
+      if (!Number.isFinite(current.temperature_2m) || current_units.temperature_2m !== '°C') throw new Error('No temperature');
+      const [icon, condition] = describe(current.weather_code, current.is_day);
+      render(icon, `${current.temperature_2m}°C, ${condition}`);
+      nextCheck = Date.now() + 10 * 60_000;
+    } catch {
+      render('cloud-off', 'weather unavailable');
+    } finally {
+      pending = false;
+    }
+  }
+
+  function closeWeather() {
+    clearTimeout(timer);
+    pinned = false;
+    panel.hidden = true;
+    button.setAttribute('aria-expanded', 'false');
+  }
+
+  button.disabled = false;
+  wrapper.addEventListener('pointerenter', event => {
+    if (event.pointerType !== 'mouse') return;
+    clearTimeout(timer);
+    if (panel.hidden) timer = window.setTimeout(openWeather, 180);
+  });
+  wrapper.addEventListener('pointerleave', event => {
+    if (event.pointerType !== 'mouse') return;
+    clearTimeout(timer);
+    if (!pinned && !wrapper.matches(':focus-within')) timer = window.setTimeout(closeWeather, 180);
+  });
+  button.addEventListener('focus', () => {
+    if (button.matches(':focus-visible')) openWeather();
+  });
+  button.addEventListener('click', () => {
+    if (pinned) return closeWeather();
+    pinned = true;
+    openWeather();
+  });
+  wrapper.addEventListener('focusout', event => {
+    if (!wrapper.contains(event.relatedTarget as Node)) closeWeather();
+  });
+  document.addEventListener('pointerdown', event => {
+    if (!wrapper.contains(event.target as Node)) closeWeather();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    if (panel.contains(document.activeElement)) button.focus();
+    closeWeather();
+  });
+  window.addEventListener('scroll', position, { passive: true });
+  window.addEventListener('resize', position);
+</script>
+<style>
+  .weather { display:inline-flex; vertical-align:baseline }
+  [data-weather] { min-height:0; letter-spacing:inherit }
+  [data-weather]:disabled { cursor:text }
+  [data-weather]:focus-visible { outline:2px solid var(--accent); outline-offset:3px; border-radius:.24rem }
+  [data-weather] img { align-self:center; object-fit:cover; object-position:center 45%; border-radius:2px }
+  #cairo-weather {
+    position:fixed; z-index:6; width:max-content; max-width:calc(100% - 20px);
+    max-height:calc(100dvh - 20px); overflow:auto; padding:.43rem .72rem;
+    border:1px solid var(--edge); border-radius:.7rem; background:var(--paper);
+    box-shadow:0 4px 16px -5px var(--shadow); color:var(--text);
+    font-size:.9rem; line-height:1.45; letter-spacing:-.01em;
+  }
+  .conditions { display:flex; align-items:center; gap:.4rem; flex-wrap:wrap }
+  [data-symbol] { display:flex; color:var(--accent) }
+  .conditions:focus-visible {outline-offset:2px}
+</style>

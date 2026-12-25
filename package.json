@@ -1,5 +1,5 @@
 {
-  "name": "zeyad-rooftop",
+  "name": "zeyad-personal-site",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,7 +9,12 @@
     "test": "node tests/smoke.mjs && node tests/widgets.mjs"
   },
   "dependencies": {
-    "astro": "7.5.2"
+    "@fontsource-variable/geist": "5.3.1",
+    "@fontsource/newsreader": "5.3.1",
+    "astro": "7.5.2",
+    "lucide-static": "1.96.0",
+    "sharp": "0.35.6",
+    "simple-icons": "16.41.0"
   },
   "engines": {
     "node": ">=22.23.4"

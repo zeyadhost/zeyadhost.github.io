@@ -1,116 +1,45 @@
 ---
 import Layout from '../components/Layout.astro';
-import Rooftop from '../components/Rooftop.astro';
-import Kui from '../components/Kui.astro';
-import Traces from '../components/Traces.astro';
-import Archive from '../components/Archive.astro';
-import Picture from '../components/Picture.astro';
-import Posts from '../components/Posts.astro';
-import Contact from '../components/Contact.astro';
-import Viewer from '../components/Viewer.astro';
-import Sprite from '../components/Sprite.astro';
 import Icon from '../components/Icon.astro';
-import {bySlug} from '../content.mjs';
+import Posts from '../components/Posts.astro';
+import Stamp from '../components/Stamp.astro';
+import Background from '../components/Background.astro';
+import Weather from '../components/Weather.astro';
+import { bySlug } from '../content.mjs';
 import '../styles/home.css';
-const cup=bySlug.get('cupertab');
-const pico=bySlug.get('picogb');
-const credentials = [
-  ['english-for-it-1.webp', 'English for IT 1', 'https://www.credly.com/badges/9b6450a7-53e4-4cc2-a31b-7f7142c8ccc7/public_url'],
-  ['english-for-it-2.webp', 'English for IT 2', 'https://www.credly.com/badges/dcc92db3-c298-4654-912c-0a4d3a93a8db/public_url'],
-  ['introduction-to-modern-ai.webp', 'Introduction to Modern AI', 'https://www.credly.com/badges/9765abc0-7ad8-4a91-a6fe-5a5209c45762/public_url'],
-  ['prompt-like-an-engineer.webp', 'Prompt Like an Engineer', 'https://www.credly.com/badges/33c91acc-bc67-44d5-853e-bf1fa77e6590/public_url'],
-  ['build-your-resume-with-ai.webp', 'Build Your Resume with AI', 'https://www.credly.com/badges/02a0a840-d2d2-4da1-a0f8-3bb8e9698568/public_url'],
-  ['problem-solving-basic.png', 'Problem Solving (Basic)', 'https://www.hackerrank.com/certificates/e53e425a1bb8'],
-  ['problem-solving-intermediate.png', 'Problem Solving (Intermediate)', 'https://www.hackerrank.com/certificates/eeda83eab62e'],
+
+const picks = [
+  ['kui', 'my experimental os, written in rust'],
+  ['picogb', 'game boy games on a sprig'],
+  ['cupertab', 'ios 4 in a browser tab'],
+  ['verispeed', 'a twelve-key midi controller pcb'],
 ];
 ---
 <Layout>
-  <Rooftop/>
-  <section id="work" class="wrap block" aria-labelledby="selected">
-    <div class="heading"><h2 id="selected"><Sprite name="disk"/>selected work</h2><a class="icon-link" href="#more">all projects <Icon name="down" size={18}/></a></div>
-    <Kui/>
+  <section class="intro prose" id="about">
+    <Stamp/>
+    <h1>zeyad bekhet</h1>
+    <p>i’m a developer from <Weather/>. i design circuit boards, test emulators and work on the x11 port for <a class="inline-link" href="https://kernelui.pages.dev/">kui</a>.</p>
+    <p>my dad taught me to use a computer when i was six. when he showed me <a class="inline-link" href="https://colab.research.google.com/">google colab</a>, i knew i’d be doing this till i die. <a class="inline-link" href="/p/picogb/">my sprig</a> still uses his old raspberry pi’s sd card.</p>
   </section>
-  <section class="wrap block ports" aria-labelledby="emulation">
-    <div class="constellation" aria-hidden="true">
-      <svg viewBox="0 0 420 86" fill="none">
-        <path d="M12 52 111 13 185 57 237 25 329 71 403 44" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 7"/>
-        {[[12,52],[111,13],[185,57],[237,25],[329,71],[403,44]].map(([x,y],i)=>
-          <path transform={`translate(${x} ${y})`} fill="currentColor" d="M-2-8H2V-3H5V-1H8V2H3V5H1V8H-2V3H-5V1H-8V-2H-3V-5H-2Z" style={'animation-delay:-'+i*.67+'s'}/>
-        )}
-      </svg>
-    </div>
-    <h2 id="emulation">two ways to play<span>.</span></h2>
-    <div class="emulators">
-      <article class="phone-story" data-arrive>
-        <a href="/p/cupertab/" class="phone-shot"><Picture item={cup.images[0]}/></a>
-        <div><h3><a href="/p/cupertab/">cupertab</a></h3>
-          <p>that’s an iphone 3g lock screen in a browser. i prompted ai to port touchhle. apple’s own springboard draws the clock. bring your own firmware.</p>
-          <div class="actions"><a href="/p/cupertab/">how it works</a><a href={cup.links[0].href}>try it</a><a href={cup.links[1].href}>source</a></div>
-        </div>
-      </article>
-      <article class="sprig" data-arrive>
-        <a class="polaroid" href="/p/picogb/"><Picture item={pico.images[0]}/><span>game boy on a sprig</span></a>
-        <h3><a href="/p/picogb/">picogb</a></h3>
-        <p>my dad’s old raspberry pi sd card fit in the sprig. the card reader kept picking up junk from the screen. i tested each build on the handheld. claude wrote the code.</p>
-        <div class="actions"><a href="/p/picogb/">test results</a><a href="/blog/vibecoding-a-gameboy-emulator/">read the story</a></div>
-      </article>
-    </div>
-  </section>
-  <section id="synth" class="mixdesk block" aria-labelledby="keyboard-title">
-    <Traces/><Traces/>
-    <div class="wrap feature">
-      <div>
-        <div class="heading"><h2 id="keyboard-title"><Sprite name="note"/>verispeed</h2></div>
-        <p>i routed every trace on this midi keyboard and wrote the firmware myself. claude tutored me through the charging circuit.</p>
-        <p>the board’s still a design. this octave plays in your browser.</p>
-        <div class="actions"><a href="/p/verispeed/">pcb &amp; firmware</a><a href="https://lapse.hackclub.com/timelapse/ufri19dewZyY"><Icon name="play" size={16}/>watch me draw it</a></div>
-      </div>
-      <Viewer/>
-    </div>
-  </section>
-  <section class="wrap block games" aria-labelledby="valve">
-    <div class="heading"><h2 id="valve"><Sprite name="game"/>rebuilding valve’s games</h2></div>
-    <div class="feature" data-arrive>
-      <a class="map" href="/p/portal2-reconstruction/">
-        <Picture item={{src:'media/rebuilding-portal-2/linux-puzzlemaker.png',alt:'Portal 2 PuzzleMaker running on Linux'}}/>
-      </a>
-      <div>
-        <p class="note">at <a href="https://github.com/coldsofthardware">coldsofthardware</a>, i suggested what to check. ai wrote the code and ran the tests. both experiments need your own steam files.</p>
-        <a class="question" href="/p/portal2-reconstruction/"><strong>portal 2</strong>why did the start button do nothing on linux?<Icon name="next"/></a>
-        <a class="question" href="/p/l4d2-reconstruction/"><strong>left 4 dead 2</strong>did rochelle keep all seven explosive shells through the safe room?<Icon name="next"/></a>
-      </div>
-    </div>
-  </section>
-  <Archive/>
-  <section class="wrap block" id="writing">
-    <div class="heading"><h2><Sprite name="pencil"/>writing</h2><div class="actions"><a href="/blog/">all posts</a><a href="/feed.xml">rss feed</a></div></div>
-    <Posts personalFirst/>
-  </section>
-  <section id="about" class="wrap block about" data-arrive>
-    <div><h2>about me<span>.</span></h2>
-      <p>my dad taught me to use a computer at six. later he showed me google colab.</p>
-      <p class="memory">that’s when i knew i’d be doing this till i die.</p>
-      <p><a href="/p/picogb/">my sprig</a> saves games on the sd card from his old raspberry pi.</p>
-      <details>
-        <summary id="skills-title">what i use</summary>
-        <p>rust, c, c++, python, javascript, typescript, html, css, kicad and arduino.</p>
-      </details>
-    </div>
-    <div class="night-desk">
-      <img loading="lazy" decoding="async" width="1536" height="1024" src="/desk.webp" alt="The rooftop cat guarding a notebook and tea under a brass lamp, with Cairo across the river."/>
-      <i aria-hidden="true"></i>
-    </div>
-    <div class="credentials">
-      <h3 id="credentials-title">certificates<span>.</span></h3>
-      <ul>
-        {credentials.map(([badge,title,href])=><li>
-          <a href={href}>
-            <Picture item={{src:'media/credentials/'+badge,alt:badge.startsWith('problem-solving')?'HackerRank':'Cisco Networking Academy'}}/>
-            <span>{title}</span>
+  <section id="work" class="block">
+    <div class="heading"><h2>selected projects</h2><a href="/projects/" id="more">all projects <Icon name="arrow-right" size={15}/></a></div>
+    <ul class="picks">
+      {picks.map(([slug, line]) => {
+        const p = bySlug.get(slug);
+        return <li>
+          <a href={'/p/' + slug + '/'}>
+            <img width="216" height="150" src={'/work/' + slug + '.webp'} alt={slug === 'cupertab' ? 'the iOS 4 voice memos microphone' : p.images[0].alt}/>
+            <span><strong>{p.name}</strong><span class="summary">{line}</span></span>
+            <Icon name="arrow-right" size={17}/>
           </a>
-        </li>)}
-      </ul>
-    </div>
+        </li>;
+      })}
+    </ul>
   </section>
-  <Contact/>
+  <section id="writing" class="block">
+    <div class="heading"><h2>writing</h2><a href="/blog/">all posts <Icon name="arrow-right" size={15}/></a></div>
+    <Posts/>
+  </section>
+  <Background/>
 </Layout>

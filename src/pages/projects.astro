@@ -1,0 +1,89 @@
+---
+import Layout from '../components/Layout.astro';
+import Icon from '../components/Icon.astro';
+import {work,more} from '../content.mjs';
+const byDate = [...work].sort((a,b)=>b.date.localeCompare(a.date));
+const resources = [
+  {name:'open plistcheck',href:'https://zeyad.is-a.dev/plistcheck/',line:'check an opencore config'},
+  ...more
+];
+---
+<Layout title="projects — zeyad" description="Zeyad Bekhet’s software and hardware projects, experiments, ports and build notes.">
+  <h1>projects</h1>
+  <label class="find" hidden>
+    <Icon name="search" size={17}/>
+    <input type="search" autocomplete="off" placeholder="search projects" aria-label="search projects"/>
+  </label>
+  <p class="visually-hidden" role="status" id="count"></p>
+  <section class="archive">
+    <h2>projects &amp; experiments</h2>
+    <ul>
+      {byDate.map(p=>
+        <li data-keywords={[p.tagline,p.status,...p.facts.flat()].join(' ')}>
+          <a href={'/p/' + p.slug + '/'}>
+            <strong>{p.name}</strong><span>{p.index}</span><Icon name="arrow-up-right" size={16}/>
+          </a>
+        </li>)}
+    </ul>
+  </section>
+  <section class="archive">
+    <h2>elsewhere</h2>
+    <ul>
+      {resources.map(item=>
+        <li><a href={item.href}>
+          <strong>{item.name}</strong><span>{item.line}</span><Icon name="arrow-up-right" size={16}/>
+        </a></li>)}
+    </ul>
+  </section>
+  <div hidden class="empty">
+    <p>no projects found.</p>
+    <button class="text-button">clear search</button>
+  </div>
+</Layout>
+<script>
+  const input = document.querySelector('input')!;
+  input.parentElement!.hidden = false;
+  const groups = [...document.querySelectorAll<HTMLElement>('.archive')];
+  const empty = document.querySelector<HTMLElement>('.empty')!;
+  function filter() {
+    const query = input.value.trim().toLowerCase().split(/\s+/);
+    let count = 0;
+    for (const group of groups) {
+      for (const row of group.querySelectorAll('li')) {
+        const text = (row.textContent + ' ' + (row.dataset.keywords ?? '')).toLowerCase();
+        row.hidden = !query.every(term => text.includes(term));
+        if (!row.hidden) count++;
+      }
+      group.hidden = !group.querySelector('li:not([hidden])');
+    }
+    empty.hidden = count > 0;
+    document.getElementById('count')!.textContent = count === 1 ? '1 result' : count + ' results';
+  }
+  input.addEventListener('input', filter);
+  empty.querySelector('button')!.onclick = () => {
+    input.value = '';
+    filter();
+    input.focus();
+  };
+  window.addEventListener('pageshow',filter);
+</script>
+<style>
+  .find { display:flex; align-items:center; gap:.6rem; color:var(--muted); padding:0 .9rem;
+    margin-top:1.8rem; border:1px solid var(--edge); border-radius:.6rem; background:var(--wash) }
+  .find:focus-within { outline:2px solid var(--accent); outline-offset:2px }
+  input {width:100%; min-width:0; height:2.9rem; outline:none; font:inherit; background:none; border:none; color:var(--ink)}
+  input::placeholder {color:var(--muted)}
+  .archive,.empty {margin-top:2.6rem}
+  h2 {margin-bottom:.8rem; text-wrap:balance}
+  ul {padding:0; list-style:none}
+  li + li {border-top:1px solid var(--edge)}
+  li a {display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:1rem; padding-block:.83rem; font-size:.94rem}
+  li a:hover strong {color:var(--accent)}
+  li span {color:var(--muted)}
+  li :global(svg) {color:var(--muted)}
+  @media(max-width:38rem) {
+    li a {grid-template-columns:minmax(0,1fr) auto; gap:.125rem .6rem}
+    li :global(svg) {grid-area:1/2/3/3}
+    li span {font-size:.88rem; grid-column:1}
+  }
+</style>

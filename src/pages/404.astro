@@ -1,19 +1,12 @@
 ---
 import Layout from '../components/Layout.astro';
-import Icon from '../components/Icon.astro';
-import door from '../door.txt?raw';
-import '../styles/reading.css';
+import Stamp from '../components/Stamp.astro';
 ---
 <Layout title="404 — zeyad" description="This page does not exist." noindex>
-  <section class="wrap lost">
-    <pre aria-hidden="true">{door}</pre>
-    <div>
-      <h1>404<span>.</span></h1>
-      <p class="lede">there’s nothing behind this door.</p>
-      <div class="actions">
-        <a class="keylink" href="/">back to the roof <Icon name="up"/></a>
-        <a href="/#more">all projects</a>
-      </div>
-    </div>
+  <section class="prose intro">
+    <Stamp/>
+    <h1>wrong address</h1>
+    <p>404. i couldn’t find that page.</p>
+    <p>try the <a href="/">homepage</a> or browse <a href="/projects/">all projects</a>.</p>
   </section>
 </Layout>

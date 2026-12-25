@@ -1,99 +1,46 @@
-const root = document.documentElement;
-const clock = document.querySelector('.clock time');
-const format = new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit'});
-const tick = () => { clock.textContent = format.format(new Date()); };
-tick();
-setInterval(tick, 10000);
+// A local destination preview. Never request a third-party favicon or page.
+const preview = document.querySelector('.destination');
+const triggers = document.querySelectorAll('a.inline-link, .actions a, .tools a, .meta a, .archive a[href^="https:"], .collection a, .badges a');
+let timer;
 
-function remember(key, value) {
-  root.dataset[key] = value;
-  try { localStorage.setItem(key, value); } catch {}
+function hide() {
+  clearTimeout(timer);
+  preview.hidden = true;
 }
 
-const lights = document.querySelector('#lights');
-lights.hidden = false;
-lights.setAttribute('aria-pressed', String(root.dataset.sky==='night'));
-lights.addEventListener('click', () => {
-  const night = root.dataset.sky !== 'night';
-  // Hold the old scene in place until the other illustration can actually paint.
-  const overlay = document.querySelector('.midnight');
-  if (overlay && !document.querySelector('.art.painted')) {
-    document.querySelector(night ? '.sunset' : '.midnight').classList.add('painted');
-    overlay.style.opacity = night ? '0' : '1';
-    const scene = new Image();
-    const name = night ? 'midnight' : 'rooftop';
-    scene.src = '/' + name + (matchMedia('(max-width:47rem)').matches ? '-mobile.webp' : '.webp');
-    scene.decode().catch(() => {
-      // Keep the current artwork on a failed request, and allow the next click to retry.
-      remember('sky',night?'dusk':'night');
-      lights.setAttribute('aria-pressed',String(!night));
-      document.querySelector('.art.painted').classList.remove('painted');
-    }).finally(() => overlay.style.removeProperty('opacity'));
+function show(link) {
+  hide();
+  const host = link.origin === location.origin ? preview.dataset.host : link.hostname;
+  const label = link.closest('.tools') ? link.getAttribute('aria-label') : host.replace(/^www\./, '');
+  preview.textContent = label;
+  const mark = document.createElement('i');
+  const style = getComputedStyle(link);
+  const image = style.getPropertyValue('--image');
+  if (image) {
+    mark.className = 'photo';
+    mark.style.setProperty('--image', image);
   }
-  remember('sky',night?'night':'dusk');
-  lights.setAttribute('aria-pressed',String(night));
-});
-
-const control = document.querySelector('button[data-motion]');
-const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
-function motion() {
-  const still = root.dataset.motion === 'still';
-  control.hidden = motionQuery.matches;
-  control.textContent = still?'resume motion':'pause motion';
-  if (motionQuery.matches || still) {
-    document.querySelectorAll('[data-arrive]').forEach(el=>el.classList.remove('arriving'));
+  for (const name of ['--icon','--icon-color']) {
+    mark.style.setProperty(name, style.getPropertyValue(name));
   }
+  if (!link.closest('.tools')) preview.prepend(mark);
+  preview.hidden = false;
+  const r = link.getBoundingClientRect();
+  const {offsetWidth: w, offsetHeight: h} = preview;
+  const x = Math.max(10, Math.min(r.x + (r.width - w) / 2, document.documentElement.clientWidth - w - 10));
+  preview.style.left = x + 'px';
+  preview.style.top = (r.top > h + 12 ? r.top - h - 6 : r.bottom + 6) + 'px';
 }
-control.addEventListener('click',()=>{remember('motion',root.dataset.motion==='still'?'on':'still'); motion();});
-motionQuery.addEventListener('change', motion);
-motion();
-if ('IntersectionObserver' in window && !motionQuery.matches && root.dataset.motion !== 'still') {
-  const watch = new IntersectionObserver(entries=>{
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      entry.target.classList.add('arriving');
-      watch.unobserve(entry.target);
-    }
-  },{rootMargin:'0px 0px 8% 0px'});
-  document.querySelectorAll('[data-arrive]').forEach(el=>{
-    if (el.getBoundingClientRect().top > innerHeight) {
-      watch.observe(el);
-    }
+
+for (const link of triggers) {
+  link.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse') timer = setTimeout(() => show(link), 180);
   });
+  link.addEventListener('pointerleave', hide);
+  link.addEventListener('focus', () => { if (link.matches(':focus-visible')) show(link); });
+  link.addEventListener('blur', hide);
+  link.addEventListener('click', hide);
 }
-const open = document.querySelector('#find-page');
-const dialog = document.querySelector('#lookup');
-const field = dialog.querySelector('input');
-const items = [...dialog.querySelectorAll('li')];
-function filter() {
-  for (const item of items) item.hidden = !item.textContent.toLowerCase().includes(field.value.trim().toLowerCase());
-  dialog.querySelector('p').hidden = items.some(item=>!item.hidden);
-  dialog.querySelector('ul').scrollTop = 0;
-}
-function show() {
-  dialog.showModal();
-  field.value = '';
-  filter();
-  field.focus();
-}
-open.hidden = false;
-open.addEventListener('click',show);
-field.addEventListener('input',filter);
-dialog.addEventListener('click', e=>{
-  if (e.target.closest('a') || e.target===dialog && (e.clientX<dialog.getBoundingClientRect().left || e.clientX>dialog.getBoundingClientRect().right || e.clientY<dialog.getBoundingClientRect().top || e.clientY>dialog.getBoundingClientRect().bottom)) dialog.close();
-});
-document.addEventListener('keydown', e=>{
-  if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k') {
-    e.preventDefault();
-    if (!document.querySelector('dialog[open]:not(#lookup)')) dialog.open ? dialog.close() : show();
-    return;
-  }
-  if (!dialog.open) return;
-  const links = items.filter(item=>!item.hidden).map(item=>item.firstElementChild);
-  const i = links.indexOf(document.activeElement);
-  if (e.key==='Enter' && document.activeElement===field) links[0]?.click();
-  if (e.key!=='ArrowDown' && e.key!=='ArrowUp') return;
-  e.preventDefault();
-  const next = e.key==='ArrowDown'?i+1:i-1;
-  (next<0 || next>=links.length ? field : links[next]).focus();
-});
+window.addEventListener('scroll', hide, { passive:true });
+window.addEventListener('resize', hide);
+document.addEventListener('keydown', event => { if (event.key === 'Escape') hide(); });

@@ -6,7 +6,7 @@ const {item,eager=false}=Astro.props;
 <figure class="capture">
   <a href={'/'+item.src} aria-label={'enlarge, '+item.alt}>
     <Picture item={item} eager={eager} class:list={[{pixelated:item.pixelated}]}/>
-    <span><Icon name="expand"/></span>
+    <span><Icon name="maximize-2"/></span>
   </a>
   <figcaption>{item.caption}</figcaption>
 </figure>
