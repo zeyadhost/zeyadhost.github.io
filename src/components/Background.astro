@@ -1,0 +1,52 @@
+---
+import Stamp from './Stamp.astro';
+import {size} from '../content.mjs';
+const credentials = [
+  ['english-for-it-1.webp', 'English for IT 1', 'https://www.credly.com/badges/9b6450a7-53e4-4cc2-a31b-7f7142c8ccc7/public_url'],
+  ['english-for-it-2.webp', 'English for IT 2', 'https://www.credly.com/badges/dcc92db3-c298-4654-912c-0a4d3a93a8db/public_url'],
+  ['introduction-to-modern-ai.webp', 'Introduction to Modern AI', 'https://www.credly.com/badges/9765abc0-7ad8-4a91-a6fe-5a5209c45762/public_url'],
+  ['prompt-like-an-engineer.webp', 'Prompt Like an Engineer', 'https://www.credly.com/badges/33c91acc-bc67-44d5-853e-bf1fa77e6590/public_url'],
+  ['build-your-resume-with-ai.webp', 'Build Your Resume with AI', 'https://www.credly.com/badges/02a0a840-d2d2-4da1-a0f8-3bb8e9698568/public_url'],
+  ['problem-solving-basic.png', 'Problem Solving (Basic)', 'https://www.hackerrank.com/certificates/e53e425a1bb8'],
+  ['problem-solving-intermediate.png', 'Problem Solving (Intermediate)', 'https://www.hackerrank.com/certificates/eeda83eab62e'],
+];
+---
+<div class="extras">
+  <details class="process">
+    <summary>how i work</summary>
+    <div class="prose">
+      <p>i designed <a class="inline-link" href="/p/verispeed/">verispeed</a> in kicad and wrote the firmware. claude was my tutor. you can <a class="inline-link" href="https://lapse.hackclub.com/user/@zeyadhost">watch the timelapses</a>.</p>
+      <p>for <a class="inline-link" href="https://kernelui.pages.dev/">kui</a> and <a class="inline-link" href="/p/cupertab/">cupertab</a>, i wrote the prompts and ai wrote the code. for the valve reconstructions, i suggested what to check. ai wrote the code and ran the tests.</p>
+      <p>i created <a class="inline-link" href="https://github.com/coldsofthardware">coldsofthardware</a> as a github organization so i could use blacksmith.</p>
+    </div>
+  </details>
+  <details class="certs">
+    <summary>certificates</summary>
+      <ul class="badges">
+        {credentials.map(([file,name,href])=>
+          <li><a href={href}><img src={'/media/credentials/'+file} alt={name+' badge'} width={size("media/credentials/"+file)[0]} height={size("media/credentials/"+file)[1]} loading="lazy"/>{name}</a></li>)}
+      </ul>
+  </details>
+  <details>
+    <summary>about the stamps</summary>
+    <p>three egyptian postage stamps from 1914. these scans come from wikimedia commons.</p>
+    <Stamp collection/>
+  </details>
+</div>
+<style>
+  .extras {margin-top:2.6rem}
+  details {border-top:1px solid var(--edge)}
+  details[open] {padding-bottom:1.5rem}
+  details:not([open]) > :not(summary) {display:none}
+  summary {cursor:pointer; display:flex; align-items:center; justify-content:space-between; list-style:none;
+    min-height:3rem; color:var(--muted); font-size:.94rem}
+  summary::-webkit-details-marker {display:none}
+  summary::after {content:'+';font-size:1.1rem}
+  details[open] summary::after {content:'−'}
+  summary:hover,details[open] summary {color:var(--ink)}
+  details > p {font-size:.94rem;margin: .5rem 0 1.5rem}
+  .process p:first-child {margin-top:.36rem}
+  .badges { list-style:none; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap:1.6rem .8rem; padding:0; }
+  .badges a {display:flex;flex-direction:column;align-items:center;gap:.5rem;text-align:center;font-size:.875rem}
+  .badges img {width:auto;height:5rem;max-width:100%}
+</style>

@@ -1,29 +1,12 @@
 ---
-const {name, size=22} = Astro.props;
-const paths = {
-  left: 'M15 5l-7 7 7 7',
-  right: 'M9 5l7 7-7 7',
-  pixelDown: 'M10 2h4v12h2v-2h3V9h3v5h-3v3h-3v3h-2v2h-4v-2H8v-3H5v-3H2V9h3v3h3v2h2z',
-  down: 'M12 3v17m-7-7 7 7 7-7',
-  next: 'M3 12h17m-7-7 7 7-7 7',
-  up: 'M12 21V4m-7 7 7-7 7 7',
-  out: 'M5 19 19 5M6 5h13v13',
-  moon: 'M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z',
-  sun: 'M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.6 1.6m12.4 12.4 1.6 1.6m0-15.6-1.6 1.6M5.8 18.2l-1.6 1.6M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0Z',
-  search: 'M17 10A7 7 0 1 1 3 10a7 7 0 1 1 14 0Zm-2 5 6 6',
-  close: 'M5 5l14 14M19 5 5 19',
-  copy: 'M9 8h11v13H9zM15 5V3H4v13h2',
-  play: 'M6 3v18l14-9Z',
-  pause: 'M5 4h4v16H5zM15 4h4v16h-4z',
-  skip: 'M4 5v14l11-7Zm14 0h2v14h-2z',
-  prev: 'M20 5v14L9 12ZM4 5h2v14H4z',
-  star: 'M10 0h4v6h3v2h2v2h5v4h-5v2h-2v2h-3v6h-4v-6H7v-2H5v-2H0v-4h5V8h2V6h3z',
-  pin: 'M12 22s7-8 7-13a7 7 0 1 0-14 0c0 5 7 13 7 13Zm2.6-13a2.6 2.6 0 1 1-5.2 0 2.6 2.6 0 0 1 5.2 0z',
-  expand:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
-  mail:'M2 5h20v14H2zM3 6l9 7 9-7',
-};
-const solid = ['play','pause','skip','prev','star','moon','pixelDown'].includes(name);
+import { readFileSync } from 'node:fs';
+const { name, size = 18 } = Astro.props;
+const brand = name === 'github' || name === 'x-logo';
+const pkg = brand ? 'simple-icons' : 'lucide-static';
+const file = name === 'x-logo' ? 'x' : name;
+const svg = readFileSync('node_modules/' + pkg + '/icons/' + file + '.svg', 'utf8');
+const shapes = svg.slice(svg.indexOf('>', svg.indexOf('<svg')) + 1, svg.indexOf('</svg>')).replace(/<title>.*?<\/title>/, '');
 ---
-<svg class={'icon i-'+name} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" fill={solid?'currentColor':'none'} stroke={solid?'none':'currentColor'} stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
-  {name === 'github' ? <use href="/media/marks/github.svg#github" fill="currentColor" stroke="none" width="24" height="24"/> : <path d={paths[name]}/>}
-</svg>
+<svg class="icon" aria-hidden="true" width={size} height={size} viewBox="0 0 24 24"
+  fill={brand ? 'currentColor' : 'none'} stroke={brand ? 'none' : 'currentColor'}
+  stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" set:html={shapes} />

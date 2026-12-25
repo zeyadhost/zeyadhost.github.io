@@ -48,10 +48,9 @@ const moments = [
   });
 </script>
 <style>
-  .playback :global(video){border-radius:.25rem;box-shadow:0 0 0 3px var(--night),.42rem .48rem var(--mint),var(--lift)}
-  .playback :global(figcaption){padding-top:1.35rem;min-height:4.65rem}
-  .stops{margin-top:.65rem}
-  .cues{display:flex;flex-wrap:wrap;justify-content:center;gap:.65rem;margin-top:1.1rem}
-  .cues button{font-size:clamp(1.14rem,1.55vw,1.35rem);padding-inline:.66em}
-  @media(max-width:64rem){.cues{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .playback :global(video){width:100%}
+  .playback :global(figcaption){min-height:2.7em}
+  .playback :global(figure){margin-bottom:1rem}
+  .cues{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;margin-top:.65rem}
+  @media(max-width:36rem){.cues{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>

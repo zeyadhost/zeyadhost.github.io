@@ -1,27 +1,18 @@
 ---
-import pixel from '../../fonts/jersey-20.woff2?url';
-import handwriting from '../../fonts/caveat.woff2?url';
-import familjen from '../../fonts/familjen.woff2?url';
-import { SITE_URL, AUTHOR, HOME_TITLE, HOME_DESCRIPTION, HOME_IMAGE_ALT, HOME_EMBED, SAME_AS, work, more, posts } from '../content.mjs';
+import serif from '@fontsource/newsreader/files/newsreader-latin-500-normal.woff2?url';
+import sans from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
+import { SITE_URL, AUTHOR, HOME_TITLE, HOME_DESCRIPTION, HOME_EMBED, SAME_AS } from '../content.mjs';
+import { shareImage } from '../share.mjs';
 import Icon from './Icon.astro';
 import '../styles/base.css';
-import '../styles/controls.css';
-const { title = HOME_TITLE, description = HOME_DESCRIPTION, image='home', type='website', noindex=false } = Astro.props;
+
+const { title = HOME_TITLE, description = HOME_DESCRIPTION, image = 'home', type = 'website', noindex = false } = Astro.props;
 const path = Astro.url.pathname;
 const home = path === '/';
-const share = `${SITE_URL}/media/share/${image}.jpg?v=5`;
-const sections = [['work','work'],['writing','writing'],['about','about'],['contact','contact']];
-const destinations = [
-  ...work.map(p=>[p.name, '/p/'+p.slug+'/', p.index]),
-  ...posts.map(p=>[p.title, '/blog/'+p.slug+'/', 'post']),
-  ...more.map(p=>[p.name,p.href,p.line]),
-  ['verispeed keyboard','/#synth','play the octave'],
-  ['project archive','/#more','filter the projects'],
-  ['writing','/#writing','posts'],
-  ['about me','/#about','story and certificates'],
-  ['contact','/#contact','say hi'],
-  ['email','/email/','copy address'],
-];
+const {file, alt} = shareImage(image);
+const share = SITE_URL + '/media/share/' + file + '.jpg?v=6';
+const links = [['/', 'home'], ['/projects/', 'projects'], ['/blog/', 'writing']];
+const active = path.startsWith('/p/') ? '/projects/' : path.startsWith('/blog/') ? '/blog/' : path;
 ---
 <!doctype html>
 <html lang="en">
@@ -30,7 +21,7 @@ const destinations = [
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
   <title>{title}</title>
   <meta name="description" content={description}/>
-  <meta name="theme-color" content="#100e21"/>
+  <meta name="theme-color" content="#fcfbf8"/>
   {noindex ? <meta name="robots" content="noindex"/> : <link rel="canonical" href={SITE_URL+path}/>}
   <meta property="og:type" content={type}/>
   <meta property="og:site_name" content="zeyad"/>
@@ -41,58 +32,72 @@ const destinations = [
   <meta property="og:image:type" content="image/jpeg"/>
   <meta property="og:image:width" content="1200"/>
   <meta property="og:image:height" content="630"/>
-  <meta property="og:image:alt" content={image==='home'?HOME_IMAGE_ALT:title}/>
+  <meta property="og:image:alt" content={alt}/>
   <meta name="twitter:card" content="summary_large_image"/>
+  <meta name="twitter:description" content={description}/>
   <meta name="twitter:image" content={share}/>
+  <meta name="twitter:image:alt" content={alt}/>
   {home && <script type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@type':'Person',name:AUTHOR,url:SITE_URL+'/',sameAs:SAME_AS})}/>}
   {home && <script id="discord:component-embed" type="application/json" set:html={JSON.stringify(HOME_EMBED)}/>}
-  <link rel="icon" href="/favicon.ico?v=3" sizes="16x16 32x32 48x48 64x64"/>
-  <link rel="icon" href="/favicon.svg?v=3" sizes="any" type="image/svg+xml"/>
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3" sizes="180x180"/>
+  <link rel="icon" href="/favicon.ico?v=6" sizes="16x16 32x32 48x48 64x64"/>
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=6" sizes="180x180"/>
   <link rel="alternate" href="/feed.xml" title="zeyad" type="application/rss+xml"/>
-  <link rel="preload" href={familjen} as="font" type="font/woff2" crossorigin/>
-  <link rel="preload" href={pixel} as="font" type="font/woff2" crossorigin/>
-  <link rel="preload" href={handwriting} as="font" type="font/woff2" crossorigin/>
+  <link rel="preload" href={sans} as="font" type="font/woff2" crossorigin/>
+  <link rel="preload" href={serif} as="font" type="font/woff2" crossorigin/>
   <script is:inline>
-    try {
-      if (localStorage.getItem('sky') === 'night') document.documentElement.dataset.sky = 'night';
-      if (localStorage.getItem('motion') === 'still') document.documentElement.dataset.motion = 'still';
-    } catch {}
+    const system = matchMedia('(prefers-color-scheme: dark)');
+    let chosen;
+    try { chosen = localStorage.getItem('theme'); } catch {}
+    function applyTheme() {
+      const dark = chosen ? chosen === 'dark' : system.matches;
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      document.querySelector('meta[name="theme-color"]').content = dark ? '#191918' : '#fcfbf8';
+      document.querySelector('[data-theme-toggle]')?.setAttribute('aria-pressed', String(dark));
+    }
+    applyTheme();
+    system.addEventListener('change', applyTheme);
   </script>
-  {home && <script is:inline>
-    // Request just the visible skyline before the stylesheet discovers its background.
-    const skyHint = document.createElement('link');
-    skyHint.rel = 'preload';
-    skyHint.as = 'image';
-    skyHint.fetchPriority = 'high';
-    const skyName = document.documentElement.dataset.sky === 'night' ? 'midnight' : 'rooftop';
-    skyHint.href = '/' + skyName + (matchMedia('(max-width:47rem)').matches ? '-mobile.webp' : '.webp');
-    document.head.append(skyHint);
-  </script>}
 </head>
-<body class={home?'home':'inner'}>
+<body>
   <a href="#content" class="skip">skip to content</a>
   <header class="mast" id="top">
-    <a class="brand" href="/" aria-label="zeyad bekhet, home"><span>zeyad</span></a>
-    <nav aria-label="main">{sections.map(([hash,label])=><a href={'/#'+hash} aria-current={(hash==='work'&&path.startsWith('/p/'))||(hash==='writing'&&path.startsWith('/blog/')) ? 'location':undefined}>{label}</a>)}</nav>
-    <div class="utilities">
-      <span class="clock"><Icon name="pin" size={16}/> cairo <time></time></span>
-      <button id="find-page" aria-label="find a project, post or section" aria-haspopup="dialog" title="search (ctrl or ⌘ + k)" hidden><Icon name="search"/></button>
-      <button id="lights" aria-label="midnight lighting" aria-pressed="false" title="switch between dusk and midnight" hidden><Icon name="moon"/><Icon name="sun"/></button>
+    <nav aria-label="main">{links.map(([href,label])=>
+      <a href={href} aria-current={active === href ? (path === href ? 'page' : 'location') : undefined}><span>{label}{active === href && <i class="nav-line" aria-hidden="true"/>}</span></a>)}
+    </nav>
+    <div class="tools" id="contact">
+      <a href={SAME_AS[0]} aria-label="github"><Icon name="github" size={16}/></a>
+      <a href={SAME_AS[1]} aria-label="x (twitter)"><Icon name="x-logo" size={14}/></a>
+      <a href="/email/" aria-label="email"><Icon name="mail" size={17}/></a>
+      <button data-theme-toggle disabled aria-label="dark mode">
+        <Icon name="moon" size={17}/><Icon name="sun" size={18}/>
+      </button>
     </div>
   </header>
   <main id="content" tabindex="-1"><slot /></main>
-  <footer class="foot wrap">
-    <a href="#top">back to top <Icon name="up" size={17}/></a>
-    <a href="/email/">email</a><a href={SAME_AS[0]}>github</a><a href="/feed.xml">rss</a>
-    <button hidden data-motion>pause motion</button>
-  </footer>
-  <dialog id="lookup" aria-labelledby="lookup-title">
-    <form method="dialog"><h2 id="lookup-title">quick find</h2><button class="keycap compact" aria-label="close"><Icon name="close"/></button></form>
-    <label><Icon name="search"/><input type="search" autofocus placeholder="find a project, post or section" aria-label="find a project, post or section"/></label>
-    <ul>{destinations.map(([name,href,hint])=><li><a href={href}><strong>{name}</strong><small>{hint}</small></a></li>)}</ul>
-    <p hidden role="status">nothing here. try “kui” or “piano”.</p>
-  </dialog>
+  <div class="destination" data-host={new URL(SITE_URL).hostname} aria-hidden="true" hidden></div>
+  <script is:inline>
+    const toggle = document.querySelector('[data-theme-toggle]');
+    toggle.disabled = false;
+    applyTheme();
+    let reveal;
+    toggle.addEventListener('click', () => {
+      chosen = (chosen ?? document.documentElement.dataset.theme) === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('theme', chosen); } catch {}
+      reveal?.skipTransition();
+      if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        applyTheme();
+        return;
+      }
+      const {x, y, width, height} = toggle.getBoundingClientRect();
+      const cx = x + width / 2;
+      const cy = y + height / 2;
+      const radius = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy));
+      const root = document.documentElement;
+      root.style.setProperty('--origin', cx + 'px ' + cy + 'px');
+      root.style.setProperty('--radius', Math.ceil(radius) + 'px');
+      reveal = document.startViewTransition(applyTheme);
+    });
+  </script>
   <script src="../site.js"></script>
 </body>
 </html>

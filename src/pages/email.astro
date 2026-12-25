@@ -1,20 +1,23 @@
 ---
 import Layout from '../components/Layout.astro';
-import Flight from '../components/Flight.astro';
 import Icon from '../components/Icon.astro';
-import '../styles/reading.css';
+import Stamp from '../components/Stamp.astro';
 ---
-<Layout title="email — zeyad bekhet" description="Get in touch with Zeyad Bekhet." noindex>
-  <section class="letter">
-    <Flight/>
-    <div class="wrap">
-      <h1>say hi<span>.</span></h1>
-      <div class="mail">
-        <a href="mailto:zeyadhost@duck.com">zeyadhost@duck.com</a>
-        <button hidden class="copy keycap compact" aria-label="copy email address" title="copy email address"><Icon name="copy"/></button>
-      </div>
-      <span class="notice" role="status"></span>
+<Layout title="email — zeyad" description="Get in touch with Zeyad Bekhet." noindex>
+  <section>
+    <Stamp/>
+    <h1>say hi</h1>
+    <div class="mail">
+      <a href="mailto:zeyadhost@duck.com">zeyadhost@duck.com</a>
+      <button hidden class="copy" aria-label="copy email address" title="copy email address"><Icon name="copy"/></button>
     </div>
+    <p role="status" class="notice"></p>
   </section>
 </Layout>
 <script src="../copy.js"></script>
+<style>
+  .mail {display:flex;align-items:center;gap:.2rem;flex-wrap:wrap;margin-top:1.5rem}
+  .mail a {display:flex;align-items:center;min-height:44px;font-size:clamp(1rem,4.5vw,1.3rem);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:.25rem}
+  .notice {color:var(--muted);font-size:.95rem}
+  @media(max-width:32rem){.mail{clear:both}}
+</style>

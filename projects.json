@@ -7,20 +7,14 @@
       "tagline": "my x86-64 operating system",
       "date": "2026-12-20",
       "status": "experimental release v0.4.0",
-      "line": "i saw a post on x about rewriting linux in rust. i wanted my own os. i wrote the prompts. ai wrote kui.",
+      "line": "i saw someone on x rewriting linux in rust and wanted to try building my own os. i wrote the prompts. ai wrote the code.",
       "summary": "kui is my experimental x86-64 operating system in Rust. Watch the heap monitor track three runs of the horse demo on v0.4.0 in QEMU.",
-      "chapters": {
-        "where-it-started": "the idea",
-        "why-three-peaks": "heap monitor",
-        "try-it-offline": "offline boot",
-        "what-still-needs-testing": "limits"
-      },
       "body": [
         "## where it started",
         "i’d just joined [burn the chat](https://burnthechat.com/). my favorite part of kui is the x11 port. it’s still in progress, separate from this v0.4.0 demo.",
         "## why three peaks?",
         "run `horse` in a terminal. memory use climbs as the horse spins. press `q` and it drops. repeat twice.",
-        "[nine lines of openui](https://kernelui.pages.dev/heap.oui.txt) draw this window. `Query` samples memory every quarter second. `Sparkline` plots it. [explore each line](/#work).",
+        "[nine lines of openui](https://kernelui.pages.dev/heap.oui.txt) draw this window. `Query` samples memory every quarter second. `Sparkline` plots it.",
         "openui gateway can ask a model to write those lines. this recording runs a saved example offline.",
         "## try it offline",
         "boot the iso as a virtual cd in qemu. choose start → run, type `/pulse` and approve a task. try changing its rate from 2 hz to 10 hz.",
@@ -128,11 +122,6 @@
           "afterBlock": 3
         }
       ],
-      "chapters": {
-        "slide-to-unlock": "unlock",
-        "what-s-running-in-the-tab": "boot paths",
-        "where-did-the-map-go": "maps"
-      },
       "body": [
         "## slide to unlock",
         "drag the slider in the [demo](https://cupertab.dino.icu/). try utilities → calculator. press home on your keyboard to go back.",
@@ -141,7 +130,7 @@
         "[touchhle](https://github.com/touchHLE/touchHLE) runs early apps’ arm code with replacement frameworks. an ipsw boots apple’s springboard.",
         "this is a touchhle fork. report browser issues to cupertab.",
         "## where did the map go?",
-        "compare the maps shots above. a 3d rendering issue hid the search bar and grid.",
+        "compare the two maps screenshots. a 3d rendering issue hid the search bar and grid.",
         "[switching to 2d](https://github.com/zeyadhost/cupertab/pull/92) brought them back. the page curl went flat."
       ],
       "facts": [
@@ -212,11 +201,6 @@
           "afterBlock": 2
         }
       ],
-      "chapters": {
-        "squeezing-144-rows-into-128": "the display",
-        "the-card-was-answering-the-screen": "sd card",
-        "why-color-games-stuttered": "frame drops"
-      },
       "body": [
         "## squeezing 144 rows into 128",
         "a game boy draws 144 rows. the sprig has room for 128. one pico core runs the emulator while the other shrinks the picture and sends it to the screen.",
@@ -305,7 +289,7 @@
       "date": "2026-10",
       "status": "pcb design, unbuilt",
       "line": "i designed this midi keyboard in kicad and wrote the firmware. claude was my tutor.",
-      "summary": "A MIDI controller with 12 keys, 2 knobs and a screen, designed in KiCad around an ESP32-S3. The board is designed but not built yet.",
+      "summary": "I designed a twelve-key USB MIDI controller in KiCad and wrote the firmware with Claude as my tutor. The board hasn’t been built yet.",
       "thumb": {
         "src": "media/p/verispeed/thumb.webp",
         "alt": "kicad 3d view of the verispeed board: a screen in the middle, a knob on each side and 12 key switches below"
@@ -324,20 +308,14 @@
           "afterBlock": 5
         }
       ],
-      "chapters": {
-        "learning-to-draw-a-circuit": "learning kicad",
-        "wires-that-go-underground": "traces",
-        "how-it-should-sound": "midi"
-      },
       "body": [
         "## learning to draw a circuit",
         "i [lined up the first pcb and case](https://lapse.hackclub.com/timelapse/eDJl05hpEyVW) in fusion 360. later, claude explained the terms as i [drew the usb-c charging circuit](https://lapse.hackclub.com/timelapse/ufri19dewZyY).",
         "i thought labels in kicad were comments. give two wires the same label and they connect, even without a line between them.",
         "## wires that go underground",
         "then came the twelve keys and twelve diodes. when two traces had to cross, i used a via. i think of it as a rabbit burrow for a wire. it goes down through the board, runs along the other side and comes back up.",
-        "twelve switches share three rows and four columns. play c above. the [firmware](https://github.com/zeyadhost/verispeed/blob/a866c24c71ac85d4409257bf206579a2c577abd8/firmware-v2/src/main.cpp) maps k1 (row 1, column 1) to midi note 60.",
-        "## how it should sound",
-        "web audio plays these notes. the board would send usb midi. [try the full keyboard](/#synth) to change octave and volume.",
+        "twelve switches share three rows and four columns. the [firmware](https://github.com/zeyadhost/verispeed/blob/a866c24c71ac85d4409257bf206579a2c577abd8/firmware-v2/src/main.cpp) maps k1 (row 1, column 1) to midi note 60.",
+        "## what’s left to build",
         "the key scanning code compiles. the knobs, screen and battery still need work. the board’s still unbuilt."
       ],
       "facts": [
@@ -382,7 +360,7 @@
       "tagline": "rebuilding a runtime on linux and windows",
       "date": "2026-12-06",
       "status": "v0.3 research snapshot",
-      "line": "could an incomplete source archive still produce a working portal 2? at coldsofthardware, i suggested what to check. ai did the implementation and testing.",
+      "line": "could an incomplete source archive still produce a working portal 2? i suggested what to check. ai did the implementation and testing.",
       "summary": "A Portal 2 reconstruction from the incomplete leaked source archive, with research builds for Linux and Windows.",
       "thumb": {
         "src": "media/p/portal2-reconstruction/thumb.webp",
@@ -440,8 +418,8 @@
       "tagline": "what survives a chapter change?",
       "date": "2026-12",
       "status": "experimental, no release",
-      "line": "i suggested things to check for the left 4 dead 2 reconstruction at coldsofthardware. ai wrote the code and ran the tests. you need your own steam files.",
-      "summary": "Left 4 Dead 2 runtime experiments at coldsofthardware. What happened to seven explosive shells between the Hotel and Streets chapters?",
+      "line": "i suggested things to check for the left 4 dead 2 reconstruction. ai wrote the code and ran the tests. you need your own steam files.",
+      "summary": "Left 4 Dead 2 runtime experiments. What happened to seven explosive shells between the Hotel and Streets chapters?",
       "body": [
         "## seven shells in, seven shells out",
         "in the [windows test log](https://github.com/coldsofthardware/l4d2-reconstruction/blob/95df2b1138d6c64f8528c45a5aba7f7942af4948/docs/WINDOWS_RUNTIME_INVENTORY.md#L489-L492), rochelle was a bot with seven explosive shells in her shotgun. the safe room door closed in hotel. when streets loaded, she still had all seven, plus the spare upgrade pack.",
@@ -795,17 +773,6 @@
       "status": "native port, source only",
       "line": "i ported paoloanzn’s microcodex to the windows console. simple commands run in the process without starting a shell.",
       "summary": "Microcodex for Windows is a native Win32 port of the lightweight MicroCodex terminal coding agent.",
-      "thumb": {
-        "src": "media/p/microcodex-windows/thumb.webp",
-        "alt": "The MicroCodex coding agent running in a Windows terminal"
-      },
-      "images": [
-        {
-          "src": "media/p/microcodex-windows/thumb.webp",
-          "alt": "The MicroCodex coding agent running in a Windows terminal",
-          "caption": "The Windows terminal splash from the project README."
-        }
-      ],
       "body": [
         "this ports [MicroCodex](https://github.com/paoloanzn/microcodex) to Win32 and UCRT64. richer scripts can use an external shell."
       ],

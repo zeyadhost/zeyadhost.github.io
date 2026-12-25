@@ -1,21 +1,21 @@
 // Keep the established content format, image sizing and post parser.
 import {readFileSync, readdirSync} from 'node:fs';
+import {shareImage} from './share.mjs';
 import {join} from 'node:path';
 
 const ROOT = process.cwd();
 export const SITE_URL = (process.env.SITE_URL || 'https://zeyad.is-a.dev').replace(/\/$/, '');
-const PREVIEW = process.env.PREVIEW === '1';
 const SITE_NAME = 'zeyad';
 const AUTHOR = 'Zeyad Bekhet';
 const HOME_TITLE = 'zeyad';
-const HOME_DESCRIPTION = 'I’m Zeyad, a developer from Egypt. Explore kui, my experimental Rust OS, run early iPhone apps in Cupertab or see how I tested PicoGB on a Sprig.';
-const HOME_IMAGE = `${SITE_URL}/media/share/home.jpg?v=5`;
-const HOME_IMAGE_ALT = 'Zeyad Bekhet’s illustrated rooftop with Cairo at dusk and kui on a CRT monitor.';
+const HOME_DESCRIPTION = 'I’m Zeyad Bekhet, the developer behind kui, an experimental operating system written in Rust. I also design circuit boards and test emulators in Qena, Egypt.';
+const HOME_IMAGE = `${SITE_URL}/media/share/home.jpg?v=6`;
+const HOME_IMAGE_ALT = shareImage().alt;
 const SAME_AS = ['https://github.com/zeyadhost', 'https://x.com/zeyadhost'];
 const HOME_EMBED = {
   component: {
     type: 17,
-    accent_color: 0xffbf70,
+    accent_color: 0xc83e26,
     components: [
       { type: 12, items: [{ media: { url: HOME_IMAGE }, description: HOME_IMAGE_ALT }] },
       {
@@ -28,7 +28,7 @@ const HOME_EMBED = {
     ],
   },
 };
-const { work, more, how_i_made_it: made } = JSON.parse(readFileSync(join(ROOT, 'projects.json'), 'utf8'));
+const { work, more } = JSON.parse(readFileSync(join(ROOT, 'projects.json'), 'utf8'));
 const bySlug = new Map(work.map(project => [project.slug, project]));
 if (bySlug.size !== work.length) throw new Error('duplicate project slug');
 
@@ -66,7 +66,7 @@ function markdown(src, root = '/') {
         const size = width ? ` width="${width}" height="${height}"` : '';
         return `<img src="${url(src)}"${size} alt="${alt}" loading="lazy" decoding="async" />`;
       })
-      .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, href) => `<a href="${url(href)}">${label}</a>`)
+      .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, href) => `<a class="inline-link" href="${url(href)}">${label}</a>`)
       .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
       .replace(/(^|[^*\w])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
     return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[i]}</code>`);
@@ -194,6 +194,7 @@ ${posts
 const sitemap = () => {
   const urls = [
     ['', ''],
+    ['projects/', ''],
     ...work.map(p => [`p/${p.slug}/`, '']),
     ['blog/', posts[0]?.date || ''],
     ...posts.map(p => [`blog/${p.slug}/`, p.date]),
@@ -206,5 +207,5 @@ ${urls.map(([path, date]) => `  <url><loc>${SITE_URL}/${path}</loc>${date ? `<la
 };
 
 export const size = src => sizeOf(join(ROOT, src));
-export { PREVIEW, AUTHOR, HOME_TITLE, HOME_DESCRIPTION, HOME_IMAGE_ALT, HOME_EMBED, SAME_AS,
-  work, more, made, bySlug, posts, markdown, feed, sitemap };
+export { AUTHOR, HOME_TITLE, HOME_DESCRIPTION, HOME_IMAGE_ALT, HOME_EMBED, SAME_AS,
+  work, more, bySlug, posts, markdown, feed, sitemap };
