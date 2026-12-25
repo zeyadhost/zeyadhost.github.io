@@ -39,8 +39,8 @@ const active = path.startsWith('/p/') ? '/projects/' : path.startsWith('/blog/')
   <meta name="twitter:image:alt" content={alt}/>
   {home && <script type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@type':'Person',name:AUTHOR,url:SITE_URL+'/',sameAs:SAME_AS})}/>}
   {home && <script id="discord:component-embed" type="application/json" set:html={JSON.stringify(HOME_EMBED)}/>}
-  <link rel="icon" href="/favicon.ico?v=6" sizes="16x16 32x32 48x48 64x64"/>
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=6" sizes="180x180"/>
+  <link rel="icon" href="/favicon.svg?v=7" type="image/svg+xml" sizes="any"/>
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=7" sizes="180x180"/>
   <link rel="alternate" href="/feed.xml" title="zeyad" type="application/rss+xml"/>
   <link rel="preload" href={sans} as="font" type="font/woff2" crossorigin/>
   <link rel="preload" href={serif} as="font" type="font/woff2" crossorigin/>

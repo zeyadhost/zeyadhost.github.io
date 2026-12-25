@@ -33,6 +33,18 @@ try {
     document.querySelector('[data-weather]:not(:disabled)')?.textContent.trim(),
   ]), [3, false, 'qena, egypt']);
   assert.equal(await tab.evaluate(() => document.title), 'zeyad');
+  // Only advertise the adaptive SVG. Chromium prefers a listed ICO over it.
+  const icons = await tab.evaluate(async () => {
+    const links = document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]');
+    const urls = [...links].map(link => link.href);
+    for (const url of [...urls, '/favicon.ico']) {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+    }
+    return urls.map(url => new URL(url).pathname);
+  });
+  assert.deepEqual(icons, ['/favicon.svg', '/apple-touch-icon.png']);
   // Check painted content against its clipping ancestors, including the body.
   async function checkEdges(selector, padding = 0) {
     const clipped = await tab.evaluate((selector, padding) => {

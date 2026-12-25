@@ -181,7 +181,7 @@ a.inline-link::before,.destination i {
 /* Match the destination in every context, including project actions and archive rows. */
 a[href^="https://kernelui.pages.dev/"] { --image:url('/marks/kui.svg?v=2'); --icon:none }
 a[href="/p/picogb/"], a[href="https://sprig.hackclub.com"], a[href^="https://sprig.hackclub.com/"] { --image:url('/marks/sprig.png'); --icon:none }
-a[href^="https://zeyad.is-a.dev/"] { --image:url('/favicon.ico?v=6'); --icon:none }
+a[href^="https://zeyad.is-a.dev/"] { --image:url('/favicon.svg?v=7'); --icon:none }
 a[href^="https://github.com/"] { --icon:url('simple-icons/icons/github.svg') }
 a[href^="https://colab.research.google.com/"] { --icon:url('simple-icons/icons/googlecolab.svg'); --icon-color:var(--colab) }
 a[href^="https://lapse.hackclub.com/"] { --icon:url('simple-icons/icons/hackclub.svg') }
