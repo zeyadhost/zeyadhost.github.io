@@ -1,0 +1,54 @@
+---
+import Icon from './Icon.astro';
+---
+<div id="sound-panel" popover="auto" role="group" aria-label="sound settings">
+  <div class="transport">
+    <button id="listen" type="button" aria-label="play music">
+      <Icon name="play" size={17}/><Icon name="pause" size={17}/>
+    </button>
+    <div class="track" aria-live="polite">
+      <a data-track="ease-into-night" href="https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/ease-into-night-lofi-relax-chill/">ease into night</a>
+      <a data-track="busted-jazz" href="https://freemusicarchive.org/music/holiznacc0/lo-fi-and-chill/busted-jazz/" hidden>busted jazz</a>
+      <span>holiznacc0</span>
+    </div>
+    <button id="skip-track" type="button" aria-label="next track"><Icon name="skip-forward" size={17}/></button>
+  </div>
+  <label class="level"><Icon name="volume-1" size={17}/>
+    <input type="range" min="0" max="100" value="20" aria-label="music volume"/>
+  </label>
+  <button class="effects" role="switch" aria-checked="true">sound effects</button>
+  <p role="status" hidden>couldn’t load the track. press play to retry.</p>
+</div>
+<script src="../sound.js"></script>
+<style>
+  #sound-panel {
+    position:absolute; z-index:11; inset:calc(clamp(1rem,5.2vw,3rem) + 3.1rem) max(var(--gutter), (100% - 39rem) / 2) auto auto;
+    box-sizing:border-box; width:min(17rem, 100% - 2rem); margin:0; padding:.55rem .8rem .15rem;
+    background:var(--paper); color:var(--text); border:1px solid var(--edge); border-radius:.875rem;
+    box-shadow:0 5px 20px var(--badge-shadow); font-size:.9rem; line-height:1.35;
+  }
+  @media (scripting:none) { #sound-panel { display:none } }
+  .transport, .level, .effects { display:flex; align-items:center; gap:.8rem; min-height:44px }
+  .transport { gap:.7rem }
+  .track { flex:1 }
+  .track a { font-weight:550; color:var(--ink) }
+  .track a:hover { color:var(--accent); text-decoration:underline; text-underline-offset:.2em }
+  .track span { display:block; font-size:.81rem; color:var(--muted); margin-top:.08rem }
+  #listen { border-radius:50%; background:var(--wash); color:var(--ink) }
+  #listen:hover {color:var(--accent)}
+  #listen:not([data-playing]) :global(svg:last-child), #listen[data-playing] :global(svg:first-child) {display:none}
+  .level { color:var(--muted); padding-inline:.25rem }
+  input { margin:0; width:100%; height:32px; accent-color:var(--accent); cursor:pointer; background:none }
+  input::-webkit-slider-runnable-track { height:4px; border-radius:2px; background:var(--edge) }
+  input::-webkit-slider-thumb { margin-top:-6px }
+  input::-moz-range-track { height:4px; border-radius:2px; background:var(--edge) }
+  .effects { position:relative; justify-content:space-between; width:100%; border-top:1px solid var(--edge); border-radius:0; padding-inline:.25rem }
+  .effects::after { content:""; width:31px; height:18px; background:var(--muted); border-radius:1rem }
+  .effects::before {
+    content:""; position:absolute; right:calc(.25rem + 16px); background:var(--paper); width:12px; height:12px;
+    border-radius:50%; transition:transform .16s var(--ease)
+  }
+  .effects[aria-checked="true"]::after { background:var(--accent) }
+  .effects[aria-checked="true"]::before { transform:translateX(13px) }
+  p {color:var(--accent); margin:.4rem .25rem .7rem; font-size:.85rem}
+</style>

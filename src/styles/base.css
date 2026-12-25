@@ -89,12 +89,14 @@ button:not(:disabled):hover, a:hover { color:var(--accent) }
 .tools { --size:2rem; margin-right:-.45rem; flex-shrink:0; isolation:isolate }
 .tools > * { display:grid; place-items:center; border-radius:50%; min-width:var(--size); min-height:var(--size); position:relative; color:var(--muted) }
 .tools > :hover { color:var(--ink) }
+#audio-toggle[data-playing] { color:var(--accent) }
 .tools > :hover::before { inset:0; margin:auto; position:absolute; content:""; width:1.75rem; height:1.75rem; border-radius:50%; background:var(--wash); z-index:-1 }
 .tools > :focus-visible { outline-offset:1px }
-@media (scripting:none) { .tools [data-theme-toggle] { display:none } }
-@media(pointer:coarse) and (min-width:25rem) { .tools { --size:2.5rem } }
+@media (scripting:none) { .tools button { display:none } }
+@media(pointer:coarse) and (min-width:25rem) { .tools { --size:min(9vw,2.5rem) } }
 @media(max-width:24.99rem) { .tools { --size:1.875rem } }
-@media(max-width:21rem) { .tools { --size:1.75rem } }
+@media(max-width:22rem) { .tools { --size:1.75rem } }
+@media(max-width:21rem) { .mast { margin-inline:min(0px,50vw - 10.4rem) } }
 [data-theme="dark"] [data-theme-toggle] svg:first-child, :root:not([data-theme="dark"]) [data-theme-toggle] svg:last-child { display:none }
 .prose { overflow-wrap:anywhere }
 .text-button,.actions a,.meta a {
