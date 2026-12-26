@@ -1,7 +1,7 @@
 ---
 import { readFileSync } from 'node:fs';
 const { name, size = 18 } = Astro.props;
-const brand = name === 'github' || name === 'x-logo';
+const brand = name === 'github' || name === 'x-logo' || name === 'discord';
 const pkg = brand ? 'simple-icons' : 'lucide-static';
 const file = name === 'x-logo' ? 'x' : name;
 const svg = readFileSync('node_modules/' + pkg + '/icons/' + file + '.svg', 'utf8');

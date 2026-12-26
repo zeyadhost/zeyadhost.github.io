@@ -26,6 +26,7 @@
   --badge-shadow: rgb(38 29 16 / 7%);
   --colab: #b86806;
   --piano: #167153;
+  --discord: #5865f2;
   --veil: rgb(22 20 17 / 75%);
   --display: Newsreader, Georgia, serif;
   --sans: Geist, 'Helvetica Neue', Arial, sans-serif;
@@ -47,6 +48,7 @@
   --badge-shadow: rgb(0 0 0 / 18%);
   --colab: #ffb951;
   --piano: #81dfb5;
+  --discord: #929eff;
   --shadow: rgb(0 0 0 / 42%);
 }
 * { box-sizing:border-box }

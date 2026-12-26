@@ -1,0 +1,609 @@
+---
+import Icon from './Icon.astro';
+
+const USER_ID = '1082690591156088932';
+const PROFILE_URL = `https://discord.com/users/${USER_ID}`;
+---
+<span class="discord"><button class="inline-link" type="button" data-discord disabled aria-expanded="false"
+  aria-label="zeyadhost on discord" aria-controls="discord-presence"><Icon name="discord" size={14}/>@zeyadhost</button><span id="discord-presence" role="group" aria-label="discord profile for zeyadhost" hidden>
+    <span class="dc-head">
+      <span class="dc-avatar-frame" data-avatar-frame hidden></span>
+      <span class="dc-identity">
+        <span class="dc-name-row">
+          <span class="dc-dot" data-dot data-status="offline" aria-hidden="true"></span>
+          <strong data-display-name>zeyadhost</strong>
+          <span class="dc-handle" data-handle hidden></span>
+        </span>
+        <span class="dc-status" role="status" aria-atomic="true">connecting to discord…</span>
+        <span class="dc-custom" data-custom hidden></span>
+      </span>
+    </span>
+    <span class="dc-activities" data-activities hidden></span>
+    <span class="dc-foot">
+      <a class="dc-profile" href={PROFILE_URL}>open discord profile <Icon name="arrow-right" size={14}/></a>
+    </span>
+  </span></span><script>
+  import { onPage } from '../on-page';
+
+  const USER_ID = '1082690591156088932';
+  const WS_URL = 'wss://api.lanyard.rest/socket';
+  const REST_URL = `https://api.lanyard.rest/v1/users/${USER_ID}`;
+
+  type LanyardUser = {
+    id: string;
+    username?: string;
+    global_name?: string | null;
+    display_name?: string | null;
+    avatar?: string | null;
+    avatar_decoration_data?: { asset?: string | null } | null;
+  };
+  type LanyardActivity = {
+    id?: string;
+    name?: string;
+    type?: number;
+    state?: string | null;
+    details?: string | null;
+    application_id?: string | null;
+    timestamps?: { start?: number; end?: number } | null;
+    assets?: {
+      large_image?: string | null;
+      large_text?: string | null;
+      small_image?: string | null;
+      small_text?: string | null;
+    } | null;
+    party?: { size?: [number, number] } | null;
+    emoji?: { id?: string | null; name?: string | null; animated?: boolean } | null;
+  };
+  type LanyardSpotify = {
+    song: string;
+    artist: string;
+    album?: string;
+    album_art_url?: string | null;
+    timestamps?: { start?: number; end?: number } | null;
+  };
+  type LanyardData = {
+    discord_user?: LanyardUser;
+    discord_status?: 'online' | 'idle' | 'dnd' | 'offline';
+    active_on_discord_desktop?: boolean;
+    active_on_discord_mobile?: boolean;
+    active_on_discord_web?: boolean;
+    listening_to_spotify?: boolean;
+    spotify?: LanyardSpotify | null;
+    activities?: LanyardActivity[];
+  };
+
+  const STATUS_LABEL: Record<string, string> = {
+    online: 'online',
+    idle: 'idle',
+    dnd: 'do not disturb',
+    offline: 'offline',
+  };
+  const ACTIVITY_VERB: Record<number, string> = {
+    0: 'playing',
+    1: 'streaming',
+    2: 'listening to',
+    3: 'watching',
+    5: 'competing in',
+  };
+
+  let latest: LanyardData | null = null;
+  let socket: WebSocket | null = null;
+  let heartbeat: number | undefined;
+  let reconnectTimer: number | undefined;
+  let restPending = false;
+  let failed = false;
+  const subscribers = new Set<() => void>();
+
+  function notify() {
+    for (const fn of subscribers) fn();
+  }
+
+  function safeHttps(url: string | null | undefined): string | null {
+    if (!url) return null;
+    try {
+      const parsed = new URL(url);
+      return parsed.protocol === 'https:' ? parsed.href : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function resolveAsset(image: string | null | undefined, appId: string | null | undefined): string | null {
+    if (!image) return null;
+    if (image.startsWith('mp:external/')) return safeHttps(`https://media.discordapp.net/${image.slice(3)}`);
+    if (image.startsWith('spotify:')) return safeHttps(`https://i.scdn.co/image/${image.slice(8)}`);
+    if (image.startsWith('https://')) return safeHttps(image);
+    if (appId && /^[\w-]+$/.test(image) && /^\d+$/.test(appId)) {
+      return `https://cdn.discordapp.com/app-assets/${appId}/${image}.png?size=128`;
+    }
+    return null;
+  }
+
+  function formatDuration(ms: number): string {
+    const total = Math.max(0, Math.floor(ms / 1000));
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+  }
+
+  function formatTimestamp(ts: { start?: number; end?: number } | null | undefined, isSpotify = false): string {
+    if (!ts) return '';
+    const now = Date.now();
+    if (isSpotify && typeof ts.start === 'number' && typeof ts.end === 'number' && ts.end > ts.start) {
+      const elapsed = Math.min(ts.end - ts.start, Math.max(0, now - ts.start));
+      return `${formatDuration(elapsed)} / ${formatDuration(ts.end - ts.start)}`;
+    }
+    if (typeof ts.end === 'number' && ts.end > now) {
+      return `${formatDuration(ts.end - now)} left`;
+    }
+    if (typeof ts.start === 'number' && ts.start <= now) {
+      return `${formatDuration(now - ts.start)} elapsed`;
+    }
+    return '';
+  }
+
+  async function fetchFallback() {
+    if (restPending) return;
+    restPending = true;
+    try {
+      const response = await fetch(REST_URL, {
+        referrerPolicy: 'no-referrer',
+        signal: AbortSignal.timeout(6000),
+      });
+      if (!response.ok) throw new Error('Lanyard unavailable');
+      const body = await response.json();
+      if (body?.success && body.data) {
+        latest = body.data;
+        failed = false;
+      } else if (!latest) {
+        failed = true;
+      }
+    } catch {
+      if (!latest) failed = true;
+    } finally {
+      restPending = false;
+      notify();
+    }
+  }
+
+  function ensureConnection() {
+    if (socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)) return;
+    clearTimeout(reconnectTimer);
+    try {
+      const ws = new WebSocket(WS_URL);
+      socket = ws;
+      ws.addEventListener('message', event => {
+        try {
+          const msg = JSON.parse(String(event.data));
+          if (msg.op === 1 && msg.d?.heartbeat_interval) {
+            ws.send(JSON.stringify({ op: 2, d: { subscribe_to_id: USER_ID } }));
+            clearInterval(heartbeat);
+            heartbeat = window.setInterval(() => {
+              if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ op: 3 }));
+            }, msg.d.heartbeat_interval);
+          } else if (msg.op === 0 && (msg.t === 'INIT_STATE' || msg.t === 'PRESENCE_UPDATE') && msg.d) {
+            latest = msg.d;
+            failed = false;
+            notify();
+          }
+        } catch {}
+      });
+      ws.addEventListener('error', () => {
+        if (!latest) fetchFallback();
+      });
+      ws.addEventListener('close', () => {
+        clearInterval(heartbeat);
+        if (socket === ws) socket = null;
+        if (!latest) fetchFallback();
+        if (subscribers.size > 0) {
+          reconnectTimer = window.setTimeout(ensureConnection, 8000);
+        }
+      });
+    } catch {
+      fetchFallback();
+    }
+  }
+
+  function makeImage(src: string, alt: string, width: number, height: number, className: string, title?: string | null) {
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = alt;
+    img.width = width;
+    img.height = height;
+    img.className = className;
+    img.decoding = 'async';
+    img.referrerPolicy = 'no-referrer';
+    if (title) img.title = title;
+    img.addEventListener('error', () => img.remove(), { once: true });
+    return img;
+  }
+
+  onPage<HTMLButtonElement>('[data-discord]', (button, signal) => {
+    const wrapper = button.parentElement!;
+    const panel = document.getElementById('discord-presence')!;
+    const avatarFrame = panel.querySelector<HTMLElement>('[data-avatar-frame]')!;
+    const dot = panel.querySelector<HTMLElement>('[data-dot]')!;
+    const displayName = panel.querySelector<HTMLElement>('[data-display-name]')!;
+    const handleEl = panel.querySelector<HTMLElement>('[data-handle]')!;
+    const statusEl = panel.querySelector<HTMLElement>('[role=status]')!;
+    const customEl = panel.querySelector<HTMLElement>('[data-custom]')!;
+    const activitiesEl = panel.querySelector<HTMLElement>('[data-activities]')!;
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+    let pinned = false;
+    let timer: number | undefined;
+    let clock: number | undefined;
+    let lastAvatarKey = '';
+    let liveTimeNodes: Array<{ el: HTMLElement; ts: { start?: number; end?: number }; spotify: boolean }> = [];
+
+    function position() {
+      if (panel.hidden) return;
+      const rect = button.getBoundingClientRect();
+      const { offsetWidth: w, offsetHeight: h } = panel;
+      const x = rect.left + (rect.width - w) / 2;
+      const y = innerHeight - rect.bottom >= h + 16 ? rect.bottom + 6 : rect.top - h - 6;
+      panel.style.left = Math.max(10, Math.min(x, document.documentElement.clientWidth - w - 10)) + 'px';
+      panel.style.top = Math.max(10, Math.min(y, innerHeight - h - 10)) + 'px';
+    }
+
+    function updateClocks() {
+      for (const item of liveTimeNodes) {
+        item.el.textContent = formatTimestamp(item.ts, item.spotify);
+      }
+    }
+
+    function render() {
+      if (panel.hidden) return;
+      if (!latest) {
+        dot.dataset.status = 'offline';
+        displayName.textContent = 'zeyadhost';
+        handleEl.hidden = true;
+        statusEl.textContent = failed ? 'status unavailable' : 'connecting to discord…';
+        avatarFrame.hidden = true;
+        customEl.hidden = true;
+        activitiesEl.hidden = true;
+        liveTimeNodes = [];
+        position();
+        return;
+      }
+
+      const d = latest;
+      const user = d.discord_user;
+      const st = d.discord_status || 'offline';
+      const stText = STATUS_LABEL[st] || 'offline';
+      const devices = [
+        d.active_on_discord_desktop && 'desktop',
+        d.active_on_discord_mobile && 'mobile',
+        d.active_on_discord_web && 'web',
+      ].filter(Boolean) as string[];
+
+      dot.dataset.status = st;
+      const name = user?.global_name || user?.display_name || user?.username || 'zeyadhost';
+      const uname = user?.username || 'zeyadhost';
+      displayName.textContent = name;
+      if (name.toLowerCase() !== uname.toLowerCase()) {
+        handleEl.textContent = '@' + uname;
+        handleEl.hidden = false;
+      } else {
+        handleEl.hidden = true;
+      }
+      statusEl.textContent = st !== 'offline' && devices.length ? `${stText} · ${devices[0]}` : stText;
+
+      // Avatar + Discord avatar decoration
+      const avHash = user?.avatar || '';
+      const decoAsset = user?.avatar_decoration_data?.asset || '';
+      const animated = !reducedMotion.matches;
+      const avatarKey = `${avHash}|${decoAsset}|${animated}`;
+      if (avatarKey !== lastAvatarKey) {
+        lastAvatarKey = avatarKey;
+        avatarFrame.replaceChildren();
+        const avExt = avHash.startsWith('a_') && animated ? 'gif' : 'png';
+        const avSrc = avHash
+          ? `https://cdn.discordapp.com/avatars/${USER_ID}/${avHash}.${avExt}?size=128`
+          : `https://cdn.discordapp.com/embed/avatars/0.png`;
+        avatarFrame.append(makeImage(avSrc, `${uname} discord avatar`, 40, 40, 'dc-avatar'));
+        if (decoAsset && /^[\w-]+$/.test(decoAsset)) {
+          const decoSrc = `https://cdn.discordapp.com/avatar-decoration-presets/${decoAsset}.png?size=96&passthrough=${animated ? 'true' : 'false'}`;
+          avatarFrame.append(makeImage(decoSrc, '', 48, 48, 'dc-decoration'));
+        }
+        avatarFrame.hidden = false;
+      }
+
+      // Custom status (type 4)
+      const custom = (d.activities || []).find(a => a.type === 4 && (a.state || a.emoji));
+      if (custom) {
+        customEl.replaceChildren();
+        if (custom.emoji?.id && /^\d+$/.test(custom.emoji.id)) {
+          const ext = custom.emoji.animated && animated ? 'gif' : 'webp';
+          customEl.append(makeImage(
+            `https://cdn.discordapp.com/emojis/${custom.emoji.id}.${ext}?size=32`,
+            custom.emoji.name || '',
+            15, 15, 'dc-emoji',
+          ));
+        } else if (custom.emoji?.name) {
+          const em = document.createElement('span');
+          em.textContent = custom.emoji.name;
+          customEl.append(em);
+        }
+        if (custom.state) {
+          const txt = document.createElement('span');
+          txt.textContent = custom.state;
+          customEl.append(txt);
+        }
+        customEl.hidden = false;
+      } else {
+        customEl.hidden = true;
+      }
+
+      // RPC activities + Spotify
+      activitiesEl.replaceChildren();
+      liveTimeNodes = [];
+
+      const rpcList = (d.activities || []).filter(
+        a => a.type !== 4 && !(d.listening_to_spotify && (a.id === 'spotify:1' || a.type === 2 && a.name === 'Spotify')),
+      );
+
+      for (const act of rpcList) {
+        const row = document.createElement('span');
+        row.className = 'dc-act';
+
+        const largeUrl = resolveAsset(act.assets?.large_image, act.application_id);
+        const smallUrl = resolveAsset(act.assets?.small_image, act.application_id);
+        if (largeUrl) {
+          const artWrap = document.createElement('span');
+          artWrap.className = 'dc-art-wrap';
+          artWrap.append(makeImage(largeUrl, act.assets?.large_text || act.name || 'activity', 44, 44, 'dc-art', act.assets?.large_text));
+          if (smallUrl) {
+            artWrap.append(makeImage(smallUrl, act.assets?.small_text || '', 18, 18, 'dc-art-small', act.assets?.small_text));
+          }
+          row.append(artWrap);
+        }
+
+        const body = document.createElement('span');
+        body.className = 'dc-act-body';
+        const verb = ACTIVITY_VERB[act.type ?? 0];
+        if (verb) {
+          const kind = document.createElement('span');
+          kind.className = 'dc-act-kind';
+          kind.textContent = verb;
+          body.append(kind);
+        }
+        if (act.name) {
+          const title = document.createElement('strong');
+          title.className = 'dc-act-title';
+          title.textContent = act.name;
+          body.append(title);
+        }
+        if (act.details) {
+          const det = document.createElement('span');
+          det.className = 'dc-act-line';
+          det.textContent = act.details;
+          body.append(det);
+        }
+        if (act.state) {
+          const stLine = document.createElement('span');
+          stLine.className = 'dc-act-line';
+          const party = act.party?.size?.length === 2 ? ` (${act.party.size[0]} of ${act.party.size[1]})` : '';
+          stLine.textContent = act.state + party;
+          body.append(stLine);
+        }
+        const timeText = formatTimestamp(act.timestamps, false);
+        if (timeText && act.timestamps) {
+          const timeEl = document.createElement('span');
+          timeEl.className = 'dc-act-time';
+          timeEl.textContent = timeText;
+          body.append(timeEl);
+          liveTimeNodes.push({ el: timeEl, ts: act.timestamps, spotify: false });
+        }
+        row.append(body);
+        activitiesEl.append(row);
+      }
+
+      if (d.listening_to_spotify && d.spotify) {
+        const sp = d.spotify;
+        const row = document.createElement('span');
+        row.className = 'dc-act';
+
+        const artUrl = safeHttps(sp.album_art_url);
+        if (artUrl) {
+          const artWrap = document.createElement('span');
+          artWrap.className = 'dc-art-wrap';
+          artWrap.append(makeImage(artUrl, sp.album || sp.song, 44, 44, 'dc-art', sp.album));
+          row.append(artWrap);
+        }
+
+        const body = document.createElement('span');
+        body.className = 'dc-act-body';
+        const kind = document.createElement('span');
+        kind.className = 'dc-act-kind';
+        kind.textContent = 'listening to spotify';
+        body.append(kind);
+
+        const title = document.createElement('strong');
+        title.className = 'dc-act-title';
+        title.textContent = sp.song;
+        body.append(title);
+
+        if (sp.artist) {
+          const artist = document.createElement('span');
+          artist.className = 'dc-act-line';
+          artist.textContent = `by ${sp.artist}`;
+          body.append(artist);
+        }
+        const timeText = formatTimestamp(sp.timestamps, true);
+        if (timeText && sp.timestamps) {
+          const timeEl = document.createElement('span');
+          timeEl.className = 'dc-act-time';
+          timeEl.textContent = timeText;
+          body.append(timeEl);
+          liveTimeNodes.push({ el: timeEl, ts: sp.timestamps, spotify: true });
+        }
+        row.append(body);
+        activitiesEl.append(row);
+      }
+
+      activitiesEl.hidden = activitiesEl.childElementCount === 0;
+      position();
+    }
+
+    function openPanel() {
+      clearTimeout(timer);
+      button.setAttribute('aria-expanded', 'true');
+      panel.hidden = false;
+      ensureConnection();
+      render();
+      clearInterval(clock);
+      clock = window.setInterval(updateClocks, 1000);
+    }
+
+    function closePanel() {
+      clearTimeout(timer);
+      clearInterval(clock);
+      pinned = false;
+      panel.hidden = true;
+      button.setAttribute('aria-expanded', 'false');
+    }
+
+    subscribers.add(render);
+    button.disabled = false;
+
+    wrapper.addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'mouse') return;
+      clearTimeout(timer);
+      if (panel.hidden) timer = window.setTimeout(openPanel, 180);
+    }, { signal });
+    wrapper.addEventListener('pointerleave', event => {
+      if (event.pointerType !== 'mouse') return;
+      clearTimeout(timer);
+      if (!pinned && !wrapper.matches(':focus-within')) timer = window.setTimeout(closePanel, 180);
+    }, { signal });
+    button.addEventListener('focus', () => {
+      if (button.matches(':focus-visible')) openPanel();
+    }, { signal });
+    button.addEventListener('click', () => {
+      if (pinned) return closePanel();
+      pinned = true;
+      openPanel();
+    }, { signal });
+    wrapper.addEventListener('focusout', event => {
+      if (!wrapper.contains(event.relatedTarget as Node)) closePanel();
+    }, { signal });
+    document.addEventListener('pointerdown', event => {
+      if (!wrapper.contains(event.target as Node)) closePanel();
+    }, { signal });
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape') return;
+      if (panel.contains(document.activeElement)) button.focus();
+      closePanel();
+    }, { signal });
+    window.addEventListener('scroll', position, { passive: true, signal });
+    window.addEventListener('resize', position, { signal });
+    signal.addEventListener('abort', () => {
+      clearTimeout(timer);
+      clearInterval(clock);
+      subscribers.delete(render);
+    });
+  });
+</script>
+<style>
+  .discord { display:inline-flex; vertical-align:baseline }
+  [data-discord] { min-height:0; letter-spacing:inherit }
+  [data-discord]:disabled { cursor:text }
+  [data-discord]:focus-visible { outline:2px solid var(--accent); outline-offset:3px; border-radius:.24rem }
+  [data-discord] :global(.icon) { color:var(--discord); align-self:center }
+
+  #discord-presence {
+    --st-online: #2e7d4f;
+    --st-idle: #b86806;
+    --st-dnd: #ac341e;
+    --st-offline: #8c8a80;
+    position:fixed; z-index:6; width:min(18.5rem, calc(100% - 20px));
+    max-height:calc(100dvh - 20px); overflow:auto; padding:.72rem .82rem;
+    border:1px solid var(--edge); border-radius:.74rem; background:var(--paper);
+    box-shadow:0 6px 20px -6px var(--shadow); color:var(--text);
+    font-size:.875rem; line-height:1.45; letter-spacing:-.01em;
+    display:flex; flex-direction:column; gap:.62rem;
+  }
+  :global(:root[data-theme="dark"]) #discord-presence {
+    --st-online: #5cc98a;
+    --st-idle: #f0b24a;
+    --st-dnd: #ff8c73;
+    --st-offline: #7c7a72;
+  }
+
+  .dc-head { display:flex; align-items:center; gap:.62rem; min-width:0 }
+  .dc-avatar-frame {
+    position:relative; width:48px; height:48px; flex:none;
+    display:grid; place-items:center;
+  }
+  #discord-presence :global(.dc-avatar) {
+    width:40px; height:40px; border-radius:50%; object-fit:cover; display:block;
+    border:1px solid var(--edge);
+  }
+  #discord-presence :global(.dc-decoration) {
+    position:absolute; inset:0; width:48px; height:48px; object-fit:contain;
+    pointer-events:none;
+  }
+
+  .dc-identity { display:flex; flex-direction:column; min-width:0; flex:1 }
+  .dc-name-row { display:flex; align-items:center; gap:.38rem; flex-wrap:wrap; min-width:0 }
+  .dc-name-row strong { color:var(--ink); font-weight:550; line-height:1.3 }
+  .dc-handle { color:var(--muted); font-size:.82rem; line-height:1.3 }
+  .dc-dot {
+    width:7px; height:7px; border-radius:50%; flex:none; background:var(--st-offline);
+  }
+  .dc-dot[data-status="online"] { background:var(--st-online) }
+  .dc-dot[data-status="idle"] { background:var(--st-idle) }
+  .dc-dot[data-status="dnd"] { background:var(--st-dnd) }
+  .dc-status { color:var(--muted); font-size:.82rem; line-height:1.35 }
+  .dc-custom {
+    display:flex; align-items:center; gap:.3rem; margin-top:.18rem;
+    font-size:.82rem; color:var(--text); line-height:1.35; overflow-wrap:anywhere;
+  }
+  #discord-presence :global(.dc-emoji) { width:15px; height:15px; object-fit:contain; flex:none }
+
+  .dc-activities {
+    display:flex; flex-direction:column; gap:.58rem;
+    padding-top:.58rem; border-top:1px solid var(--edge);
+  }
+  #discord-presence :global(.dc-act) { display:flex; align-items:flex-start; gap:.58rem; min-width:0 }
+  #discord-presence :global(.dc-art-wrap) { position:relative; width:44px; height:44px; flex:none; margin-top:2px }
+  #discord-presence :global(.dc-art) {
+    width:44px; height:44px; border-radius:.42rem; object-fit:cover; display:block;
+    border:1px solid var(--edge);
+  }
+  #discord-presence :global(.dc-art-small) {
+    position:absolute; right:-4px; bottom:-4px; width:18px; height:18px;
+    border-radius:50%; object-fit:cover; background:var(--paper);
+    border:2px solid var(--paper); box-shadow:0 1px 2px var(--shadow);
+  }
+  #discord-presence :global(.dc-act-body) { display:flex; flex-direction:column; min-width:0; flex:1 }
+  #discord-presence :global(.dc-act-kind) { font-size:.76rem; color:var(--muted); line-height:1.3 }
+  #discord-presence :global(.dc-act-title) {
+    color:var(--ink); font-weight:550; font-size:.855rem; line-height:1.32;
+    overflow-wrap:anywhere;
+  }
+  #discord-presence :global(.dc-act-line) {
+    color:var(--text); font-size:.81rem; line-height:1.35; overflow-wrap:anywhere;
+  }
+  #discord-presence :global(.dc-act-time) {
+    color:var(--muted); font-size:.77rem; font-variant-numeric:tabular-nums;
+    line-height:1.35; margin-top:.08rem;
+  }
+
+  .dc-foot {
+    padding-top:.52rem; border-top:1px solid var(--edge);
+    display:flex; align-items:center;
+  }
+  .dc-profile {
+    display:inline-flex; align-items:center; gap:.32rem;
+    color:var(--ink); font-size:.82rem; font-weight:500;
+    text-decoration:underline; text-decoration-color:var(--rule);
+    text-underline-offset:.22em;
+  }
+  .dc-profile:hover, .dc-profile:focus-visible {
+    color:var(--accent); text-decoration-color:currentColor;
+  }
+</style>
