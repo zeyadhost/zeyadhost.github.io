@@ -32,12 +32,12 @@ try {
     document.querySelectorAll('.tools a').length,
     !!document.querySelector('footer, #cairo'),
     document.querySelector('[data-weather]:not(:disabled)')?.textContent.trim(),
-    document.querySelector('[data-discord]:not(:disabled)')?.textContent.trim(),
-    !!document.querySelector('[data-discord] svg.icon'),
+    document.querySelector('a[data-discord]')?.textContent.trim(),
+    document.querySelector('a[data-discord]')?.href,
     !!document.querySelector('[data-discord] .dc-dot'),
     document.querySelector('#discord-presence a.dc-profile')?.href,
     /via lanyard/i.test(document.querySelector('#discord-presence')?.textContent || ''),
-  ]), [3, false, 'qena, egypt', '@zeyadhost', true, false, 'https://discord.com/users/1082690591156088932', false]);
+  ]), [3, false, 'qena, egypt', '@zeyadhost', 'https://discord.com/users/1082690591156088932', false, 'https://discord.com/users/1082690591156088932', false]);
   assert.equal(await tab.evaluate(() => document.title), 'zeyad');
   // Only advertise the adaptive SVG. Chromium prefers a listed ICO over it.
   const icons = await tab.evaluate(async () => {
@@ -321,7 +321,19 @@ try {
   });
   await discordTab.go(site.url + '/');
   assert.equal(await discordTab.evaluate(() => window.__lanyardTest.sockets.length), 0, 'should not connect WebSocket before interaction');
-  await discordTab.evaluate(() => document.querySelector('[data-discord]').click());
+  // Clicking @zeyadhost must follow its Discord profile URL rather than being intercepted.
+  assert.equal(await discordTab.evaluate(() => {
+    const link = document.querySelector('a[data-discord]');
+    let cancelled = true;
+    const stop = event => { cancelled = event.defaultPrevented; event.preventDefault(); };
+    link.addEventListener('click', stop, { once: true });
+    link.click();
+    return link.href === 'https://discord.com/users/1082690591156088932' && !cancelled;
+  }), true, 'clicking @zeyadhost should navigate directly to the Discord profile URL');
+  await discordTab.evaluate(() => {
+    const wrapper = document.querySelector('.discord');
+    wrapper.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+  });
   const state = await discordTab.evaluate(async () => {
     for (let i = 0; i < 40; i++) {
       if (document.querySelector('#discord-presence .dc-decoration')) break;
@@ -333,6 +345,7 @@ try {
       wsUrl: window.__lanyardTest.sockets[0]?.url,
       subscribe: window.__lanyardTest.sent[0],
       hidden: panel.hidden,
+      destinationHidden: document.querySelector('.destination')?.hidden,
       name: panel.querySelector('[data-display-name]')?.textContent,
       handle: panel.querySelector('[data-handle]')?.textContent,
       status: panel.querySelector('[role=status]')?.textContent,
@@ -350,6 +363,7 @@ try {
   assert.equal(state.wsUrl, 'wss://api.lanyard.rest/socket');
   assert.deepEqual(state.subscribe, { op: 2, d: { subscribe_to_id: '1082690591156088932' } });
   assert.equal(state.hidden, false);
+  assert.equal(state.destinationHidden, true);
   assert.equal(state.name, 'zy');
   assert.equal(state.handle, '@zeyadhost');
   assert.equal(state.status, 'do not disturb · desktop');

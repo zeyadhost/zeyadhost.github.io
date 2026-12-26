@@ -4,8 +4,8 @@ import Icon from './Icon.astro';
 const USER_ID = '1082690591156088932';
 const PROFILE_URL = `https://discord.com/users/${USER_ID}`;
 ---
-<span class="discord"><button class="inline-link" type="button" data-discord disabled aria-expanded="false"
-  aria-label="zeyadhost on discord" aria-controls="discord-presence"><Icon name="discord" size={14}/>@zeyadhost</button><span id="discord-presence" role="group" aria-label="discord profile for zeyadhost" hidden>
+<span class="discord"><a class="inline-link" href={PROFILE_URL} data-discord aria-expanded="false"
+  aria-label="zeyadhost on discord" aria-controls="discord-presence">@zeyadhost</a><span id="discord-presence" role="group" aria-label="discord profile for zeyadhost" hidden>
     <span class="dc-head">
       <span class="dc-avatar-frame" data-avatar-frame hidden></span>
       <span class="dc-identity">
@@ -220,8 +220,8 @@ const PROFILE_URL = `https://discord.com/users/${USER_ID}`;
     return img;
   }
 
-  onPage<HTMLButtonElement>('[data-discord]', (button, signal) => {
-    const wrapper = button.parentElement!;
+  onPage<HTMLAnchorElement>('[data-discord]', (trigger, signal) => {
+    const wrapper = trigger.parentElement!;
     const panel = document.getElementById('discord-presence')!;
     const avatarFrame = panel.querySelector<HTMLElement>('[data-avatar-frame]')!;
     const dot = panel.querySelector<HTMLElement>('[data-dot]')!;
@@ -232,7 +232,6 @@ const PROFILE_URL = `https://discord.com/users/${USER_ID}`;
     const activitiesEl = panel.querySelector<HTMLElement>('[data-activities]')!;
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-    let pinned = false;
     let timer: number | undefined;
     let clock: number | undefined;
     let lastAvatarKey = '';
@@ -240,7 +239,7 @@ const PROFILE_URL = `https://discord.com/users/${USER_ID}`;
 
     function position() {
       if (panel.hidden) return;
-      const rect = button.getBoundingClientRect();
+      const rect = trigger.getBoundingClientRect();
       const { offsetWidth: w, offsetHeight: h } = panel;
       const x = rect.left + (rect.width - w) / 2;
       const y = innerHeight - rect.bottom >= h + 16 ? rect.bottom + 6 : rect.top - h - 6;
@@ -450,7 +449,7 @@ const PROFILE_URL = `https://discord.com/users/${USER_ID}`;
 
     function openPanel() {
       clearTimeout(timer);
-      button.setAttribute('aria-expanded', 'true');
+      trigger.setAttribute('aria-expanded', 'true');
       panel.hidden = false;
       ensureConnection();
       render();
@@ -461,13 +460,11 @@ const PROFILE_URL = `https://discord.com/users/${USER_ID}`;
     function closePanel() {
       clearTimeout(timer);
       clearInterval(clock);
-      pinned = false;
       panel.hidden = true;
-      button.setAttribute('aria-expanded', 'false');
+      trigger.setAttribute('aria-expanded', 'false');
     }
 
     subscribers.add(render);
-    button.disabled = false;
 
     wrapper.addEventListener('pointerenter', event => {
       if (event.pointerType !== 'mouse') return;
@@ -477,15 +474,10 @@ const PROFILE_URL = `https://discord.com/users/${USER_ID}`;
     wrapper.addEventListener('pointerleave', event => {
       if (event.pointerType !== 'mouse') return;
       clearTimeout(timer);
-      if (!pinned && !wrapper.matches(':focus-within')) timer = window.setTimeout(closePanel, 180);
+      if (!wrapper.matches(':focus-within')) timer = window.setTimeout(closePanel, 180);
     }, { signal });
-    button.addEventListener('focus', () => {
-      if (button.matches(':focus-visible')) openPanel();
-    }, { signal });
-    button.addEventListener('click', () => {
-      if (pinned) return closePanel();
-      pinned = true;
-      openPanel();
+    trigger.addEventListener('focus', () => {
+      if (trigger.matches(':focus-visible')) openPanel();
     }, { signal });
     wrapper.addEventListener('focusout', event => {
       if (!wrapper.contains(event.relatedTarget as Node)) closePanel();
@@ -495,7 +487,7 @@ const PROFILE_URL = `https://discord.com/users/${USER_ID}`;
     }, { signal });
     document.addEventListener('keydown', event => {
       if (event.key !== 'Escape') return;
-      if (panel.contains(document.activeElement)) button.focus();
+      if (panel.contains(document.activeElement)) trigger.focus();
       closePanel();
     }, { signal });
     window.addEventListener('scroll', position, { passive: true, signal });
@@ -510,9 +502,7 @@ const PROFILE_URL = `https://discord.com/users/${USER_ID}`;
 <style>
   .discord { display:inline-flex; vertical-align:baseline }
   [data-discord] { min-height:0; letter-spacing:inherit }
-  [data-discord]:disabled { cursor:text }
   [data-discord]:focus-visible { outline:2px solid var(--accent); outline-offset:3px; border-radius:.24rem }
-  [data-discord] :global(.icon) { color:var(--discord); align-self:center }
 
   #discord-presence {
     --st-online: #2e7d4f;

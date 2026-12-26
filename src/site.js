@@ -2,7 +2,7 @@ import { onPage } from './on-page';
 
 // A local destination preview. Never request a third-party favicon or page.
 onPage('.destination', (preview, signal) => {
-  const triggers = document.querySelectorAll('a.inline-link, .actions a, .tools a, .meta a, .archive a[href^="https:"], .collection a, .badges a');
+  const triggers = document.querySelectorAll('a.inline-link:not([data-discord]), .actions a, .tools a, .meta a, .archive a[href^="https:"], .collection a, .badges a');
   let timer;
 
   function hide() {
