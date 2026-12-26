@@ -32,7 +32,12 @@ try {
     document.querySelectorAll('.tools a').length,
     !!document.querySelector('footer, #cairo'),
     document.querySelector('[data-weather]:not(:disabled)')?.textContent.trim(),
-  ]), [3, false, 'qena, egypt']);
+    document.querySelector('a[data-discord]')?.textContent.trim(),
+    document.querySelector('a[data-discord]')?.href,
+    !!document.querySelector('[data-discord] .dc-dot'),
+    document.querySelector('#discord-presence a.dc-profile')?.href,
+    /via lanyard/i.test(document.querySelector('#discord-presence')?.textContent || ''),
+  ]), [3, false, 'qena, egypt', '@zeyadhost', 'https://discord.com/users/1082690591156088932', false, 'https://discord.com/users/1082690591156088932', false]);
   assert.equal(await tab.evaluate(() => document.title), 'zeyad');
   // Only advertise the adaptive SVG. Chromium prefers a listed ICO over it.
   const icons = await tab.evaluate(async () => {
@@ -233,7 +238,181 @@ try {
       .some(control => control.getClientRects().length > 0)), false, 'script-only controls should be hidden');
   }
   await tab.close();
-  console.log('ok — skip link, contact controls, music retry, effects, stamps, navigation spacing, search, certificates, baseline, lightbox, kui recording, cupertab, email, 404, no-JS navigation');
+
+  // Exercise the Discord Lanyard WebSocket popover (avatar decoration, RPC, Spotify, live updates).
+  const discordTab = await browser.tab();
+  await Promise.all(['Page.enable', 'Runtime.enable'].map(method => discordTab.call(method)));
+  await discordTab.call('Emulation.setDeviceMetricsOverride', { width: 390, height: 800, deviceScaleFactor: 2, mobile: true });
+  await discordTab.call('Page.addScriptToEvaluateOnNewDocument', {
+    source: `(() => {
+      const sent = [];
+      const sockets = [];
+      class FakeWebSocket extends EventTarget {
+        static CONNECTING = 0;
+        static OPEN = 1;
+        static CLOSING = 2;
+        static CLOSED = 3;
+        constructor(url) {
+          super();
+          this.url = url;
+          this.readyState = 1;
+          sockets.push(this);
+          queueMicrotask(() => {
+            this.dispatchEvent(new MessageEvent('message', {
+              data: JSON.stringify({ op: 1, d: { heartbeat_interval: 30000 } }),
+            }));
+          });
+        }
+        send(payload) {
+          const parsed = JSON.parse(payload);
+          sent.push(parsed);
+          if (parsed.op === 2) {
+            queueMicrotask(() => {
+              this.dispatchEvent(new MessageEvent('message', {
+                data: JSON.stringify({
+                  op: 0,
+                  t: 'INIT_STATE',
+                  d: {
+                    discord_user: {
+                      id: '1082690591156088932',
+                      username: 'zeyadhost',
+                      global_name: 'zy',
+                      avatar: '88648d555bc2a136f3bcec56534af0a2',
+                      avatar_decoration_data: { asset: 'a_55c9d0354290afa8b7fe47ea9bd7dbcf' },
+                    },
+                    discord_status: 'dnd',
+                    active_on_discord_desktop: true,
+                    listening_to_spotify: true,
+                    spotify: {
+                      song: 'Ease into Night',
+                      artist: 'HoliznaCC0',
+                      album: 'Public Domain Lofi',
+                      album_art_url: 'https://i.scdn.co/image/ab67616d0000b273demo',
+                      timestamps: { start: Date.now() - 45000, end: Date.now() + 95000 },
+                    },
+                    activities: [
+                      { type: 4, state: 'building kui' },
+                      {
+                        type: 0,
+                        name: 'Neovim',
+                        details: 'editing kernel/src/gfx/controls.rs',
+                        state: 'workspace: kui',
+                        application_id: '782685898163617802',
+                        timestamps: { start: Date.now() - 125000 },
+                        assets: {
+                          large_image: 'rust',
+                          large_text: 'Rust',
+                          small_image: 'neovim',
+                          small_text: 'Neovim',
+                        },
+                      },
+                    ],
+                  },
+                }),
+              }));
+            });
+          }
+        }
+        close() { this.readyState = 3; }
+      }
+      window.WebSocket = FakeWebSocket;
+      window.__lanyardTest = { sent, sockets };
+    })();`,
+  });
+  await discordTab.go(site.url + '/');
+  assert.equal(await discordTab.evaluate(() => window.__lanyardTest.sockets.length), 0, 'should not connect WebSocket before interaction');
+  // Clicking @zeyadhost must follow its Discord profile URL rather than being intercepted.
+  assert.equal(await discordTab.evaluate(() => {
+    const link = document.querySelector('a[data-discord]');
+    let cancelled = true;
+    const stop = event => { cancelled = event.defaultPrevented; event.preventDefault(); };
+    link.addEventListener('click', stop, { once: true });
+    link.click();
+    return link.href === 'https://discord.com/users/1082690591156088932' && !cancelled;
+  }), true, 'clicking @zeyadhost should navigate directly to the Discord profile URL');
+  await discordTab.evaluate(() => {
+    const wrapper = document.querySelector('.discord');
+    wrapper.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+  });
+  const state = await discordTab.evaluate(async () => {
+    for (let i = 0; i < 40; i++) {
+      if (document.querySelector('#discord-presence .dc-decoration')) break;
+      await new Promise(r => setTimeout(r, 25));
+    }
+    const panel = document.querySelector('#discord-presence');
+    const rect = panel.getBoundingClientRect();
+    return {
+      wsUrl: window.__lanyardTest.sockets[0]?.url,
+      subscribe: window.__lanyardTest.sent[0],
+      hidden: panel.hidden,
+      destinationHidden: document.querySelector('.destination')?.hidden,
+      name: panel.querySelector('[data-display-name]')?.textContent,
+      handle: panel.querySelector('[data-handle]')?.textContent,
+      status: panel.querySelector('[role=status]')?.textContent,
+      custom: panel.querySelector('[data-custom]')?.textContent,
+      avatarSrc: panel.querySelector('.dc-avatar')?.getAttribute('src'),
+      decoSrc: panel.querySelector('.dc-decoration')?.getAttribute('src'),
+      activities: panel.querySelector('[data-activities]')?.textContent,
+      largeArt: panel.querySelector('.dc-art')?.getAttribute('src'),
+      smallArt: panel.querySelector('.dc-art-small')?.getAttribute('src'),
+      profileHref: panel.querySelector('a.dc-profile')?.href,
+      hasLanyardText: /via lanyard/i.test(panel.textContent),
+      inBounds: rect.left >= 9 && rect.right <= innerWidth - 9,
+    };
+  });
+  assert.equal(state.wsUrl, 'wss://api.lanyard.rest/socket');
+  assert.deepEqual(state.subscribe, { op: 2, d: { subscribe_to_id: '1082690591156088932' } });
+  assert.equal(state.hidden, false);
+  assert.equal(state.destinationHidden, true);
+  assert.equal(state.name, 'zy');
+  assert.equal(state.handle, '@zeyadhost');
+  assert.equal(state.status, 'do not disturb · desktop');
+  assert.equal(state.custom, 'building kui');
+  assert.match(state.avatarSrc, /^https:\/\/cdn\.discordapp\.com\/avatars\/1082690591156088932\/88648d555bc2a136f3bcec56534af0a2\.png/);
+  assert.match(state.decoSrc, /^https:\/\/cdn\.discordapp\.com\/avatar-decoration-presets\/a_55c9d0354290afa8b7fe47ea9bd7dbcf\.png\?size=96&passthrough=true$/);
+  assert.match(state.activities, /Neovim/);
+  assert.match(state.activities, /editing kernel\/src\/gfx\/controls\.rs/);
+  assert.match(state.activities, /Ease into Night/);
+  assert.equal(state.largeArt, 'https://cdn.discordapp.com/app-assets/782685898163617802/rust.png?size=128');
+  assert.equal(state.smallArt, 'https://cdn.discordapp.com/app-assets/782685898163617802/neovim.png?size=128');
+  assert.equal(state.profileHref, 'https://discord.com/users/1082690591156088932');
+  assert.equal(state.hasLanyardText, false);
+  assert.equal(state.inBounds, true, 'Discord popover must fit inside 390px viewport');
+
+  // Verify live PRESENCE_UPDATE updates the open popover in place.
+  await discordTab.evaluate(() => {
+    window.__lanyardTest.sockets[0].dispatchEvent(new MessageEvent('message', {
+      data: JSON.stringify({
+        op: 0,
+        t: 'PRESENCE_UPDATE',
+        d: {
+          discord_user: {
+            id: '1082690591156088932',
+            username: 'zeyadhost',
+            global_name: 'zy',
+            avatar: '88648d555bc2a136f3bcec56534af0a2',
+            avatar_decoration_data: { asset: 'a_55c9d0354290afa8b7fe47ea9bd7dbcf' },
+          },
+          discord_status: 'online',
+          active_on_discord_desktop: true,
+          listening_to_spotify: false,
+          spotify: null,
+          activities: [],
+        },
+      }),
+    }));
+  });
+  assert.deepEqual(await discordTab.evaluate(() => [
+    document.querySelector('#discord-presence [data-dot]')?.dataset.status,
+    document.querySelector('#discord-presence [role=status]')?.textContent,
+    document.querySelector('#discord-presence [data-activities]')?.hidden,
+  ]), ['online', 'online · desktop', true]);
+  for (const type of ['keyDown', 'keyUp']) {
+    await discordTab.call('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  }
+  assert.equal(await discordTab.evaluate(() => document.querySelector('#discord-presence').hidden), true);
+  await discordTab.close();
+  console.log('ok — skip link, contact controls, music retry, effects, stamps, navigation spacing, search, certificates, baseline, lightbox, kui recording, cupertab, email, 404, no-JS navigation, discord lanyard');
 } finally {
   await browser.close();
   site.close();

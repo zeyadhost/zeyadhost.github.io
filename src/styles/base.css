@@ -26,6 +26,7 @@
   --badge-shadow: rgb(38 29 16 / 7%);
   --colab: #b86806;
   --piano: #167153;
+  --discord: #5865f2;
   --veil: rgb(22 20 17 / 75%);
   --display: Newsreader, Georgia, serif;
   --sans: Geist, 'Helvetica Neue', Arial, sans-serif;
@@ -47,6 +48,7 @@
   --badge-shadow: rgb(0 0 0 / 18%);
   --colab: #ffb951;
   --piano: #81dfb5;
+  --discord: #929eff;
   --shadow: rgb(0 0 0 / 42%);
 }
 * { box-sizing:border-box }
@@ -187,6 +189,7 @@ a[href^="https://kernelui.pages.dev/"] { --image:url('/marks/kui.svg?v=2'); --ic
 a[href="/p/picogb/"], a[href="https://sprig.hackclub.com"], a[href^="https://sprig.hackclub.com/"] { --image:url('/marks/sprig.png'); --icon:none }
 a[href^="https://zeyad.is-a.dev/"] { --image:url('/favicon.svg?v=7'); --icon:none }
 a[href^="https://github.com/"] { --icon:url('simple-icons/icons/github.svg') }
+a[href^="https://discord.com/"] { --icon:url('simple-icons/icons/discord.svg'); --icon-color:var(--discord) }
 a[href^="https://colab.research.google.com/"] { --icon:url('simple-icons/icons/googlecolab.svg'); --icon-color:var(--colab) }
 a[href^="https://lapse.hackclub.com/"] { --icon:url('simple-icons/icons/hackclub.svg') }
 a[href^="https://www.credly.com/"] { --icon:url('simple-icons/icons/credly.svg') }
