@@ -12,7 +12,10 @@ const posts = await getPosts();
       {posts.map((post) => (
         <a href={post.href}>
           <h3>{post.title}</h3>
-          <span>By {post.author} · <time datetime={post.date}>{post.dateLabel}</time></span>
+          <div class="byline">
+            <span>By {post.author}{post.authorRole && ` (${post.authorRole})`}</span>
+            <time datetime={post.date}>{post.dateLabel}</time>
+          </div>
           <Icon name="right" />
         </a>
       ))}
@@ -22,8 +25,8 @@ const posts = await getPosts();
   <section id="about" aria-labelledby="about-title">
     <h2 id="about-title">About me</h2>
     <div class="bio prose">
-      <p>I’m Zeyad Bekhet, a developer from Qena, Egypt. My dad taught me to use a computer when I was six. The SD card from his old Raspberry Pi is still in <a href="/p/picogb/">my Sprig</a>.</p>
-      <p>My mom signed me up for my first programming course at <a href="https://algorithmicschool.com/">Algorithmics</a>. I was the youngest student in my class and finished at the top. She’s also helped me come up with every project idea except <a href="https://kernelui.pages.dev/">kui</a>. That one started when I saw someone rewriting Linux in Rust.</p>
+      <p>I’m Zeyad Bekhet, a developer from Qena, Egypt. The SD card from my dad’s old Raspberry Pi is still in <a href="/p/picogb/">my Sprig</a>.</p>
+      <p>I got the idea for <a href="https://kernelui.pages.dev/">kui</a> when I saw someone rewriting Linux in Rust. I use AI to reverse-engineer and port software.</p>
       <a class="with-icon" href="mailto:zeyadhost@duck.com">zeyadhost@duck.com <Icon name="external" /></a>
       <Background />
     </div>

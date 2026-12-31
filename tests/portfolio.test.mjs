@@ -22,6 +22,43 @@ async function openPage(t, width, height, { time, ...options } = {}) {
   return page;
 }
 
+test('the homepage keeps the dark hero palette through the footer and project dialogs', async t => {
+  const page = await openPage(t, 1280, 800, { colorScheme: 'light' });
+  await page.locator('[aria-controls="kui"]').click();
+  const colors = await page.evaluate(() => {
+    const style = selector => getComputedStyle(document.querySelector(selector));
+    return {
+      page: style('html').backgroundColor,
+      hero: style('.hero').backgroundColor,
+      dialog: style('dialog[open]').backgroundColor,
+      caption: style('.caption p').color,
+      footer: style('footer .credit').color,
+      detail: style('dialog[open] p').color,
+    };
+  });
+  const luminance = color => {
+    const [r, g, b] = color.match(/\d+/g).map(Number).map(channel => {
+      const c = channel / 255;
+      return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
+    });
+    return .2126 * r + .7152 * g + .0722 * b;
+  };
+  assert.equal(colors.page, colors.hero);
+  for (const [text, surface] of [['caption', 'page'], ['footer', 'page'], ['detail', 'dialog']]) {
+    assert.ok(luminance(colors[surface]) < .1, `${surface} should stay dark`);
+    assert.ok((luminance(colors[text]) + .05) / (luminance(colors[surface]) + .05) >= 4.5,
+      `${text} should be readable on ${surface}`);
+  }
+});
+
+test('the hero leads with projects and About discloses AI use without opening anything', async t => {
+  const page = await openPage(t, 390, 844, { javaScriptEnabled: false });
+  const intro = await page.locator('.hello p').innerText();
+  assert.match(intro, /Rust OS/);
+  assert.doesNotMatch(intro, /\bAI\b/);
+  assert.match(await page.locator('#about').innerText(), /I use AI to reverse-engineer and port software/);
+});
+
 test('content fits narrow screens, including at 200% default type size', async t => {
   const page = await openPage(t, 320, 720);
   const cdp = await page.context().newCDPSession(page);
@@ -226,10 +263,12 @@ test('Writing opens both complete articles on this site without JavaScript', asy
     const link = page.locator(`#writing a[href="${path}"]`);
     assert.equal(await link.count(), 1);
     const title = await link.locator('h3').textContent();
+    const byline = await link.locator('.byline span').innerText();
     await link.click();
     assert.equal(page.url(), new URL(path, home).href);
     assert.equal(await page.locator('h1').textContent(), title);
     assert.equal(await page.locator('meta[name="author"]').getAttribute('content'), author);
+    assert.equal(byline, await page.locator('.byline > span').first().innerText(), 'Writing should match the full article credit');
     assert.equal(await page.locator('time').getAttribute('datetime'), date);
     const photos = page.locator('article img');
     assert.equal(await photos.count(), images);

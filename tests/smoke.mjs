@@ -113,6 +113,10 @@ async function check(view, path) {
       }
     }
     if (/\bnoindex\b/i.test(document.querySelector('meta[name="robots"]')?.content)) out.errors.push('unexpected noindex');
+    if (location.pathname === '/' || location.pathname === '/blog/') {
+      const portal = document.querySelector('.posts a[href="/blog/rebuilding-portal-2/"]');
+      if (!portal?.innerText.includes('Devin (AI coding agent)')) out.errors.push('missing Portal 2 author role');
+    }
     const current = document.querySelector('.mast a[aria-current] span');
     if (location.pathname === '/') {
       const links = [...document.querySelectorAll('.hero nav a')];
@@ -264,9 +268,10 @@ try {
   if (!card.ok || card.headers.get('content-type') !== 'image/png') fail('/', 'missing portfolio PNG');
   if (!home.includes('href="/projects/"')) fail('/', 'no link to projects');
   const about = await (await fetch(site.url + '/about/')).text();
-  if (!about.includes('url=/#about') || !home.includes('id="about"') || !home.includes('Certificates')) {
-    fail('/about/', 'about and credentials should resolve on the homepage');
+  if (!about.includes('url=/#about') || !home.includes('id="about"') || !home.includes('How I work')) {
+    fail('/about/', 'About and How I work should resolve on the homepage');
   }
+  if (home.includes('Certificates') || home.includes('/media/credentials/')) fail('/', 'unexpected certificates on the homepage');
   const projects = await (await fetch(`${site.url}/projects/`)).text();
   // Keep the published URLs covered even if a future edit drops an entry from projects.json.
   const originalProjects = ['cupertab', 'portal2-reconstruction', 'picogb', 'plistcheck', 'verispeed', 'strata', 'microcodex-windows', 'ios4-uikit', 'latitude-metal'];
