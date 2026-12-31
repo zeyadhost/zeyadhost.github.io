@@ -106,6 +106,10 @@ async function check(view, path) {
       for (const layer of ['dunes', 'haze', 'sun']) {
         if (!resources.includes('/photos/' + layer + '.webp')) out.errors.push('missing sky layer: ' + layer);
       }
+      for (const project of ['kui', 'cupertab']) {
+        const cover = document.querySelector('.cover.' + project);
+        if (!cover || !getComputedStyle(cover).backgroundImage.startsWith('url(')) out.errors.push('missing backdrop: ' + project);
+      }
       if (document.querySelector('audio, video')) out.errors.push('unexpected audio or video on home');
       for (const entry of performance.getEntriesByType('resource')) {
         const path = new URL(entry.name).pathname;
@@ -119,8 +123,8 @@ async function check(view, path) {
     }
     const current = document.querySelector('.mast a[aria-current] span');
     if (location.pathname === '/') {
-      const links = [...document.querySelectorAll('.hero nav a')];
-      if (links.map(link => link.getAttribute('href')).join() !== '#work,#writing,#about,https://github.com/zeyadhost') out.errors.push('incorrect hero navigation');
+      if (document.querySelector('.hero nav') || !document.querySelector('.hero a[href="#work"]')) out.errors.push('incorrect hero navigation');
+      if (!document.querySelector('.hero .clock')?.checkVisibility() || !document.querySelector('#local-time')?.innerText) out.errors.push('missing Qena clock');
       if (document.querySelector('.stamp, .mast') || !document.querySelector('.sun:enabled')) out.errors.push('incorrect hero controls');
     } else if (location.pathname.startsWith('/blog/') && location.pathname !== '/blog/') {
       if (!document.querySelector('.masthead a[href="/"]') || !document.querySelector('.masthead a[href="/#writing"]')) out.errors.push('missing article navigation');
