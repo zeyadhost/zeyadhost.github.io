@@ -66,7 +66,7 @@ test('content fits narrow screens, including at 200% default type size', async t
     await cdp.send('Page.setFontSizes', { fontSizes: { standard } });
     await page.waitForFunction(px => parseFloat(getComputedStyle(document.body).fontSize) === px, standard);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
-    for (const rect of await page.locator('nav a, h1, .hello, .bio a').evaluateAll(elements =>
+    for (const rect of await page.locator('.location, #local-time, h1, .hello, .bio a').evaluateAll(elements =>
       elements.map(el => el.getBoundingClientRect().right)
     )) assert.ok(rect <= 320, `Content extends past the right edge at ${standard}px`);
   }

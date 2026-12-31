@@ -15,8 +15,9 @@ Open the local URL printed by Astro. To preview the production site, run `npm ru
 
 ## Editing
 
-- [Hero.astro](src/components/Hero.astro) holds the introduction, navigation, clock and sky layers.
+- [Hero.astro](src/components/Hero.astro) holds the introduction, clock and sky layers.
 - [projects.ts](src/projects.ts) supplies the selected work, descriptions and links. Each ID is a repository name under [zeyadhost](https://github.com/zeyadhost). An optional `award` with `text` and `href` links to the result in both the caption and the project dialog. The covers use [optimized WebPs](src/assets/work/). The [original images](assets/originals/) stay out of the published site.
+- The kui and cupertab backdrops use [Paper Shaders](https://shaders.paper.design/). Run `npx playwright install chromium` once, then `node tools/project-backdrops.mjs` to regenerate the static WebPs.
 - [projects.json](projects.json) holds the project archive. Put new screenshots in `media/p/<slug>/` and keep published slugs stable. Use `afterBlock` to insert a screenshot after a Markdown block, counting from one.
 - [Profile.astro](src/components/Profile.astro) holds the bio, contact address and Writing list. [posts.ts](src/posts.ts) sorts the articles by publication date, newest first.
 - Add a Markdown file in [posts](posts/) with a title, date, author and description in the frontmatter. The filename without the date prefix becomes the slug under `/blog/`. The index, RSS feed and sitemap all use the same collection. Reference images with paths relative to the post, such as `../media/<slug>/photo.webp`. [Astro](astro.config.mjs) generates responsive sizes for the reading column. The [article template](src/pages/blog/%5Bslug%5D.astro) builds section links from second-level headings.

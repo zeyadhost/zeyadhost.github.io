@@ -5,7 +5,7 @@ const frame = hero.querySelector<HTMLElement>('.landscape')!;
 const dunes = hero.querySelector<HTMLElement>('.dunes')!;
 const distance = hero.querySelector<HTMLElement>('.distance')!;
 const sun = hero.querySelector<HTMLButtonElement>('.sun')!;
-const nav = hero.querySelector<HTMLElement>('.topline')!;
+const clockArea = hero.querySelector<HTMLElement>('.location')!;
 const title = hero.querySelector<HTMLElement>('.identity')!;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -34,7 +34,7 @@ function measure() {
   return {
     left: (crop.left - rect.left) / rect.width,
     width: crop.width / rect.width,
-    ceiling: (nav.getBoundingClientRect().bottom + 10 - rect.top) / rect.height + .04,
+    ceiling: (clockArea.getBoundingClientRect().bottom + 10 - rect.top) / rect.height + .04,
     floor: (title.getBoundingClientRect().top - rect.top) / rect.height - .066,
   };
 }
