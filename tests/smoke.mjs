@@ -79,14 +79,26 @@ async function check(view, path) {
     await new Promise(r => setTimeout(r, 300));
     scrollTo({ top: 0, behavior: 'instant' });
     const out = { errors: [], links: [] };
+    const discord = document.getElementById('discord:component-embed');
+    if (discord && location.pathname !== '/') out.errors.push('unexpected homepage embed');
     if (location.pathname === '/') {
-      const discord = document.getElementById('discord:component-embed');
+      if (!discord?.matches('head script[type="application/json"]')) out.errors.push('missing Discord JSON');
       const embed = JSON.parse(discord?.textContent || '{}').component;
       const gallery = embed?.components?.[0];
       const item = gallery?.items?.[0];
-      if (embed?.type !== 17 || embed.accent_color !== 0 || embed.components?.length !== 1 ||
-          gallery?.type !== 12 || gallery.items?.length !== 1 || !item?.description ||
-          item.media?.url !== 'https://zeyad.is-a.dev/hands.gif') out.errors.push('wrong Discord preview');
+      const row = embed?.components?.[1];
+      const cover = 'https://zeyad.is-a.dev/share/zeyadhost.png';
+      if (embed?.type !== 17 || embed.accent_color !== 0xd98949 || embed.components?.length !== 2 ||
+          gallery?.type !== 12 || gallery.items?.length !== 1 || item?.description !== share.alt ||
+          item?.media?.url !== cover || document.querySelector('meta[property="og:image"]')?.content !== cover) {
+        out.errors.push('wrong Discord preview');
+      }
+      const buttons = [['GitHub', 'https://github.com/zeyadhost'], ['Email', 'https://zeyad.is-a.dev/email/']];
+      if (row?.type !== 1 || row.components?.length !== buttons.length || buttons.some(([label, url], i) => {
+        const button = row.components[i];
+        return button?.type !== 2 || button.style !== 5 || button.label !== label || button.url !== url ||
+          Object.keys(button).sort().join() !== 'label,style,type,url';
+      })) out.errors.push('incorrect Discord contact buttons');
       if (discord && new TextEncoder().encode(discord.textContent).length > 3000) out.errors.push('oversized Discord preview');
       const hints = [...document.querySelectorAll('link[rel~=preload]')];
       if (!hints.length || hints.some(hint => hint.as !== 'font' || !hint.href)) out.errors.push('expected font preloads only');
@@ -165,7 +177,10 @@ async function check(view, path) {
     } else if (location.pathname === '/') out.errors.push('home has no json-ld');
     const og = document.querySelector('meta[property="og:image"]')?.content;
     if (og) {
-      if (new URL(og).pathname !== `/media/share/${share.file}.jpg`) out.errors.push(`incorrect og:image: ${og}`);
+      if (og !== 'https://zeyad.is-a.dev' + share.path) out.errors.push(`incorrect og:image: ${og}`);
+      if (document.querySelector('meta[property="og:image:type"]')?.content !== share.type) out.errors.push('incorrect og:image:type');
+      if (document.querySelector('meta[name="twitter:image"]')?.content !== og ||
+          document.querySelector('meta[name="twitter:image:alt"]')?.content !== share.alt) out.errors.push('incorrect Twitter preview');
       if (document.querySelector('meta[property="og:image:alt"]')?.content !== share.alt) out.errors.push('incorrect og:image:alt');
       const local = new URL(new URL(og).pathname, location.origin).href;
       const size = await new Promise(resolve => {
@@ -237,12 +252,16 @@ try {
     const res = await fetch(`${site.url}/${file}`);
     if (res.status !== 200) fail(file, `answers ${res.status}`);
   }
+  // Keep the published URL available for previously shared links.
   const animation = await fetch(site.url + '/hands.gif');
   if (!animation.ok || animation.headers.get('content-type') !== 'image/gif' ||
       !Buffer.from(await animation.arrayBuffer()).includes('NETSCAPE2.0')) fail('/', 'missing looping Discord GIF');
   const sitemap = await (await fetch(`${site.url}/sitemap.xml`)).text();
   for (const path of paths) if (!sitemap.includes(`<loc>https://zeyad.is-a.dev${path}</loc>`)) fail('sitemap.xml', `missing ${path}`);
-  const home = await (await fetch(`${site.url}/`)).text();
+  const home = await (await fetch(`${site.url}/`, { headers: { 'User-Agent': 'Discordbot/2.0' } })).text();
+  if (!home.split('</head>')[0].includes('id="discord:component-embed"')) fail('/', 'Discord metadata missing from initial HTML');
+  const card = await fetch(site.url + '/share/zeyadhost.png');
+  if (!card.ok || card.headers.get('content-type') !== 'image/png') fail('/', 'missing portfolio PNG');
   if (!home.includes('href="/projects/"')) fail('/', 'no link to projects');
   const about = await (await fetch(site.url + '/about/')).text();
   if (!about.includes('url=/#about') || !home.includes('id="about"') || !home.includes('Certificates')) {

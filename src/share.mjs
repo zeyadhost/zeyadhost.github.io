@@ -1,6 +1,13 @@
-// Each preview is a single crop of the original photograph or capture.
+export const portfolioImage = {
+  path: '/share/zeyadhost.png',
+  type: 'image/png',
+  alt: 'zeyadhost in white at the lower left of a dithered sunset over dark dunes.',
+};
+
+// Keep the published JPEG URL for the Sprig photo now used by this article.
 export const previews = {
-  home: {
+  'vibecoding-a-gameboy-emulator': {
+    file: 'home',
     src: 'vibecoding-a-gameboy-emulator/mario-land.jpeg',
     alt: 'Super Mario Land running on the small screen of a green Sprig handheld.',
   },
@@ -42,6 +49,7 @@ export const previews = {
 
 export function shareImage(slug = 'home') {
   const key = slug === 'rebuilding-portal-2' ? 'portal2-reconstruction' : slug;
-  const file = Object.hasOwn(previews, key) ? key : 'home';
-  return { file, alt: previews[file].alt };
+  if (!Object.hasOwn(previews, key)) return portfolioImage;
+  const { file = key, alt } = previews[key];
+  return { path: `/media/share/${file}.jpg?v=6`, type: 'image/jpeg', alt };
 }

@@ -8,19 +8,6 @@ export const SITE_URL = (process.env.SITE_URL || 'https://zeyad.is-a.dev').repla
 const SITE_NAME = 'zeyad';
 const AUTHOR = 'Zeyad Bekhet';
 const SAME_AS = ['https://github.com/zeyadhost', 'https://x.com/zeyadhost'];
-const HOME_EMBED = {
-  component: {
-    type: 17,
-    accent_color: 0x000000,
-    components: [{
-      type: 12,
-      items: [{
-        media: { url: `${SITE_URL}/hands.gif` },
-        description: 'Two white hands reach toward each other against a black background.',
-      }],
-    }],
-  },
-};
 const { work, more } = projects;
 if (new Set(work.map(p => p.slug)).size !== work.length) throw new Error('duplicate project slug');
 
@@ -175,4 +162,4 @@ ${urls.map(([path, date]) => `  <url><loc>${SITE_URL}/${path}</loc>${date ? `<la
 };
 
 export const size = src => sizeOf(join(ROOT, src));
-export { AUTHOR, HOME_EMBED, SAME_AS, work, more, markdown, feed, sitemap };
+export { AUTHOR, SAME_AS, work, more, markdown, feed, sitemap };
