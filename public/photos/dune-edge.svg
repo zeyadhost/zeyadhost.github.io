@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 718" preserveAspectRatio="none">
+  <filter id="soften">
+    <feGaussianBlur stdDeviation=".8"/>
+  </filter>
+  <path fill="white" filter="url(#soften)" d="
+    M-8 263 L72 295 L155 327 L215 353 L266 376 L317 397
+    Q345 410 372 418 L423 439 L469 457 Q505 465 524 479
+    C548 465 588 427 603 420 Q649 423 683 442
+    L725 467 Q777 480 825 499 L914 528 Q1024 557 1088 575
+    V728 H-8 Z"/>
+</svg>

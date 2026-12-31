@@ -1,6 +1,7 @@
 ---
-title: vibecoding a gameboy emulator
+title: "Vibecoding a Game\u00a0Boy emulator"
 date: 2026-10-31
+author: Zeyad Bekhet
 description: Claude wrote a Game Boy and Game Boy Color emulator for my Hack Club Sprig.
 ---
 
@@ -8,7 +9,7 @@ i have a [Hack Club Sprig](https://sprig.hackclub.com): a small handheld with a 
 
 claude wrote the emulator, the firmware, the web page for uploading games and the test tools and i was deciding what to build, testing every build on the real Sprig and reporting what was wrong.
 
-![the picogb menu on the sprig](media/vibecoding-a-gameboy-emulator/menu.jpeg)
+![the picogb menu on the sprig](../media/vibecoding-a-gameboy-emulator/menu.jpeg)
 
 ## how it started
 
@@ -22,7 +23,7 @@ the pico has 2 cores so i split them into one that runs the emulator itself and 
 
 i added super mario land, two pokemon hacks and akumanor gaiden to test the emulator
 
-![super mario land on the sprig](media/vibecoding-a-gameboy-emulator/mario-land.jpeg)
+![super mario land on the sprig](../media/vibecoding-a-gameboy-emulator/mario-land.jpeg)
 
 ## the storage problem
 
@@ -30,7 +31,7 @@ at first the games had to live in the pico's flash, which is only 2 MB, and the 
 
 the screen board has an sd card slot on the back but i didnt have a card for it. then my father told me he had one, an old 4 GB raspberry pi card, and it actually fit. it still has all the raspberry pi files on it, so picogb keeps everything inside its own `PicoGB` folder.
 
-![my father's old 4 GB raspberry pi card, it fits in the sprig's screen](media/vibecoding-a-gameboy-emulator/sd-card.jpeg)
+![my father's old 4 GB raspberry pi card, it fits in the sprig's screen](../media/vibecoding-a-gameboy-emulator/sd-card.jpeg)
 
 the plan was to put the game library, the saves and the save states on the card, and when you launch a game it gets copied into flash, kinda like putting a cartridge in.
 
@@ -73,7 +74,7 @@ now, remember that part i told you to remember? the cpu only sees 32 KB at once.
 
 those reads took up to 32 ms at first, because to find a spot in the middle of a file, the card's file system has to walk the file's chain from the START, every single time. mapping the file once when the game launches brought every read down to about 4 ms. i tried a 2 MB game (dawn will come) and a 4 MB one (cosmoctopus).
 
-![the sprig running mario in front of the chat that built it](media/vibecoding-a-gameboy-emulator/sprig-and-laptop.jpeg)
+![the sprig running mario in front of the chat that built it](../media/vibecoding-a-gameboy-emulator/sprig-and-laptop.jpeg)
 
 ## whats still not done
 

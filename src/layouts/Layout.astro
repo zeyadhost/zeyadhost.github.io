@@ -1,0 +1,26 @@
+---
+import type { ComponentProps } from 'astro/types';
+import Metadata from '../components/Metadata.astro';
+import '../styles/foundation.css';
+
+type Props = ComponentProps<typeof Metadata> & {
+  themeColor?: string;
+  preloadFont?: 'dm-sans' | 'eb-garamond';
+};
+
+const { themeColor = '#fafaf9', preloadFont = 'dm-sans', ...metadata } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content={themeColor} />
+    <Metadata {...metadata} />
+    <link rel="preload" href={`/fonts/${preloadFont}.woff2`} as="font" type="font/woff2" crossorigin />
+    <slot name="head" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

@@ -1,0 +1,58 @@
+/* All content is in its final state without animation. */
+a:hover, .posts a:hover h3 {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  text-decoration-thickness: 1px;
+}
+.project-link:hover, .posts a:hover { text-decoration: none }
+.project:has(.project-link:is(:active, :focus-visible, :hover)) .more, .detail button:hover {
+  color: var(--paper);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .clock circle { animation: dial 900ms ease-out }
+  .clock path { animation: set-hand 850ms cubic-bezier(.2,.8,.2,1) }
+  .identity { animation: settle 750ms cubic-bezier(.18,.75,.2,1) }
+  dialog[open] { animation: settle 220ms ease-out }
+
+  .dunes {
+    --dx: 0px;
+    --dy: 0px;
+    --scroll: 0px;
+  }
+  .distance {
+    transform: translate3d(calc(-1 * var(--dx)), calc(.34 * var(--scroll) - var(--dy)), 0) scale(1.022);
+  }
+  .foreground {
+    display: block;
+    mask: url("/photos/dune-edge.svg") center / 100% 100% no-repeat;
+    transform-origin: 50% 100%;
+    transform: translate3d(calc(-3 * var(--dx)), calc(.14 * var(--scroll) - 2.6 * var(--dy)), 0) scale(1.082);
+  }
+
+  .icon, .cover > *, .more, .detail button {
+    transition: translate .25s ease, scale .5s cubic-bezier(.2,.7,.2,1),
+      color .2s ease, background-color .2s ease, border-color .2s ease;
+  }
+
+  @media (hover: hover) {
+    .project:has(.project-link:hover) .cover > * { scale: 1.035 }
+    .with-icon:hover .icon { translate: 2px -2px }
+    .posts a:hover .icon, .with-icon[href^="/"]:hover .icon { translate: 3px 0 }
+    .hello a:hover .icon { translate: 0 3px }
+    footer .with-icon:hover .icon { translate: 0 -3px }
+  }
+}
+
+@keyframes dial {
+  from { stroke-dasharray: .3 1.7; stroke-dashoffset: 5 }
+  to { stroke-dasharray: 2 0; stroke-dashoffset: 0 }
+}
+@keyframes set-hand {
+  from { transform: rotate(-90deg) }
+}
+@keyframes settle {
+  from { opacity: .35; translate: 0 16px }
+}

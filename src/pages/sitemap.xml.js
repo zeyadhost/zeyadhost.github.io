@@ -1,2 +1,3 @@
+import { getPosts } from '../posts';
 import { sitemap } from '../content.mjs';
-export const GET = () => new Response(sitemap(), { headers: { 'Content-Type': 'application/xml' } });
+export const GET = async () => new Response(sitemap(await getPosts()), { headers: { 'Content-Type': 'application/xml' } });

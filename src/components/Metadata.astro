@@ -1,0 +1,39 @@
+---
+import { SITE_URL, AUTHOR, HOME_EMBED, SAME_AS } from '../content.mjs';
+import { shareImage } from '../share.mjs';
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+}
+const { title, description, image, type = 'website', noindex = false } = Astro.props;
+const path = Astro.url.pathname;
+const home = path === '/';
+const { file, alt } = shareImage(image);
+const share = SITE_URL + '/media/share/' + file + '.jpg?v=6';
+---
+<title>{title}</title>
+<meta name="description" content={description}/>
+{noindex ? <meta name="robots" content="noindex"/> : <link rel="canonical" href={SITE_URL+path}/>}
+<meta property="og:type" content={type}/>
+<meta property="og:site_name" content="zeyad"/>
+<meta property="og:title" content={title}/>
+<meta property="og:description" content={description}/>
+<meta property="og:url" content={SITE_URL+path}/>
+<meta property="og:image" content={share}/>
+<meta property="og:image:type" content="image/jpeg"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta property="og:image:alt" content={alt}/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:description" content={description}/>
+<meta name="twitter:image" content={share}/>
+<meta name="twitter:image:alt" content={alt}/>
+{home && <script type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@type':'Person',name:AUTHOR,url:SITE_URL+'/',sameAs:SAME_AS})}/>}
+{home && <script id="discord:component-embed" type="application/json" set:html={JSON.stringify(HOME_EMBED)}/>}
+<link rel="icon" transition:persist="favicon" href="/favicon.svg?v=8" type="image/svg+xml" sizes="any"/>
+<link rel="apple-touch-icon" transition:persist="touch-icon" href="/apple-touch-icon.png?v=8" sizes="180x180"/>
+<link rel="alternate" href="/feed.xml" title="zeyad" type="application/rss+xml"/>

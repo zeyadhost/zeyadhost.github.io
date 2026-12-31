@@ -1,12 +1,63 @@
 ---
-import Layout from '../components/Layout.astro';
-import Stamp from '../components/Stamp.astro';
+import Layout from '../layouts/Layout.astro';
+import '../styles/book.css';
+
+const lorem = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.';
+const duis = 'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.';
+const sed = 'Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.';
+const nemo = 'Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt.';
 ---
-<Layout title="404 — zeyad" description="This page does not exist." noindex>
-  <section class="prose intro">
-    <Stamp/>
-    <h1>wrong address</h1>
-    <p>404. i couldn’t find that page.</p>
-    <p>try the <a href="/">homepage</a> or browse <a href="/projects/">all projects</a>.</p>
-  </section>
+<Layout
+  title="404 — Page not found · zeyadhost"
+  description="This page is missing. Return to Zeyad Bekhet’s portfolio."
+  themeColor="#f7f6f3"
+  preloadFont="eb-garamond"
+  noindex
+>
+  <Fragment slot="head">
+    <link rel="preload" href="/book-page.svg" as="image" />
+  </Fragment>
+  <main>
+    <div class="spread">
+      <div class="book">
+        <img class="binding" src="/book.svg" width="1000" height="740" alt="" />
+
+        <div class="page left" aria-hidden="true">
+          <div class="print">
+            <p>{sed} {nemo}</p>
+            <p>{lorem}</p>
+            <p>{duis}</p>
+          </div>
+          <span class="folio">401</span>
+        </div>
+
+        <div class="page right">
+          <div class="message">
+            <h1><span>404</span> Page not found.</h1>
+            <a href="/" aria-label="Back to page one, zeyadhost home">Back to page one</a>
+          </div>
+          <span class="folio" aria-hidden="true">404</span>
+        </div>
+
+        <div class="sheet" aria-hidden="true">
+          <div class="page right">
+            <div class="print">
+              <p>{duis} {sed}</p>
+              <p>{nemo}</p>
+              <p>{lorem}</p>
+            </div>
+            <span class="folio">402</span>
+          </div>
+          <div class="page left">
+            <div class="print">
+              <p>{lorem}</p>
+              <p>{duis}</p>
+              <p>{sed} {nemo}</p>
+            </div>
+            <span class="folio">403</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
 </Layout>

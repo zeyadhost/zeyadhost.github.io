@@ -1,18 +1,16 @@
 ---
+import type { ComponentProps } from 'astro/types';
 import { ClientRouter } from 'astro:transitions';
 import serif from '@fontsource/newsreader/files/newsreader-latin-500-normal.woff2?url';
 import sans from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
-import { SITE_URL, AUTHOR, HOME_TITLE, HOME_DESCRIPTION, HOME_EMBED, SAME_AS } from '../content.mjs';
-import { shareImage } from '../share.mjs';
+import { SITE_URL, SAME_AS } from '../content.mjs';
+import Metadata from './Metadata.astro';
 import Icon from './Icon.astro';
 import Sound from './Sound.astro';
 import '../styles/base.css';
 
-const { title = HOME_TITLE, description = HOME_DESCRIPTION, image = 'home', type = 'website', noindex = false } = Astro.props;
+type Props = ComponentProps<typeof Metadata>;
 const path = Astro.url.pathname;
-const home = path === '/';
-const {file, alt} = shareImage(image);
-const share = SITE_URL + '/media/share/' + file + '.jpg?v=6';
 const links = [['/', 'home'], ['/projects/', 'projects'], ['/blog/', 'writing']];
 const active = path.startsWith('/p/') ? '/projects/' : path.startsWith('/blog/') ? '/blog/' : path;
 ---
@@ -21,31 +19,10 @@ const active = path.startsWith('/p/') ? '/projects/' : path.startsWith('/blog/')
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <title>{title}</title>
   <script src="../navigation.js"></script>
   <ClientRouter fallback="swap"/>
-  <meta name="description" content={description}/>
-  <meta name="theme-color" content={home ? '#000000' : '#fcfbf8'}/>
-  {noindex ? <meta name="robots" content="noindex"/> : <link rel="canonical" href={SITE_URL+path}/>}
-  <meta property="og:type" content={type}/>
-  <meta property="og:site_name" content="zeyad"/>
-  <meta property="og:title" content={title}/>
-  <meta property="og:description" content={description}/>
-  <meta property="og:url" content={SITE_URL+path}/>
-  <meta property="og:image" content={share}/>
-  <meta property="og:image:type" content="image/jpeg"/>
-  <meta property="og:image:width" content="1200"/>
-  <meta property="og:image:height" content="630"/>
-  <meta property="og:image:alt" content={alt}/>
-  <meta name="twitter:card" content="summary_large_image"/>
-  <meta name="twitter:description" content={description}/>
-  <meta name="twitter:image" content={share}/>
-  <meta name="twitter:image:alt" content={alt}/>
-  {home && <script type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@type':'Person',name:AUTHOR,url:SITE_URL+'/',sameAs:SAME_AS})}/>}
-  {home && <script id="discord:component-embed" type="application/json" set:html={JSON.stringify(HOME_EMBED)}/>}
-  <link rel="icon" transition:persist="favicon" href="/favicon.svg?v=7" type="image/svg+xml" sizes="any"/>
-  <link rel="apple-touch-icon" transition:persist="touch-icon" href="/apple-touch-icon.png?v=7" sizes="180x180"/>
-  <link rel="alternate" href="/feed.xml" title="zeyad" type="application/rss+xml"/>
+  <meta name="theme-color" content="#fcfbf8"/>
+  <Metadata {...Astro.props}/>
   <link rel="preload" href={sans} as="font" type="font/woff2" crossorigin/>
   <link rel="preload" href={serif} as="font" type="font/woff2" crossorigin/>
   <script is:inline>
@@ -67,7 +44,7 @@ const active = path.startsWith('/p/') ? '/projects/' : path.startsWith('/blog/')
   <a href="#content" class="skip">skip to content</a>
   <header class="mast" id="top">
     <nav aria-label="main">{links.map(([href,label])=>
-      <a href={href} aria-current={active === href ? (path === href ? 'page' : 'location') : undefined}><span>{label}{active === href && <i class="nav-line" aria-hidden="true"/>}</span></a>)}
+      <a href={href} data-astro-reload={href === '/' ? true : undefined} aria-current={active === href ? (path === href ? 'page' : 'location') : undefined}><span>{label}{active === href && <i class="nav-line" aria-hidden="true"/>}</span></a>)}
     </nav>
     <div class="tools" id="contact" transition:persist="tools">
       <a href={SAME_AS[0]} aria-label="github"><Icon name="github" size={16}/></a>

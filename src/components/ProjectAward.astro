@@ -1,0 +1,12 @@
+---
+import Icon from './Glyph.astro';
+
+interface Props {
+  text: string;
+  href: string;
+}
+const { text, href } = Astro.props;
+---
+<a class="award" href={href}>
+  <span><Icon name="trophy" />{text}</span>
+</a>

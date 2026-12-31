@@ -1,51 +1,31 @@
 ---
-import Layout from '../components/Layout.astro';
-import Icon from '../components/Icon.astro';
-import Posts from '../components/Posts.astro';
-import Stamp from '../components/Stamp.astro';
-import Background from '../components/Background.astro';
-import Weather from '../components/Weather.astro';
-import Discord from '../components/Discord.astro';
-import { bySlug } from '../content.mjs';
-import '../styles/home.css';
-
-const picks = [
-  ['kui', 'v0.4.0 running in qemu'],
-  ['picogb', 'game boy games on a sprig'],
-  ['cupertab', 'ios 4 in a browser tab'],
-  ['verispeed', 'a twelve-key midi controller pcb'],
-];
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Glyph.astro';
+import Hero from '../components/Hero.astro';
+import Work from '../components/Work.astro';
+import Profile from '../components/Profile.astro';
+import '../styles/site.css';
+import '../styles/portfolio.css';
+import '../styles/motion.css';
 ---
-<Layout>
-  <section class="intro prose" id="about">
-    <Stamp/>
-    <h1>zeyad bekhet</h1>
-    <p>i’m the developer behind <a class="inline-link" href="https://kernelui.pages.dev/">kui</a>, an experimental rust os. i design circuit boards and test emulators in <Weather/>, and hang out on discord as <Discord/>.</p>
-    <p>my dad taught me to use a computer when i was six. when he showed me <a class="inline-link" href="https://colab.research.google.com/">google colab</a>, i knew i’d be doing this till i die. <a class="inline-link" href="/p/picogb/">my sprig</a> still uses his old raspberry pi’s sd card.</p>
-    <p>my mom helped me come up with every project idea i’ve ever had except <a class="inline-link" href="https://kernelui.pages.dev/">kui</a>. she laid the foundation for everything my dad didn’t teach me.</p>
-  </section>
-  <section id="work" class="block">
-    <div class="heading"><h2>selected projects</h2><a href="/projects/" id="more">all projects <Icon name="arrow-right" size={15}/></a></div>
-    <ul class="picks">
-      {picks.map(([slug, line]) => {
-        const p = bySlug.get(slug);
-        return <li>
-          <a href={'/p/' + slug + '/'}>
-            <img width="216" height="150" src={'/work/' + slug + '.webp'} alt={slug === 'cupertab' ? 'the iOS 4 voice memos microphone' : p.images[0].alt}/>
-            <span>
-              <strong>{p.name}</strong>
-              <span class="summary">{line}</span>
-              {p.award && <span class="award"><Icon name="trophy" size={14}/>{p.award.name}</span>}
-            </span>
-            <Icon name="arrow-right" size={17}/>
-          </a>
-        </li>;
-      })}
-    </ul>
-  </section>
-  <section id="writing" class="block">
-    <div class="heading"><h2>writing</h2><a href="/blog/">all posts <Icon name="arrow-right" size={15}/></a></div>
-    <Posts/>
-  </section>
-  <Background/>
+<Layout
+  title="Zeyad Bekhet (@zeyadhost) — Software and hardware developer"
+  description="Zeyad Bekhet’s projects and writing from Qena, Egypt. Explore kui, a Rust operating system, plus emulators and a MIDI keyboard."
+  themeColor="#332532"
+>
+  <a class="skip" href="#work">Skip to selected work</a>
+  <Hero />
+  <main>
+    <Work />
+    <Profile />
+  </main>
+  <footer class="wrap">
+    <div class="socials">
+      <a href="https://github.com/zeyadhost">GitHub</a>
+      <a href="https://x.com/zeyadhost">X</a>
+      <a href="https://discord.com/users/1082690591156088932">Discord</a>
+    </div>
+    <a class="credit" href="https://unsplash.com/photos/mountain-during-golden-hour-_3MEGDW-oqE">Photo by Shawn Appel</a>
+    <a class="with-icon" href="#top">Back to top <Icon name="up" /></a>
+  </footer>
 </Layout>
