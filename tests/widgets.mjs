@@ -28,6 +28,11 @@ try {
   await tab.call('Input.dispatchKeyEvent',{type:'keyDown',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
   assert.equal(await tab.evaluate(() => document.activeElement.className), 'skip');
   await tab.call('Input.dispatchKeyEvent',{type:'keyUp',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
+  assert.equal(await tab.evaluate(() => document.title), 'Zeyad Bekhet (@zeyadhost) — Software and hardware developer');
+  assert.equal(await tab.evaluate(() => document.activeElement.hash), '#work');
+  await checkEdges('.project-link', 6);
+  assert.equal(await tab.evaluate(() => document.querySelector('.bio p a[href="https://kernelui.pages.dev/"]')?.textContent), 'kui');
+  await tab.go(site.url + '/email/');
   assert.deepEqual(await tab.evaluate(() => [
     document.querySelectorAll('.tools a').length,
     !!document.querySelector('footer, #cairo'),
@@ -38,7 +43,6 @@ try {
     document.querySelector('#discord-presence a.dc-profile')?.href,
     /via lanyard/i.test(document.querySelector('#discord-presence')?.textContent || ''),
   ]), [3, false, 'qena, egypt', '@zeyadhost', 'https://discord.com/users/1082690591156088932', false, 'https://discord.com/users/1082690591156088932', false]);
-  assert.equal(await tab.evaluate(() => document.title), 'zeyad');
   // Only advertise the adaptive SVG. Chromium prefers a listed ICO over it.
   const icons = await tab.evaluate(async () => {
     const links = document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]');
@@ -102,13 +106,6 @@ try {
     assert.equal(clipped, null, selector + ' clipped by ' + clipped);
   }
   await checkEdges('[data-theme-toggle]', 6);
-  await checkEdges('.picks a', 6);
-  assert.equal(await tab.evaluate(() => document.querySelector('.intro a[href="https://kernelui.pages.dev/"]')?.textContent), 'kui');
-  await tab.evaluate(() => document.querySelector('.intro a[href="https://kernelui.pages.dev/"]').focus());
-  assert.equal(await tab.evaluate(() => document.querySelector('.destination:not([hidden])')?.textContent), 'kernelui.pages.dev');
-  await key('Escape');
-  assert.equal(await tab.evaluate(() => document.querySelector('.destination').hidden), true);
-
   for (const image of ['memnon', 'sphinx', 'pyramids']) {
     await activate('.stamp button');
     await checkEdges('.stamp img', 2);
@@ -124,11 +121,11 @@ try {
     await document.fonts.ready;
     return [...document.querySelectorAll('.mast nav a span')].map(label => label.getBoundingClientRect().x);
   });
-  const homePositions = await navPositions();
+  const contactPositions = await navPositions();
   await tab.go(site.url + '/blog/');
-  assert.deepEqual(await navPositions(), homePositions, 'writing should not shift the navigation');
+  assert.deepEqual(await navPositions(), contactPositions, 'writing should not shift the navigation');
   await tab.go(site.url + '/projects/');
-  assert.deepEqual(await navPositions(), homePositions, 'projects should not shift the navigation');
+  assert.deepEqual(await navPositions(), contactPositions, 'projects should not shift the navigation');
   assert.equal(await tab.evaluate(() => document.querySelector('.find input').disabled), false);
   await activate('.find input');
   await checkEdges('.find', 4);
@@ -165,13 +162,18 @@ try {
     name.selectNodeContents(link);
     const next = document.createRange();
     next.setStart(link.nextSibling, 0);
-    next.setEnd(link.nextSibling, 6);
+    next.setEnd(link.nextSibling, 1);
     return Math.abs(name.getBoundingClientRect().bottom - next.getBoundingClientRect().bottom) <= 1;
   }), true, 'inline links should share the text baseline');
 
   await tab.go(site.url + '/p/kui/');
   assert.equal(await tab.evaluate(() => document.querySelector('.playback video').getAttribute('poster')), '/media/p/kui/horse.png');
-  // Project actions should paint and decode the same local marks as the intro.
+  await tab.evaluate(() => document.querySelector('.actions a[href="https://kernelui.pages.dev/"]').focus());
+  assert.equal(await tab.evaluate(() => document.querySelector('.destination:not([hidden])')?.textContent), 'kernelui.pages.dev');
+  await key('Escape');
+  assert.equal(await tab.evaluate(() => document.querySelector('.destination').hidden), true);
+  await tab.evaluate(() => document.activeElement.blur());
+  // Project actions should paint and decode their local marks.
   for (const [href, expected] of [
     ['https://kernelui.pages.dev/', /\/marks\/kui\.svg/],
     ['https://github.com/zeyadhost/kui/releases/', /github/i],
@@ -228,7 +230,7 @@ try {
   // Static pages and real media links must still work without scripts.
   await tab.call('Emulation.setScriptExecutionDisabled', { value:true });
   for (const [route,selector] of [
-    ['/','.picks a[href="/p/kui/"]'], ['/projects/','.archive a[href="/p/picogb/"]'],
+    ['/','.project-link[href="https://github.com/zeyadhost/kui"]'], ['/','.work-heading a[href="/projects/"]'], ['/projects/','.archive a[href="/p/picogb/"]'],
     ['/p/cupertab/', '.roll a[href="/media/p/cupertab/after.png"]'],
     ['/p/kui/', 'video[controls]'], ['/email/', 'a[href^="mailto:"]'],
   ]) {
@@ -319,7 +321,7 @@ try {
       window.__lanyardTest = { sent, sockets };
     })();`,
   });
-  await discordTab.go(site.url + '/');
+  await discordTab.go(site.url + '/email/');
   assert.equal(await discordTab.evaluate(() => window.__lanyardTest.sockets.length), 0, 'should not connect WebSocket before interaction');
   // Clicking @zeyadhost must follow its Discord profile URL rather than being intercepted.
   assert.equal(await discordTab.evaluate(() => {

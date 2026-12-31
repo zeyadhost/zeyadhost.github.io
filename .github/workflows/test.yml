@@ -16,8 +16,16 @@ jobs:
 
       - run: npm ci
 
+      - name: Check Astro types
+        run: npm run check
+
       - name: Build
         run: node build.mjs
+
+      - name: Portfolio interactions and missing pages
+        run: |
+          npx playwright install chromium --only-shell
+          node --test tests/*.test.mjs
 
       - name: Smoke test
         run: node tests/smoke.mjs
