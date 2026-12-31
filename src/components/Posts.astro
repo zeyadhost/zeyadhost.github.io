@@ -6,7 +6,9 @@ const { expanded = false } = Astro.props;
 <ul class="posts">
   {posts.map(post => <li>
     <a href={post.href} data-astro-reload>
-      <span class="post-name">{post.title.toLowerCase()}{post.author === 'Devin' && <span class="byline"> by devin</span>}</span>
+      <span class="post-name">
+        {post.title.toLowerCase()}{post.authorRole && <span class="byline"> by {post.author} ({post.authorRole})</span>}
+      </span>
       <time datetime={post.date}>{post.dateLabel.toLowerCase()}</time>
       {expanded && <span class="summary">{post.description}</span>}
     </a>

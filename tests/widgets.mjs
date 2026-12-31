@@ -1,5 +1,6 @@
 // Exercise the built site with the same Chromium harness as the route smoke test.
 import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { launch, serve } from '../tools/chrome.mjs';
 
@@ -147,15 +148,24 @@ try {
     document.querySelectorAll('.archive li:not([hidden])').length]), ['search', all.length]);
 
   await tab.go(site.url + '/');
-  await activate('.certs summary');
-  assert.equal(await tab.evaluate(async () => {
-    const basic = document.querySelector('img[src$="problem-solving-basic.png"]');
-    await basic.decode();
+  await activate('.process summary');
+  assert.match(await tab.evaluate(() => document.querySelector('.process[open]').innerText), /AI wrote the code/);
+
+  // The badge assets remain available without being part of the homepage.
+  const badges = readdirSync('media/credentials');
+  assert.equal(badges.length, 7);
+  assert.equal(await tab.evaluate(async files => {
+    const images = await Promise.all(files.map(async file => {
+      const image = new Image();
+      image.src = '/media/credentials/' + file;
+      await image.decode();
+      return image;
+    }));
+    const basic = images[files.indexOf('problem-solving-basic.png')];
     const context = document.createElement('canvas').getContext('2d');
     context.drawImage(basic, 0, 0, 100, 100);
     return context.getImageData(85, 12, 1, 1).data[3];
-  }), 0, 'the folded corner should show the background');
-  assert.equal(await tab.evaluate(() => document.querySelectorAll('details[open] a img').length), 7);
+  }, badges), 0, 'the folded corner should show the background');
   assert.equal(await tab.evaluate(() => {
     const link = document.querySelector('a[href="/p/picogb/"]');
     const name = document.createRange();
@@ -414,7 +424,7 @@ try {
   }
   assert.equal(await discordTab.evaluate(() => document.querySelector('#discord-presence').hidden), true);
   await discordTab.close();
-  console.log('ok — skip link, contact controls, music retry, effects, stamps, navigation spacing, search, certificates, baseline, lightbox, kui recording, cupertab, email, 404, no-JS navigation, discord lanyard');
+  console.log('ok — skip link, contact controls, music retry, effects, stamps, navigation spacing, search, How I work, badge files, baseline, lightbox, kui recording, cupertab, email, 404, no-JS navigation, discord lanyard');
 } finally {
   await browser.close();
   site.close();

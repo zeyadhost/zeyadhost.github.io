@@ -1,9 +1,17 @@
+:root {
+  color-scheme: dark;
+  --paper: #0b101b;
+  --ink: #f2f5fa;
+  --secondary: #b1bdcf;
+  --rule: #2b3546;
+}
+
 .hero {
   position: relative;
   isolation: isolate;
   overflow: clip;
   color: #fff;
-  background: #0b101b;
+  background: var(--paper);
 }
 
 .landscape, .hero::before, .hero::after {
@@ -28,8 +36,9 @@
   content: "";
   z-index: -1;
   background:
-    radial-gradient(ellipse 36% 38% at 89% 78%, rgb(10 10 20 / 38%), transparent),
-    linear-gradient(transparent 53%, rgb(8 8 17 / 33%) 81%);
+    linear-gradient(transparent 78%, var(--paper)),
+    radial-gradient(ellipse 36% 38% at 89% 78%, rgb(10 10 20 / 55%), transparent),
+    linear-gradient(transparent 50%, rgb(8 8 17 / 40%) 76%);
 }
 .hero::after {
   content: "";
@@ -105,7 +114,7 @@ h1 {
     mask-image: linear-gradient(black 82%, transparent);
   }
   .hero::before {
-    background: linear-gradient(transparent 49%, rgb(8 8 17 / 38%) 68%);
+    background: linear-gradient(transparent 49%, rgb(8 8 17 / 38%) 68%, var(--paper));
   }
   .hero::after { height: 31% }
   .identity { flex-direction: column; align-items: start; gap: 2rem }
@@ -147,7 +156,7 @@ h1 {
 @media (min-width: 33rem) and (max-width: 57rem) and (min-aspect-ratio: 6/5) {
   .landscape { bottom: 0; mask-image: none }
   .hero::before {
-    background: linear-gradient(transparent 43%, rgb(8 8 17 / 48%) 65%);
+    background: linear-gradient(transparent 43%, rgb(8 8 17 / 58%) 65%, var(--paper));
   }
   .hero::after { height: 39% }
   .hero-content { min-height: max(20rem, 100svh); padding-block: 2svh 7svh; gap: 3rem }
@@ -164,6 +173,6 @@ h1 {
 @media (max-width: 19rem) {
   .topline, nav { flex-wrap: wrap; gap: .4rem 1rem }
   .location { display: flex }
-  .hero::before { background: rgb(4 17 39 / 61%) }
+  .hero::before { background: linear-gradient(rgb(4 17 39 / 61%) 75%, var(--paper)) }
   .hero-content { gap: 3.5rem }
 }
