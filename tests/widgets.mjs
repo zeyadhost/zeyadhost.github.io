@@ -166,8 +166,10 @@ try {
     context.drawImage(basic, 0, 0, 100, 100);
     return context.getImageData(85, 12, 1, 1).data[3];
   }, badges), 0, 'the folded corner should show the background');
+  await activate('[aria-controls="picogb"]');
   assert.equal(await tab.evaluate(() => {
-    const link = document.querySelector('a[href="/p/picogb/"]');
+    const link = document.querySelector('#picogb[open] a[href="/p/picogb/"]');
+    if (!link?.getClientRects().length) return false;
     const name = document.createRange();
     name.selectNodeContents(link);
     const next = document.createRange();

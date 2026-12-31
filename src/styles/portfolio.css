@@ -211,7 +211,7 @@ dialog::backdrop { background: rgb(3 6 12 / .78) }
   text-wrap: pretty;
 }
 .bio p + p { margin-top: 1em; color: var(--secondary) }
-.bio p a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .12em }
+.bio p a, .detail p a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .12em }
 .bio > a { margin-top: 1.8rem; font-size: 1.1em }
 footer {
   display: grid;
