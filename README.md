@@ -1,37 +1,58 @@
-# zeyad.is-a.dev
+# Zeyad Bekhet’s portfolio
 
-a personal site for my electronics, software and writing. astro builds static pages for github pages. start at [the homepage](src/pages/index.astro) for my story, selected projects, posts and certificates.
+Astro builds the portfolio, articles, searchable project archive and individual project pages for GitHub Pages. Fonts and images are served locally. Browser scripts run the interactive sky, parallax, Qena clock and project dialogs. With JavaScript off, the hero shows the original sunset composition, the projects link directly to GitHub and the articles remain readable.
 
-## local preview
+## Local development
 
-use node 22.23.4 or newer in the 22.x line, npm and python 3.
+Use Node 22.23.4 or newer and npm.
 
 ```sh
 npm ci
-node build.mjs
-python3 serve.py
+npm run dev
 ```
 
-open [127.0.0.1:3003](http://127.0.0.1:3003/). this serves the built site with the custom 404 page and byte ranges for the kui recording. rebuild after edits. for live editing, run `npm run dev` on a free port.
+Open the local URL printed by Astro. To preview the production site, run `npm run build` and then `npm run preview`. The [Pages workflow](.github/workflows/deploy.yml) publishes only `dist/` from `main`. [plistcheck](https://zeyad.is-a.dev/plistcheck/) is deployed separately.
 
-## editing
+## Editing
 
-- [projects.json](projects.json) holds project pages in `work` and external projects in `more`. keep published slugs stable. put project screenshots in `media/p/<slug>/`. use `afterBlock` to insert a capture after a complete markdown block, counting from one.
-- add dated markdown files under [posts](posts). [the content module](src/content.mjs) handles markdown, the feed and the sitemap. preserve the source bylines.
-- [the shared layout](src/components/Layout.astro) sets navigation, theme, fonts and share metadata. [site.js](src/site.js) shows local link previews. [weather](src/components/Weather.astro) requests qena conditions from open-meteo only when someone interacts with the qena, egypt label. it uses fixed city coordinates and never requests a visitor’s location.
-- [navigation](src/navigation.js) loads the three main pages in the current tab and lets Astro handle history and page swaps. when data saver or 2g is detected, pages load on demand. project details and individual posts load only when opened. keep page-specific behavior in [onPage](src/on-page.ts) so each widget reconnects after navigation. use its abort signal for global events.
-- [sound controls](src/components/Sound.astro) and [playback](src/sound.js) use two local CC0 recordings. the same player stays active through page changes. on the first visit, playback starts at 20% volume if the browser allows it. otherwise it waits for a keypress, click or tap. you can pause, skip, change the volume or switch off sound effects separately in the header. the site remembers preferences in local storage and the current track and time in session storage.
-- [discord’s homepage embed](src/content.mjs) points to the [silent loop](public/hands.gif). other share previews use the existing photos and screenshots. keep the gif out of the initial page load.
-- use documented scans, licensed fonts and icons, photographs and genuine captures. [the media register](research/assets.md) lists the sources. edit [the preview map](src/share.mjs) and run `node tools/share-images.mjs` to crop updated previews.
-- [the research notes](research/README.md) distinguish my work from upstream software and record the tests behind the project descriptions.
+- [Hero.astro](src/components/Hero.astro) holds the introduction, navigation, clock and sky layers.
+- [projects.ts](src/projects.ts) supplies the selected work, descriptions and links. Each ID is a repository name under [zeyadhost](https://github.com/zeyadhost). An optional `award` with `text` and `href` links to the result in both the caption and the project dialog. The covers use [optimized WebPs](src/assets/work/). The [original images](assets/originals/) stay out of the published site.
+- [projects.json](projects.json) holds the project archive. Put new screenshots in `media/p/<slug>/` and keep published slugs stable. Use `afterBlock` to insert a screenshot after a Markdown block, counting from one.
+- [Profile.astro](src/components/Profile.astro) holds the bio, contact address and Writing list. [posts.ts](src/posts.ts) sorts the articles by publication date, newest first.
+- Add a Markdown file in [posts](posts/) with a title, date, author and description in the frontmatter. The filename without the date prefix becomes the slug under `/blog/`. The index, RSS feed and sitemap all use the same collection. Reference images with paths relative to the post, such as `../media/<slug>/photo.webp`. [Astro](astro.config.mjs) generates responsive sizes for the reading column. The [article template](src/pages/blog/%5Bslug%5D.astro) builds section links from second-level headings.
+- [Metadata.astro](src/components/Metadata.astro) sets canonical URLs and social previews for both layouts. [share.mjs](src/share.mjs) maps slugs to images. Run `node tools/share-images.mjs` to refresh those crops.
+- The [archive layout](src/components/Layout.astro) keeps theme, music and navigation controls on the project pages, blog index and [contact page](src/pages/email.astro). The contact page loads the weather and Discord presence on interaction. The portfolio and article pages load independently of the archive player.
+- [404.astro](src/pages/404.astro) generates `404.html` for missing URLs. [book.css](src/styles/book.css) turns a two-sided sheet over the [binding](public/book.svg). With reduced motion, the book opens directly to pages 403 and 404.
 
-## checks
+## Hero sky
+
+Drag the light or focus it and use the arrow keys. Moving up brings out daylight. Pulling down past the ridge previews night. Click or tap for the photograph’s sunset. The sky returns to live time after five seconds or when you press Escape.
+
+[sky.ts](src/scripts/sky.ts) calculates sunrise and sunset for [Qena](https://www.geonames.org/350550/qina.html) with [SunCalc](https://github.com/mourner/suncalc) ([license](public/licenses/suncalc-LICENSE.txt)). It updates with the clock every minute without requesting the visitor’s location. The arc across the visible dunes and the disc’s path at night are artistic choices.
+
+[sky.css](src/styles/sky.css) layers the haze, sun and cut-out dunes from [the photo directory](public/photos/). Small [previews](src/assets/sky/) embedded in the stylesheet show the landscape while the full images load. The original position is 33.16% across and 49.23% down the uncropped photograph. If you replace it, refresh the previews and update those coordinates and the ridge samples in [sky.ts](src/scripts/sky.ts), the aspect ratio in [site.css](src/styles/site.css) and the foreground mask in [dune-edge.svg](public/photos/dune-edge.svg).
+
+[parallax.ts](src/scripts/parallax.ts) tracks scrolling and eases mouse movement. [motion.css](src/styles/motion.css) shifts the sky and distant dunes down by 34% of the scroll distance inside the hero and the foreground by 14%. Reduced motion disables parallax, entrance animations, animated sky resets and smooth scrolling.
+
+## Checks
+
+After installing dependencies, run the same checks as the pull request workflow.
 
 ```sh
-node build.mjs
-WIDTHS=320,390,768,1440 npm test
+npx playwright install chromium
+npm run check
+export CHROME="$(node --input-type=module -e 'import { chromium } from "playwright"; console.log(chromium.executablePath())')"
+WIDTHS=320,390,768 npm test
 ```
 
-set `CHROME` to a chromium executable if it isn’t on your path. [the route checks](tests/smoke.mjs) cover the built pages, accessibility basics, metadata, links and the loading budget. [interaction tests](tests/widgets.mjs) exercise keyboard controls, stamps, the project filter, image viewer, recording and static navigation. [the playback test](tests/navigation.mjs) follows the same audio element through navigation and browser history.
+The tests build the site and check the sky, touch and keyboard controls, parallax, reduced motion, article links and the book on missing URLs. Archive tests cover responsive layout, metadata, the loading budget, project search, media playback, browser history and contact interactions.
 
-[the pages workflow](.github/workflows/deploy.yml) publishes only `dist/` from main. the [plistcheck app](https://zeyad.is-a.dev/plistcheck/) is deployed separately. screenshots and research stay outside the published directory.
+## Credits
+
+- [Shawn Appel’s photograph of the sun over dark dunes](https://unsplash.com/photos/mountain-during-golden-hour-_3MEGDW-oqE) is used under the [Unsplash License](https://unsplash.com/license). The sun, haze and dunes come from the same photograph.
+- [DM Sans](https://github.com/googlefonts/dm-fonts) is distributed by Fontsource under the [SIL Open Font License](public/fonts/OFL.txt).
+- [EB Garamond](https://github.com/octaviopardo/EBGaramond12) is distributed by Fontsource under the [SIL Open Font License](public/fonts/eb-garamond-OFL.txt).
+- [IBM Plex Mono](https://github.com/IBM/plex) is distributed by Fontsource under the [SIL Open Font License](public/fonts/ibm-plex-mono-OFL.txt).
+- The [original posts](https://github.com/zeyadhost/zeyadhost.github.io/tree/0ab9019c739719bc1a8325ddd06c1cd3946a2f24/posts) and [article images](https://github.com/zeyadhost/zeyadhost.github.io/tree/0ab9019c739719bc1a8325ddd06c1cd3946a2f24/media) come from Zeyad’s website repository. The Portal 2 post is credited to Devin and the Sprig post to Zeyad Bekhet.
+- Project descriptions and images come from [Zeyad’s public portfolio repository](https://github.com/zeyadhost/zeyadhost.github.io/tree/main/media/p) and [GitHub profile](https://github.com/zeyadhost). See the [media register](https://github.com/zeyadhost/zeyadhost.github.io/blob/main/research/assets.md) for the original captures. The kui desktop uses IBM Carbon adaptations. Its licenses and notice, and the license for the Verispeed board, are in [public/licenses](public/licenses/).
+- The [iPhone frame by JoBot164](https://commons.wikimedia.org/wiki/File:IPhone_3G_or_3GS_digital_render.png) is CC0. The screenshot of Apple’s Notes interface documents the cupertab port. The Sprig photograph shows PicoGB running a Nintendo game. No firmware or game files are included.

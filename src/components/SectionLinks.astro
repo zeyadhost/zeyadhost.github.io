@@ -1,0 +1,10 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  sections: MarkdownHeading[];
+}
+---
+<nav aria-label="Article sections">
+  {Astro.props.sections.map(({ slug, text }) => <a href={`#${slug}`}>{text}</a>)}
+</nav>

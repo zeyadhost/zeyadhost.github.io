@@ -1,4 +1,4 @@
-// Only the three navigation destinations stay in memory. Astro still manages
+// Only the archive indexes stay in memory. Astro still manages
 // history, metadata, transitions and the normal loader for every other URL.
 const pages = new Map();
 const modules = new Set([...document.scripts].map(script => script.src));
@@ -10,7 +10,7 @@ async function preload(url) {
     const page = new DOMParser().parseFromString(await response.text(), 'text/html');
     if (!page.querySelector('meta[name="astro-view-transitions-enabled"]')) return;
 
-    // Warm the search and homepage modules without running their widgets.
+    // Warm the archive modules without running their widgets.
     for (const script of page.querySelectorAll('script[type="module"][src]')) {
       if (modules.has(script.src)) continue;
       modules.add(script.src);
@@ -28,7 +28,7 @@ async function preload(url) {
 
 const connection = navigator.connection;
 if (!connection?.saveData && !/2g/.test(connection?.effectiveType)) {
-  for (const link of document.querySelectorAll('.mast nav a')) {
+  for (const link of document.querySelectorAll('.mast nav a:not([data-astro-reload])')) {
     // Capture the initial document before the page modules change its controls.
     const page = link.pathname === location.pathname ? document.cloneNode(true) : preload(link.href);
     pages.set(link.pathname, page);

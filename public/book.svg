@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 740">
+  <defs>
+    <linearGradient id="cloth" x2="0" y2="1">
+      <stop stop-color="#994131"/>
+      <stop offset=".02" stop-color="#5d241b"/>
+      <stop offset=".97" stop-color="#61241c"/>
+      <stop offset=".99" stop-color="#8d3b2e"/>
+      <stop offset="1" stop-color="#39140e"/>
+    </linearGradient>
+    <linearGradient id="edges">
+      <stop stop-color="#b0a38d"/>
+      <stop offset=".034" stop-color="#d3c8b1"/>
+      <stop offset=".043" stop-color="#b7a991"/>
+      <stop offset=".23" stop-color="#d0c3ad"/>
+      <stop offset=".74" stop-color="#e2d6bf"/>
+      <stop offset=".89" stop-color="#c3b69f"/>
+      <stop offset="1" stop-color="#90816b"/>
+    </linearGradient>
+    <linearGradient id="ribbon" gradientUnits="userSpaceOnUse" x1="275" y1="620" x2="271" y2="730">
+      <stop stop-color="#50180f"/>
+      <stop offset=".045" stop-color="#8e2517"/>
+      <stop offset=".095" stop-color="#d75634"/>
+      <stop offset=".18" stop-color="#af351f"/>
+      <stop offset=".38" stop-color="#731f15"/>
+      <stop offset=".53" stop-color="#8a2517"/>
+      <stop offset=".83" stop-color="#b33722"/>
+      <stop offset="1" stop-color="#912715"/>
+    </linearGradient>
+    <path id="tail" d="M316 598 H350 C346 614 348 623 343 638 C334 669 322 701 306 727 L296 704 L274 713 C290 687 300 659 308 632 Q312 620 316 598Z"/>
+    <path id="leaf" d="M42 29 C213 30 417 -17 500 47 L500 641 C414 579 226 627 42 622 Q40 322 42 29Z"/>
+    <path id="edge" d="M42 29 Q40 322 42 622 C226 627 414 579 500 641"/>
+    <g id="cover">
+      <path fill="url(#cloth)" stroke="#411c16" stroke-width="2" d="M500 44 Q478 37 457 37 L18 35 Q9 35 9 45 L8 658 Q8 670 18 670 L454 670 C474 670 481 683 500 683Z"/>
+      <path d="M12 45V657 Q12 664 17 664 H452 C476 664 483 677 500 677" fill="none" stroke="#de9c76" stroke-opacity=".72" stroke-width="1.7"/>
+      <path d="M17 44V660H455 C473 660 481 672 500 672" fill="none" stroke="#3e170e" stroke-width="4"/>
+      <path fill="url(#edges)" stroke="#a69a85" d="M23 43 L42 29 L500 47 V670 C441 638 238 659 22 656Z"/>
+      <g fill="none" stroke-width="1.2" stroke="#7e705c" stroke-opacity=".42">
+        <use href="#edge" transform="translate(-19 13) scale(1.038 1.024)"/>
+        <use href="#edge" transform="translate(-17 11) scale(1.034 1.021)"/>
+        <use href="#edge" transform="translate(-14 10) scale(1.028 1.017)"/>
+        <use href="#edge" transform="translate(-11 8) scale(1.022 1.014)"/>
+      </g>
+      <g fill="none" stroke="#fbf6e2" stroke-opacity=".72">
+        <use href="#edge" transform="translate(-18 12) scale(1.036 1.022)"/>
+        <use href="#edge" transform="translate(-15 10) scale(1.03 1.02)"/>
+        <use href="#edge" transform="translate(-13 9) scale(1.026 1.016)"/>
+      </g>
+    </g>
+    <g id="pages">
+      <use href="#leaf" fill="url(#edges)" stroke="#8d7c64" transform="translate(-10 7) scale(1.02 1.013)"/>
+      <g fill="none" stroke-width="1.2" stroke="#7e705c" stroke-opacity=".42">
+        <use href="#edge" transform="translate(-9 6) scale(1.018 1.012)"/>
+        <use href="#edge" transform="translate(-7 5) scale(1.014 1.008)"/>
+        <use href="#edge" transform="translate(-5 3) scale(1.01 1.007)"/>
+        <use href="#edge" transform="translate(-3 2) scale(1.006 1.004)"/>
+      </g>
+      <g fill="none" stroke="#fbf6e2" stroke-opacity=".72">
+        <use href="#edge" transform="translate(-8 6) scale(1.016 1.009)"/>
+        <use href="#edge" transform="translate(-6 4) scale(1.012 1.008)"/>
+        <use href="#edge" transform="translate(-4 3) scale(1.008 1.005)"/>
+      </g>
+      <use href="#leaf" stroke="#c2b8a2" stroke-width="1.1" fill="#d9d0bd" transform="translate(-2.5 3.5) scale(1.005 1)"/>
+    </g>
+  </defs>
+  <use href="#cover"/>
+  <use href="#cover" transform="translate(1000 0) scale(-1 1)"/>
+  <use href="#tail" fill="#3c200e" opacity=".28" transform="translate(4 4)"/>
+  <use href="#tail" fill="url(#ribbon)"/>
+  <path d="M279 709 Q301 669 314 614 M305 721 Q334 669 344 614" stroke="#fdc899" fill="none" stroke-opacity=".45" stroke-dasharray="1 1"/>
+  <use href="#pages"/>
+  <use href="#pages" transform="translate(1000 0) scale(-1 1)"/>
+</svg>

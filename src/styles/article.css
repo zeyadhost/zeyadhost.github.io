@@ -1,0 +1,188 @@
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/ibm-plex-mono.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+body {
+  width: min(65rem, 100% - 2 * var(--gutter));
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+
+.masthead, footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 1rem;
+  font-weight: 520;
+  padding-block: clamp(.85rem, 1.6vw, 1.6rem);
+}
+.masthead { border-bottom: 1px solid var(--rule) }
+footer { border-top: 1px solid var(--rule) }
+.masthead a, footer a { display: flex; min-height: 44px; align-items: center }
+.home { font-size: 1.7rem; letter-spacing: -.07em; font-weight: 500 }
+
+a { text-underline-offset: .17em; text-decoration-thickness: 1px }
+a:hover, .read-next:hover strong { text-decoration-line: underline }
+.home:hover, .read-next:hover { text-decoration: none }
+
+main { padding-block: clamp(3rem, 6vw, 6rem) }
+article {
+  display: grid;
+  grid-template-columns: minmax(0, 43rem) minmax(12rem, 15rem);
+  justify-content: space-between;
+  column-gap: 5vw;
+}
+.post-heading {
+  grid-column: 1;
+  margin-bottom: clamp(2rem, 3vw, 3rem);
+}
+h1 {
+  font-size: clamp(2.3rem, 5.1vw, 4.45rem);
+  font-weight: 495;
+  letter-spacing: -.064em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .25em .65em;
+  margin-top: 1.4rem;
+  color: var(--secondary);
+  line-height: 1.5;
+}
+.byline > * + *::before { content: "·"; margin-inline-end: .65em }
+.byline a, .prose a { color: var(--ink); text-decoration-line: underline }
+.byline a:hover, .prose a:hover { text-decoration-thickness: 2px }
+
+aside.contents {
+  position: sticky;
+  top: 2rem;
+  grid-column: 2;
+  grid-row: 2;
+  align-self: start;
+}
+details.contents { display: none }
+.contents h2, summary { font-size: 1rem; font-weight: 570; letter-spacing: -.025em }
+.contents nav { margin-top: .6rem }
+.contents a {
+  display: block;
+  padding-block: .48rem;
+  font-size: .96rem;
+  line-height: 1.35;
+  color: var(--secondary);
+  text-wrap: balance;
+}
+.contents a:hover { color: var(--ink) }
+
+.prose {
+  grid-column: 1;
+  font-size: clamp(1.08rem, 1rem + .23vw, 1.2rem);
+  font-weight: 410;
+  line-height: 1.68;
+  letter-spacing: -.013em;
+  color: #272930;
+}
+.prose > * + * { margin-block-start: 1.16em }
+.prose p, .prose li { text-wrap: pretty }
+.prose h2 {
+  margin-block: 2em .65em;
+  scroll-margin-top: 2rem;
+  font-size: clamp(1.75rem, 2.65vw, 2.35rem);
+  font-weight: 520;
+  letter-spacing: -.05em;
+  line-height: 1.12;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.prose h2 + * { margin-block-start: 0 }
+.prose h2::first-letter, .contents a::first-letter { text-transform: uppercase }
+.prose strong { font-weight: 630; color: var(--ink) }
+/* Keep the image width from Markdown so chapter links work before lazy images load. */
+.prose img {
+  max-width: 100%;
+  max-height: 75svh;
+  height: auto;
+  object-fit: contain;
+  margin-inline: auto;
+  border-radius: .65rem;
+}
+.prose p:has(img) { margin-block: 2em }
+.prose p:has(img):first-child { margin-top: 0 }
+.prose code {
+  font: 400 .86em/1.45 "IBM Plex Mono", monospace;
+  padding: .08em .26em;
+  border-radius: .24em;
+  background: #ececeb;
+  color: var(--ink);
+  box-decoration-break: clone;
+}
+.prose ul { padding-inline-start: 1.3em }
+.prose li { padding-inline-start: .25em }
+.prose li + li { margin-block-start: .8em }
+.prose li::marker { color: var(--secondary) }
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: .9em;
+  line-height: 1.4;
+  margin-block: 1.8em;
+}
+.prose th, .prose td {
+  padding: .85em .5em;
+  border-bottom: 1px solid var(--rule);
+  text-wrap: balance;
+}
+.prose th { background: #efefed; font-weight: 600; text-align: left }
+.prose th::first-letter { text-transform: uppercase }
+
+.read-next {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: .7rem 1.25rem;
+  max-width: 43rem;
+  border-top: 1px solid var(--rule);
+  margin-top: var(--space);
+  padding-top: 2rem;
+}
+.read-next span { grid-column: 1 / -1; font-size: 1rem; color: var(--secondary) }
+.read-next strong {
+  font-size: clamp(1.45rem, 2.4vw, 2.1rem);
+  line-height: 1.14;
+  font-weight: 510;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+.read-next .icon { grid-area: 2 / 2; font-size: 1.35rem }
+
+@media (max-width: 60rem) {
+  body { max-width: 43rem }
+  article { display: block }
+  h1 { font-size: clamp(2.25rem, 9.8vw, 3.9rem) }
+  aside.contents { display: none }
+  details.contents { display: block; margin: -1.15rem 0 1.65rem }
+  summary { cursor: pointer; width: fit-content; padding-block: .7rem }
+  .contents nav { margin: 0; padding-bottom: 1rem }
+  .contents a { padding-block: .75rem; min-height: 44px }
+}
+
+@media (max-width: 32rem) {
+  .masthead, footer, .contents summary, .byline { font-size: .92rem }
+  .byline { margin-top: 1rem; gap: .18rem .45em }
+  .byline > :first-child { flex-basis: 100% }
+  .byline > time::before { content: none }
+  .byline > span:last-child::before { margin-inline-end: .45em }
+  .prose p:has(img) { margin-block: 1.6em }
+  .prose table { font-size: clamp(.875rem, 4vw, .96rem) }
+  .prose th:not(:first-child) { width: 28% }
+  .prose th, .prose td { padding: .75em .35em }
+}

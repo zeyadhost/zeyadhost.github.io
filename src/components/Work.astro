@@ -1,0 +1,77 @@
+---
+import Icon from './Glyph.astro';
+import ProjectAward from './ProjectAward.astro';
+import phone from '../assets/work/cupertab-phone.webp';
+import { projects } from '../projects';
+---
+<section id="work" class="wrap" aria-labelledby="work-title">
+  <div class="work-heading">
+    <h2 id="work-title">Selected work</h2>
+    <a class="with-icon" href="/projects/">
+      All projects <Icon name="right" />
+    </a>
+  </div>
+  <div class="grid">
+    {projects.map(({ id, title, summary, image, alt, notes, link, award }) => (
+      <article class="project">
+        <div class:list={['cover', id]}>
+          {id === 'cupertab' ? (
+            <div class="phone">
+              <img src={phone.src} width={phone.width} height={phone.height} alt="iPhone 3G frame" loading="lazy" decoding="async" fetchpriority="low" />
+              <img src={image.src} width={image.width} height={image.height} alt={alt} loading="lazy" decoding="async" fetchpriority="low" />
+            </div>
+          ) : (
+            <img src={image.src} width={image.width} height={image.height} alt={alt} loading="lazy" decoding="async" fetchpriority="low" />
+          )}
+        </div>
+        <div class="caption">
+          <h3>
+            <a class="project-link" href={`https://github.com/zeyadhost/${id}`} aria-controls={id} aria-describedby={`${id}-summary`}>
+              {title}
+            </a>
+          </h3>
+          <div class="summary">
+            <p id={`${id}-summary`}>{summary}</p>
+            {award && <ProjectAward {...award} />}
+          </div>
+          <span class="more"><Icon name="add" /></span>
+        </div>
+        <dialog id={id} aria-labelledby={`${id}-title`}>
+          <div class="detail">
+            <form method="dialog">
+              <h2 id={`${id}-title`}>{title}</h2>
+              <button aria-label="Close project"><Icon name="close" /></button>
+              {award && <ProjectAward {...award} />}
+            </form>
+            <img src={image.src} width={image.width} height={image.height} alt={alt} loading="lazy" />
+            {notes.map(note => <p>{note}</p>)}
+            <div class="detail-links">
+              <a class="with-icon" href={`https://github.com/zeyadhost/${id}`}>Source code <Icon name="external" /></a>
+              {link && (
+                <a class="with-icon" href={link.href}>
+                  {link.text} <Icon name={link.href.startsWith('/') ? 'right' : 'external'} />
+                </a>
+              )}
+            </div>
+          </div>
+        </dialog>
+      </article>
+    ))}
+  </div>
+</section>
+
+<script>
+  // Links go directly to the code when opened in another tab or without scripts.
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('.project-link')) {
+    const dialog = document.getElementById(link.getAttribute('aria-controls')!) as HTMLDialogElement;
+    link.setAttribute('aria-haspopup', 'dialog');
+    link.addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      dialog.showModal();
+      event.preventDefault();
+    });
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  }
+</script>

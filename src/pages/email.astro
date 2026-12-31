@@ -2,11 +2,14 @@
 import Layout from '../components/Layout.astro';
 import Icon from '../components/Icon.astro';
 import Stamp from '../components/Stamp.astro';
+import Weather from '../components/Weather.astro';
+import Discord from '../components/Discord.astro';
 ---
 <Layout title="email — zeyad" description="Get in touch with Zeyad Bekhet." noindex>
   <section>
     <Stamp/>
     <h1>say hi</h1>
+    <p class="prose">i’m in <Weather/>. you can also find me on discord as <Discord/>.</p>
     <div class="mail">
       <a href="mailto:zeyadhost@duck.com">zeyadhost@duck.com</a>
       <button hidden class="copy" aria-label="copy email address" title="copy email address"><Icon name="copy"/></button>
@@ -16,6 +19,7 @@ import Stamp from '../components/Stamp.astro';
 </Layout>
 <script src="../copy.js"></script>
 <style>
+  .prose {margin-top:1rem}
   .mail {display:flex;align-items:center;gap:.2rem;flex-wrap:wrap;margin-top:1.5rem}
   .mail a {display:flex;align-items:center;min-height:44px;font-size:clamp(1rem,4.5vw,1.3rem);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:.25rem}
   .notice {color:var(--muted);font-size:.95rem}

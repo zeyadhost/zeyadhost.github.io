@@ -73,6 +73,8 @@ async function check(view, path) {
       scrollTo({ top: y, behavior: 'instant' });
       await new Promise(r => setTimeout(r, 30));
     }
+    // A closed dialog never scrolls into view. Check its lazy images too.
+    for (const img of document.querySelectorAll('dialog img')) img.loading = 'eager';
     await Promise.all([...document.images].map(img => img.complete || new Promise(r => (img.onload = img.onerror = r))));
     await new Promise(r => setTimeout(r, 300));
     scrollTo({ top: 0, behavior: 'instant' });
@@ -88,6 +90,10 @@ async function check(view, path) {
       if (discord && new TextEncoder().encode(discord.textContent).length > 3000) out.errors.push('oversized Discord preview');
       const hints = [...document.querySelectorAll('link[rel~=preload]')];
       if (!hints.length || hints.some(hint => hint.as !== 'font' || !hint.href)) out.errors.push('expected font preloads only');
+      const resources = performance.getEntriesByType('resource').map(entry => new URL(entry.name).pathname);
+      for (const layer of ['dunes', 'haze', 'sun']) {
+        if (!resources.includes('/photos/' + layer + '.webp')) out.errors.push('missing sky layer: ' + layer);
+      }
       if (document.querySelector('audio, video')) out.errors.push('unexpected audio or video on home');
       for (const entry of performance.getEntriesByType('resource')) {
         const path = new URL(entry.name).pathname;
@@ -96,7 +102,14 @@ async function check(view, path) {
     }
     if (/\bnoindex\b/i.test(document.querySelector('meta[name="robots"]')?.content)) out.errors.push('unexpected noindex');
     const current = document.querySelector('.mast a[aria-current] span');
-    if (!current) out.errors.push('missing active navigation label');
+    if (location.pathname === '/') {
+      const links = [...document.querySelectorAll('.hero nav a')];
+      if (links.map(link => link.getAttribute('href')).join() !== '#work,#writing,#about,https://github.com/zeyadhost') out.errors.push('incorrect hero navigation');
+      if (document.querySelector('.stamp, .mast') || !document.querySelector('.sun:enabled')) out.errors.push('incorrect hero controls');
+    } else if (location.pathname.startsWith('/blog/') && location.pathname !== '/blog/') {
+      if (!document.querySelector('.masthead a[href="/"]') || !document.querySelector('.masthead a[href="/#writing"]')) out.errors.push('missing article navigation');
+      if (document.querySelector('meta[property="og:type"]')?.content !== 'article') out.errors.push('incorrect article metadata');
+    } else if (!current) out.errors.push('missing active navigation label');
     else {
       const range = document.createRange();
       range.selectNodeContents(current.firstChild);
@@ -122,19 +135,22 @@ async function check(view, path) {
       if (!img.hasAttribute('alt') || !img.alt.trim()) out.errors.push(`image without alt: ${name}`);
       if (!img.getAttribute('width') || !img.getAttribute('height')) out.errors.push(`image without width or height: ${name}`);
       if (!img.naturalWidth) out.errors.push(`image did not load: ${name}`);
-      else if (Math.abs((img.naturalWidth / img.naturalHeight) / (img.width / img.height) - 1) > 0.02 && getComputedStyle(img).objectFit !== 'cover') out.errors.push(`image is stretched: ${name}`);
+      else if (Math.abs((img.naturalWidth / img.naturalHeight) / (img.width / img.height) - 1) > 0.02 && !['cover', 'contain'].includes(getComputedStyle(img).objectFit)) out.errors.push(`image is stretched: ${name}`);
     }
     if (document.documentElement.scrollWidth > innerWidth) out.errors.push(`page is ${document.documentElement.scrollWidth}px wide in a ${innerWidth}px window`);
     for (const el of document.body.querySelectorAll('*')) {
       const r = el.getBoundingClientRect();
       if (r.width && r.right > innerWidth + 1 && !el.closest('pre, .age-tip')) {
+        // The sky and dune layers extend beyond the hero to allow parallax.
+        const hero = el.closest('.hero');
+        if (el.closest('.landscape') && getComputedStyle(hero).overflowX === 'clip' && hero.getBoundingClientRect().right <= innerWidth) continue;
         out.errors.push(`${el.tagName.toLowerCase()}.${el.className} sticks out to ${Math.round(r.right)}px`);
         break;
       }
     }
     if (mobile) {
       for (const el of document.querySelectorAll('a[href], [tabindex="0"]')) {
-        if (el.closest('.prose p, .prose li, .prose figcaption, .note, .lede')) continue;
+        if (el.closest('.prose p, .prose li, .prose figcaption, .note, .lede, .byline span')) continue;
         const r = el.getBoundingClientRect();
         // The compact social controls have a 28px minimum even on narrow screens.
         const minimum = el.closest('.tools') ? 28 : 44;
@@ -200,12 +216,13 @@ try {
   const moving = await themeTab.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior === 'smooth' ||
     document.getAnimations().some(animation => animation.playState === 'running' && animation.effect.getComputedTiming().activeDuration > 1));
   if (moving) fail('/', 'page still animates with prefers-reduced-motion');
+  await themeTab.go(site.url + '/projects/');
   const toggle = () => {
     document.querySelector('button[data-theme-toggle]')?.click();
     const theme = document.documentElement.dataset.theme;
     return theme === localStorage.getItem('theme') && theme;
   };
-  if (await themeTab.evaluate(toggle) !== 'dark') fail('/', 'theme switch did not apply and save dark mode');
+  if (await themeTab.evaluate(toggle) !== 'dark') fail('/projects/', 'theme switch did not apply and save dark mode');
   await themeTab.go(site.url + '/p/kui/');
   const restored = await themeTab.evaluate(() => document.documentElement.dataset.theme === 'dark' &&
     document.querySelector('main h1')?.textContent.trim() === 'kui');
@@ -215,7 +232,7 @@ try {
   await themeTab.close();
 
   const missing = await fetch(`${site.url}/no-such-page/`);
-  if (missing.status !== 404 || !(await missing.text()).includes('This page does')) fail('/no-such-page/', 'does not answer with the 404 page');
+  if (missing.status !== 404 || !(await missing.text()).includes('Back to page one')) fail('/no-such-page/', 'does not answer with the 404 page');
   for (const file of ['robots.txt', 'sitemap.xml', 'feed.xml']) {
     const res = await fetch(`${site.url}/${file}`);
     if (res.status !== 200) fail(file, `answers ${res.status}`);
@@ -228,7 +245,7 @@ try {
   const home = await (await fetch(`${site.url}/`)).text();
   if (!home.includes('href="/projects/"')) fail('/', 'no link to projects');
   const about = await (await fetch(site.url + '/about/')).text();
-  if (!about.includes('url=/#about') || !home.includes('id="about"') || !home.includes('certificates')) {
+  if (!about.includes('url=/#about') || !home.includes('id="about"') || !home.includes('Certificates')) {
     fail('/about/', 'about and credentials should resolve on the homepage');
   }
   const projects = await (await fetch(`${site.url}/projects/`)).text();

@@ -15,7 +15,7 @@ try {
     }
   });
   await Promise.all(['Page.enable', 'Runtime.enable', 'Network.enable'].map(method => tab.call(method)));
-  await tab.go(site.url + '/');
+  await tab.go(site.url + '/email/');
   assert.deepEqual([...fetched].sort(), ['/blog/', '/projects/'], 'only preload the other main pages');
 
   async function press(selector) {
@@ -76,7 +76,7 @@ try {
     assert.fail(path + ' did not become interactive with music playing');
   }
 
-  await check('/', '.stamp button:enabled');
+  await check('/email/', '.stamp button:enabled');
   await press('.mast nav a[href="/projects/"]');
   await check('/projects/', '.find input:enabled');
   await tab.evaluate(() => {
@@ -92,14 +92,23 @@ try {
   assert.equal(await tab.evaluate(() => document.querySelector('.find input').value), 'best wildcard');
   await tab.evaluate(() => history.forward());
   await check('/blog/', '.posts .summary');
-  await press('.mast nav a[href="/"]');
-  await check('/', '.stamp button:enabled');
-  assert.deepEqual(fetched.sort(), ['/blog/', '/projects/'], 'navigation should reuse both preloads and the original home');
-  await press('.picks a[href="/p/kui/"]');
+  await press('.mast nav a[href="/projects/"]');
+  await check('/projects/', '.find input:enabled');
+  assert.deepEqual(fetched.sort(), ['/blog/', '/projects/'], 'navigation should reuse both archive preloads');
+  await press('.archive a[href="/p/kui/"]');
   await check('/p/kui/', '.playback .stops:not([hidden])');
   assert.equal(await tab.evaluate(() => document.querySelector('.meta .award')?.href), 'https://www.burnthechat.com/#winners');
   await tab.evaluate(() => history.back());
-  await check('/', '.stamp button:enabled');
+  await check('/projects/', '.find input:enabled');
+  // Leaving the archive must initialize the standalone portfolio and its controls.
+  await press('.mast nav a[href="/"]');
+  for (let i = 0; i < 100; i++) {
+    if (await tab.evaluate(() => !!document.querySelector('.sun:enabled')).catch(() => false)) break;
+    await delay(50);
+  }
+  assert.equal(await tab.evaluate(() => document.querySelector('.sun:enabled')?.closest('header')?.id), 'top');
+  await press('.project-link[aria-controls="kui"]');
+  assert.equal(await tab.evaluate(() => document.querySelector('dialog[open]')?.id), 'kui');
   await tab.close();
   console.log('ok — one uninterrupted track across main links, project details and Back');
 } finally {

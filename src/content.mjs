@@ -1,13 +1,12 @@
-// Keep the established content format, image sizing and post parser.
-import {readFileSync, readdirSync} from 'node:fs';
+// Project descriptions use a small Markdown subset. Posts use the Astro collection.
+import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
+import projects from '../projects.json' with { type: 'json' };
 
 const ROOT = process.cwd();
 export const SITE_URL = (process.env.SITE_URL || 'https://zeyad.is-a.dev').replace(/\/$/, '');
 const SITE_NAME = 'zeyad';
 const AUTHOR = 'Zeyad Bekhet';
-const HOME_TITLE = 'zeyad';
-const HOME_DESCRIPTION = 'I’m Zeyad Bekhet, the developer behind kui, an experimental operating system written in Rust. I also design circuit boards and test emulators in Qena, Egypt.';
 const SAME_AS = ['https://github.com/zeyadhost', 'https://x.com/zeyadhost'];
 const HOME_EMBED = {
   component: {
@@ -22,9 +21,8 @@ const HOME_EMBED = {
     }],
   },
 };
-const { work, more } = JSON.parse(readFileSync(join(ROOT, 'projects.json'), 'utf8'));
-const bySlug = new Map(work.map(project => [project.slug, project]));
-if (bySlug.size !== work.length) throw new Error('duplicate project slug');
+const { work, more } = projects;
+if (new Set(work.map(p => p.slug)).size !== work.length) throw new Error('duplicate project slug');
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 function sizeOf(file) {
@@ -136,33 +134,9 @@ function markdown(src, root = '/') {
   return out.join('\n');
 }
 
-function frontMatter(text) {
-  const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
-  if (!m) return { meta: {}, body: text };
-  const meta = {};
-  for (const line of m[1].split(/\r?\n/)) {
-    const kv = line.match(/^(\w+):\s*(.*)$/);
-    if (kv) meta[kv[1]] = kv[2].trim();
-  }
-  return { meta, body: text.slice(m[0].length) };
-}
-
-const posts = readdirSync(join(ROOT, 'posts'))
-  .filter(f => f.endsWith('.md'))
-  .map(file => {
-    const { meta, body } = frontMatter(readFileSync(join(ROOT, 'posts', file), 'utf8'));
-    const slug = file.replace(/^\d{4}-\d{2}-\d{2}-/, '').replace(/\.md$/, '');
-    const date = meta.date || file.slice(0, 10);
-    if (!meta.title) throw new Error(`${file}: missing "title:" in its header`);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error(`${file}: date should look like 2026-10-19`);
-    const words = body.split(/\s+/).filter(Boolean).length;
-    return { file, slug, date, title: meta.title, author: meta.author, description: meta.description || '', body, minutes: Math.max(1, Math.round(words / 200)) };
-  })
-  .sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
-
 const rfc822 = date => new Date(`${date}T12:00:00Z`).toUTCString();
 
-const feed = () => `<?xml version="1.0" encoding="UTF-8"?>
+const feed = posts => `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>${SITE_NAME}</title>
@@ -174,8 +148,8 @@ ${posts
   .map(
     p => `    <item>
       <title>${esc(p.title)}</title>
-      <link>${SITE_URL}/blog/${p.slug}/</link>
-      <guid>${SITE_URL}/blog/${p.slug}/</guid>
+      <link>${SITE_URL}${p.href}</link>
+      <guid>${SITE_URL}${p.href}</guid>
       <pubDate>${rfc822(p.date)}</pubDate>
       <description>${esc(p.description)}</description>
     </item>`,
@@ -185,13 +159,13 @@ ${posts
 </rss>
 `;
 
-const sitemap = () => {
+const sitemap = posts => {
   const urls = [
     ['', ''],
     ['projects/', ''],
     ...work.map(p => [`p/${p.slug}/`, '']),
     ['blog/', posts[0]?.date || ''],
-    ...posts.map(p => [`blog/${p.slug}/`, p.date]),
+    ...posts.map(p => [p.href.slice(1), p.date]),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -201,5 +175,4 @@ ${urls.map(([path, date]) => `  <url><loc>${SITE_URL}/${path}</loc>${date ? `<la
 };
 
 export const size = src => sizeOf(join(ROOT, src));
-export { AUTHOR, HOME_TITLE, HOME_DESCRIPTION, HOME_EMBED, SAME_AS,
-  work, more, bySlug, posts, markdown, feed, sitemap };
+export { AUTHOR, HOME_EMBED, SAME_AS, work, more, markdown, feed, sitemap };

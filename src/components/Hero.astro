@@ -1,0 +1,79 @@
+---
+import Icon from './Glyph.astro';
+import '../styles/sky.css';
+---
+<header class="hero" id="top">
+  <div class="landscape">
+    <div class="dunes">
+      <div class="distance">
+        <div class="haze"></div>
+        <div class="dawn"></div>
+        <div class="daylight"></div>
+        <div class="twilight"></div>
+        <button type="button" class="sun" aria-label="Move the sun" disabled
+          aria-description="Drag or use the arrow keys to change the light. Click for sunset. Escape restores Qena time."></button>
+        <div class="range"><div class="reflection"></div></div>
+      </div>
+      <div class="foreground"></div>
+    </div>
+  </div>
+
+  <div class="wrap hero-content">
+    <div class="topline">
+      <div class="location">
+        <svg class="clock" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" pathLength="24" />
+          <path id="hours" d="M12 12V8" />
+          <path id="minutes" d="M12 12V5" />
+        </svg>
+        <span>Qena<span class="country">, Egypt</span></span>
+        <time id="local-time"></time>
+      </div>
+      <nav aria-label="Main">
+        <a href="#work">Work</a>
+        <a href="#writing">Writing</a>
+        <a href="#about">About</a>
+        <a href="https://github.com/zeyadhost">GitHub</a>
+      </nav>
+    </div>
+
+    <div class="identity">
+      <h1>zeyadhost</h1>
+      <div class="hello">
+        <p>I build hardware and use AI to reverse-engineer and port software.</p>
+        <a class="with-icon" href="#work">View my work <Icon name="down" /></a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<script>
+  import '../scripts/parallax';
+  import { syncSky } from '../scripts/sky';
+
+  const clock = document.querySelector<HTMLTimeElement>('#local-time')!;
+  const hours = document.querySelector<SVGPathElement>('#hours')!;
+  const minutes = document.querySelector<SVGPathElement>('#minutes')!;
+  const local = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Africa/Cairo', hour: 'numeric', minute: '2-digit', hour12: true,
+  });
+
+  let timer: number;
+  function updateClock() {
+    clearTimeout(timer);
+    if (document.hidden) return;
+    const now = new Date();
+    syncSky(now);
+    const parts = local.formatToParts(now);
+    const hour = Number(parts.find(p => p.type === 'hour')?.value);
+    const minute = Number(parts.find(p => p.type === 'minute')?.value);
+    clock.dateTime = now.toISOString();
+    clock.textContent = local.format(now);
+    hours.style.transform = `rotate(${(hour % 12) * 30 + minute / 2}deg)`;
+    minutes.style.transform = `rotate(${minute * 6}deg)`;
+    timer = window.setTimeout(updateClock, 60000 - now.getTime() % 60000);
+  }
+  document.addEventListener('visibilitychange', updateClock);
+  updateClock();
+</script>

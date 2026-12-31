@@ -1,0 +1,113 @@
+/* Without JavaScript the four layers line up with the sunset in the original photo. */
+.hero { --day: 0 }
+.dunes {
+  /* A shared photo coordinate works for the small disc and the double-size sky. */
+  container-type: size;
+  --x: 33.16cqw;
+  --y: 49.23cqh;
+  --dawn: 0;
+  --night: 0;
+  --twilight: 0;
+  --light: translate3d(calc(var(--x) - 50%), calc(var(--y) - 50%), 0);
+  /* Inline the first 1.6 KB of scenery so the ridge is there on first paint.
+     Set the softer edge just below the full-size silhouette. */
+  --terrain: url("/photos/dunes.webp") center / 100% 100% no-repeat;
+  --ridge-preview: url("../assets/sky/dunes-small.webp?inline") bottom / 100% 99% no-repeat;
+}
+.distance, .haze, .dawn, .daylight, .twilight, .sun, .range, .reflection, .foreground,
+.dawn::after, .daylight::after, .twilight::before, .twilight::after,
+.sun::before, .reflection::after, .foreground::after {
+  position: absolute;
+  inset: 0;
+}
+.distance { overflow: clip }
+
+/* Pan prepainted light across the photograph instead of repainting gradients on every move. */
+.haze {
+  width: 200%;
+  height: 200%;
+  background-image: url("/photos/haze.webp"), url("../assets/sky/haze-small.webp?inline");
+  background-size: 100% 100%;
+  transform: var(--light);
+}
+.dawn {
+  background: linear-gradient(#254672, #737796 23%, #ee97a5a1 42%, #ffb27b44 53%);
+  opacity: var(--dawn);
+}
+.dawn::after, .daylight::after, .twilight::after {
+  content: "";
+  transform: var(--light);
+}
+.dawn::after {
+  background: radial-gradient(ellipse 36% 32%, transparent, #cf7788a1 60%, transparent);
+}
+.daylight {
+  background: linear-gradient(#193960, #477ba9 23%, #86aecb 37%, #e5d8cb 53%, #faaf81 63%);
+  opacity: var(--day);
+}
+.daylight::after {
+  background: radial-gradient(ellipse 37% 50%, #fffbde 4%, #fff6d6da 7%, #fff0cd94 12%,
+    #fff6e249 26%, #e3edf417 62%, transparent);
+}
+.twilight {
+  background: linear-gradient(#141934 5%, #353759 23%, #935571 41%, #eb795a 54%, #ffcb83 61%);
+  opacity: var(--twilight);
+}
+.twilight::before {
+  content: "";
+  background:
+    url("/photos/stars.webp") top / 100% auto no-repeat,
+    linear-gradient(#060d1c 5%, #122340 25%, #2c4363 47%, #575d75 57%, #b78e83 70%);
+  background-blend-mode: screen;
+  opacity: var(--night);
+}
+.twilight::after {
+  background: radial-gradient(ellipse 28% 42%, #fff7ecb0, #fff4df69 8%, #deeaff29 16%, #adccfd14 31%, transparent 87%);
+  opacity: calc(.34 + .66 * var(--night));
+}
+
+.sun {
+  width: 6.32%;
+  height: auto;
+  aspect-ratio: 1;
+  inset: 0 auto auto 0;
+  transform: var(--light);
+  border-radius: 50%;
+  outline-offset: 2px;
+}
+.sun::before {
+  content: "";
+  background: url("/photos/sun.webp") center / 100% 100% no-repeat;
+  scale: calc(1 - .21 * var(--night));
+}
+.sun:focus-visible {
+  outline: 1px dashed white;
+  box-shadow: 0 0 0 3px rgb(12 25 44 / 25%);
+}
+.sun:enabled {
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.sun:active { cursor: grabbing }
+
+/* Keep the glow on the sand below each ridge. The near dune has its own parallax mask. */
+.reflection { mask: var(--terrain) }
+.range, .foreground {
+  background: var(--terrain), var(--ridge-preview);
+  filter: sepia(calc(.36 * var(--day))) brightness(calc(1 + 1.34 * var(--day) - .18 * var(--night)));
+}
+.reflection::after, .foreground::after {
+  content: "";
+  background: radial-gradient(ellipse 26% 19%, #ff7011d0, #ff6a0e8a 25%, #ef5b182e 49%, #dd531218 63%, transparent 88%);
+  transform: var(--light);
+  opacity: calc((1 - var(--day)) * (1 - var(--twilight)));
+}
+.foreground::after {
+  /* Project the light into the nearer layer's scale and transform origin. */
+  --near-x: calc(((var(--x) - 50%) * 1.022 + var(--dx) * 2) / 1.082);
+  --near-y: calc(((var(--y) - 50%) * 1.022 + 4.1% + var(--scroll) * .2 + var(--dy) * 1.6) / 1.082);
+  transform: translate3d(var(--near-x), var(--near-y), 0);
+  background: radial-gradient(ellipse 19% 18%, #f9771e6d, #f1590c39 35%, #d7531817 60%, transparent);
+}

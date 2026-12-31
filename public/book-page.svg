@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 740">
+  <defs>
+    <linearGradient id="paper">
+      <stop stop-color="#f5f0e3"/>
+      <stop offset=".05" stop-color="#eee9db"/>
+      <stop offset=".36" stop-color="#f8f4e9"/>
+      <stop offset=".65" stop-color="#fffcf3"/>
+      <stop offset=".8" stop-color="#faf7ee"/>
+      <stop offset=".89" stop-color="#ece7da"/>
+      <stop offset=".945" stop-color="#e2dbca"/>
+      <stop offset=".98" stop-color="#d0c7b3"/>
+      <stop offset=".995" stop-color="#b6a994"/>
+      <stop offset="1" stop-color="#897963"/>
+    </linearGradient>
+    <linearGradient id="light" x1=".18" y1="0" x2=".88" y2="1">
+      <stop stop-color="#fff" stop-opacity=".17"/>
+      <stop offset=".48" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#916b4c" stop-opacity=".09"/>
+    </linearGradient>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".73" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <path id="leaf" d="M42 29 C213 30 417 -17 500 47 L500 641 C414 579 226 627 42 622 Q40 322 42 29Z"/>
+    <clipPath id="trim"><use href="#leaf"/></clipPath>
+  </defs>
+  <use href="#leaf" stroke="#9e907b" stroke-width=".8" fill="url(#paper)"/>
+  <use href="#leaf" fill="url(#light)"/>
+  <rect width="500" height="660" clip-path="url(#trim)" filter="url(#grain)" opacity=".115"/>
+</svg>
