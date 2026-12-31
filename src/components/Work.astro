@@ -2,6 +2,7 @@
 import Icon from './Glyph.astro';
 import ProjectAward from './ProjectAward.astro';
 import phone from '../assets/work/cupertab-phone.webp';
+import { markdown } from '../content.mjs';
 import { projects } from '../projects';
 ---
 <section id="work" class="wrap" aria-labelledby="work-title">
@@ -44,7 +45,7 @@ import { projects } from '../projects';
               {award && <ProjectAward {...award} />}
             </form>
             <img src={image.src} width={image.width} height={image.height} alt={alt} loading="lazy" />
-            {notes.map(note => <p>{note}</p>)}
+            {notes.map(note => <Fragment set:html={markdown(note)} />)}
             <div class="detail-links">
               <a class="with-icon" href={`https://github.com/zeyadhost/${id}`}>Source code <Icon name="external" /></a>
               {link && (

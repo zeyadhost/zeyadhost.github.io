@@ -40,7 +40,7 @@ export const projects = [
     alt: 'A close-up of the green Sprig handheld running a Game Boy game.',
     notes: [
       'The Sprig has 128 rows of pixels. A Game Boy has 144. PicoGB runs the game on one core of the Raspberry Pi Pico and shrinks each frame on the other.',
-      'Claude wrote the emulator. I tested each build on my Sprig and tracked down glitches, including one where the SD card was getting leftover data from the screen.',
+      'Claude wrote the emulator. I tested each build on [my Sprig](/p/picogb/), which still uses the SD card from my dad’s old Raspberry Pi. At first, the card reader picked up leftover screen data.',
     ],
     link: { text: 'Read the build log', href: '/blog/vibecoding-a-gameboy-emulator/' },
   },
