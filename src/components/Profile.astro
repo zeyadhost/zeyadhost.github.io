@@ -1,6 +1,7 @@
 ---
 import Icon from './Glyph.astro';
 import Background from './Background.astro';
+import { EMAIL } from '../content.mjs';
 import { getPosts } from '../posts';
 
 const posts = await getPosts();
@@ -27,7 +28,7 @@ const posts = await getPosts();
     <div class="bio prose">
       <p>I’m Zeyad Bekhet, a developer from Qena, Egypt. I use AI to reverse-engineer and port software.</p>
       <p>I got the idea for <a href="https://kernelui.pages.dev/">kui</a> when I saw someone rewriting Linux in Rust. Most of what’s on this page is that same loop: find a system I don’t understand, take it apart, and rebuild it until it runs.</p>
-      <a class="with-icon" href="mailto:zeyadhost@duck.com">zeyadhost@duck.com <Icon name="external" /></a>
+      <a class="with-icon" href={`mailto:${EMAIL}`}>{EMAIL} <Icon name="external" /></a>
       <Background />
     </div>
   </section>

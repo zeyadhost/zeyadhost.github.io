@@ -82,6 +82,8 @@ async function check(view, path) {
     const discord = document.getElementById('discord:component-embed');
     if (discord && location.pathname !== '/') out.errors.push('unexpected homepage embed');
     if (location.pathname === '/') {
+      const contact = document.querySelector('#about a[href="mailto:me@zeyad.host"]');
+      if (contact?.textContent.trim() !== 'me@zeyad.host') out.errors.push('incorrect About email');
       if (!discord?.matches('head script[type="application/json"]')) out.errors.push('missing Discord JSON');
       const embed = JSON.parse(discord?.textContent || '{}').component;
       const gallery = embed?.components?.[0];
@@ -181,7 +183,8 @@ async function check(view, path) {
     if (ld) {
       const data = JSON.parse(ld.textContent);
       const keys = Object.keys(data).filter(k => !k.startsWith('@')).sort().join();
-      if (keys !== 'name,sameAs,url') out.errors.push(`json-ld has ${keys}, expected only name, sameAs and url`);
+      if (keys !== 'email,name,sameAs,url') out.errors.push(`unexpected json-ld fields: ${keys}`);
+      if (data.email !== 'me@zeyad.host') out.errors.push('incorrect json-ld email');
     } else if (location.pathname === '/') out.errors.push('home has no json-ld');
     const canonical = 'https://zeyad.host' + location.pathname;
     if (document.querySelector('link[rel="canonical"]')?.href !== canonical ||
@@ -297,7 +300,7 @@ try {
   }
   if (!projects.includes('href="https://zeyad.is-a.dev/plistcheck/"')) fail('/projects/', 'no direct link to the independently deployed checker');
   const email = await (await fetch(`${site.url}/email/`)).text();
-  if (!email.includes('href="mailto:') || !email.includes('name="robots" content="noindex"')) fail('/email/', 'missing email link or noindex');
+  if (!email.includes('href="mailto:me@zeyad.host"') || !email.includes('name="robots" content="noindex"')) fail('/email/', 'incorrect email link or missing noindex');
   const first = [home, ...[...home.matchAll(/<(?:link rel="stylesheet"|link rel="preload"|script)[^>]*(?:href|src)="([^"]+)"/g)].map(m => readFileSync(join(DIST, m[1])))];
   const kb = first.reduce((sum, body) => sum + gzipSync(body).length, 0) / 1024;
   console.log(`first load before images: ${kb.toFixed(1)} KB gzipped`);

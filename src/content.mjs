@@ -7,6 +7,7 @@ const ROOT = process.cwd();
 export const SITE_URL = new URL(import.meta.env.SITE).origin;
 const SITE_NAME = 'zeyad';
 const AUTHOR = 'Zeyad Bekhet';
+export const EMAIL = 'me@zeyad.host';
 const SAME_AS = ['https://github.com/zeyadhost', 'https://x.com/zeyadhost'];
 const { work, more } = projects;
 if (new Set(work.map(p => p.slug)).size !== work.length) throw new Error('duplicate project slug');

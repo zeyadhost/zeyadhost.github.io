@@ -228,11 +228,12 @@ try {
   }
 
   await tab.go(site.url + '/email/');
+  assert.equal(await tab.evaluate(() => document.querySelector('.mail a').textContent), 'me@zeyad.host');
   await activate('.copy');
   assert.equal(await tab.evaluate(async () => {
     for (let i = 0; i < 40; i++) {
       const message = document.querySelector('.notice').textContent;
-      if (message) return message === 'address copied.' || window.getSelection().toString() === 'zeyadhost@duck.com';
+      if (message) return message === 'address copied.' || window.getSelection().toString() === 'me@zeyad.host';
       await new Promise(resolve => setTimeout(resolve, 25));
     }
   }), true);
