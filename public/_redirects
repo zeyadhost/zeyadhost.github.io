@@ -1,0 +1,7 @@
+# Keep the standalone project sites reachable after moving the portfolio domain.
+/plistcheck          https://zeyadhost.github.io/plistcheck/             302
+/ios4-uikit          https://zeyadhost.github.io/ios4-uikit/             302
+/microcodex-web      https://zeyadhost.github.io/microcodex-web/         302
+/plistcheck/*        https://zeyadhost.github.io/plistcheck/:splat       302
+/ios4-uikit/*        https://zeyadhost.github.io/ios4-uikit/:splat       302
+/microcodex-web/*    https://zeyadhost.github.io/microcodex-web/:splat   302

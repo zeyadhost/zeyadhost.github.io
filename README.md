@@ -1,6 +1,6 @@
 # Zeyad Bekhet’s portfolio
 
-Astro builds the portfolio, articles, searchable project archive and individual project pages for GitHub Pages. Fonts and images are served locally. Browser scripts run the interactive sky, parallax, Qena clock and project dialogs. With JavaScript off, the hero shows the original sunset composition, the projects link directly to GitHub and the articles remain readable.
+Astro builds the portfolio, articles, searchable project archive and individual project pages for Cloudflare Pages. Fonts and images are served locally. Browser scripts run the interactive sky, parallax, Qena clock and project dialogs. With JavaScript off, the hero shows the original sunset composition, the projects link directly to GitHub and the articles remain readable.
 
 ## Local development
 
@@ -11,7 +11,19 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Astro. To preview the production site, run `npm run build` and then `npm run preview`. The [Pages workflow](.github/workflows/deploy.yml) publishes only `dist/` from `main`. [plistcheck](https://zeyad.is-a.dev/plistcheck/) is deployed separately.
+Open the local URL printed by Astro. Run `npm run pages:dev` to build the site and test Pages routing, redirects and the custom 404 locally with Wrangler.
+
+## Cloudflare Pages
+
+Create a **Pages** project using [Git integration](https://developers.cloudflare.com/pages/configuration/git-integration/) with `zeyadhost/zeyadhost.github.io`. Use the repository root, production branch `main`, build command `npm run build` and output directory `dist`. Keep the framework preset on None so the custom build copies the media and licenses. [wrangler.jsonc](wrangler.jsonc) uses the project name `zeyadhost`. Change it if you choose a different name.
+
+Pages publishes the static files on push. GitHub Actions only runs checks. For a manual deployment to the configured Pages project, run `npx wrangler login` once and then `npm run pages:deploy` from the branch you want to publish.
+
+### Moving zeyad.is-a.dev
+
+1. Check the assigned `*.pages.dev` URL, including a missing path. Keep the canonical URL at `https://zeyad.is-a.dev`, the default in the build.
+2. Follow the [is-a.dev Pages guide](https://docs.is-a.dev/guides/cloudflare-pages/) to attach `zeyad.is-a.dev` via Cloudflare’s API. Submit a change to [domains/zeyad.json](https://github.com/is-a-dev/register/blob/main/domains/zeyad.json) replacing the `zeyadhost.github.io` CNAME with the assigned Pages hostname.
+3. At DNS cutover, remove the custom domain from this repository’s GitHub Pages settings and unpublish the old portfolio. Leave the three separate project sites published. The [redirects](public/_redirects) send `/plistcheck/`, `/ios4-uikit/` and `/microcodex-web/` to their GitHub Pages URLs. Verify each after cutover, since GitHub redirects them back to the portfolio while it still owns the custom domain.
 
 ## Editing
 

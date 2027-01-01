@@ -6,6 +6,8 @@
     "dev": "astro dev",
     "build": "node build.mjs",
     "preview": "astro preview",
+    "pages:dev": "npm run build && wrangler pages dev --ip 127.0.0.1",
+    "pages:deploy": "npm run build && wrangler pages deploy",
     "check": "astro check",
     "test": "npm run build && node --test tests/*.test.mjs && node tests/smoke.mjs && node tests/widgets.mjs && node tests/navigation.mjs"
   },
@@ -30,6 +32,7 @@
     "@paper-design/shaders": "0.0.84",
     "@types/node": "^22.20.8",
     "playwright": "^1.66.1",
-    "typescript": "^6.0.0"
+    "typescript": "^6.0.0",
+    "wrangler": "4.177.0"
   }
 }
