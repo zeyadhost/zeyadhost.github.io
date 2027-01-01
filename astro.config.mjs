@@ -16,7 +16,7 @@ const articleImages = {
 };
 
 export default defineConfig({
-  site: process.env.SITE_URL || 'https://zeyad.is-a.dev',
+  site: process.env.SITE_URL || 'https://zeyad.host',
   trailingSlash: 'ignore',
   redirects: { '/about/': '/#about' },
   server: { host: '127.0.0.1' },

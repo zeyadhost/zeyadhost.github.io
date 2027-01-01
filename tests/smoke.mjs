@@ -87,13 +87,13 @@ async function check(view, path) {
       const gallery = embed?.components?.[0];
       const item = gallery?.items?.[0];
       const row = embed?.components?.[1];
-      const cover = 'https://zeyad.is-a.dev/share/zeyadhost.png';
+      const cover = 'https://zeyad.host/share/zeyadhost.png';
       if (embed?.type !== 17 || embed.accent_color !== 0xd98949 || embed.components?.length !== 2 ||
           gallery?.type !== 12 || gallery.items?.length !== 1 || item?.description !== share.alt ||
           item?.media?.url !== cover || document.querySelector('meta[property="og:image"]')?.content !== cover) {
         out.errors.push('wrong Discord preview');
       }
-      const buttons = [['GitHub', 'https://github.com/zeyadhost'], ['Email', 'https://zeyad.is-a.dev/email/']];
+      const buttons = [['GitHub', 'https://github.com/zeyadhost'], ['Email', 'https://zeyad.host/email/']];
       if (row?.type !== 1 || row.components?.length !== buttons.length || buttons.some(([label, url], i) => {
         const button = row.components[i];
         return button?.type !== 2 || button.style !== 5 || button.label !== label || button.url !== url ||
@@ -183,9 +183,12 @@ async function check(view, path) {
       const keys = Object.keys(data).filter(k => !k.startsWith('@')).sort().join();
       if (keys !== 'name,sameAs,url') out.errors.push(`json-ld has ${keys}, expected only name, sameAs and url`);
     } else if (location.pathname === '/') out.errors.push('home has no json-ld');
+    const canonical = 'https://zeyad.host' + location.pathname;
+    if (document.querySelector('link[rel="canonical"]')?.href !== canonical ||
+        document.querySelector('meta[property="og:url"]')?.content !== canonical) out.errors.push('incorrect canonical or og:url');
     const og = document.querySelector('meta[property="og:image"]')?.content;
     if (og) {
-      if (og !== 'https://zeyad.is-a.dev' + share.path) out.errors.push(`incorrect og:image: ${og}`);
+      if (og !== 'https://zeyad.host' + share.path) out.errors.push(`incorrect og:image: ${og}`);
       if (document.querySelector('meta[property="og:image:type"]')?.content !== share.type) out.errors.push('incorrect og:image:type');
       if (document.querySelector('meta[name="twitter:image"]')?.content !== og ||
           document.querySelector('meta[name="twitter:image:alt"]')?.content !== share.alt) out.errors.push('incorrect Twitter preview');
@@ -265,7 +268,7 @@ try {
   if (!animation.ok || animation.headers.get('content-type') !== 'image/gif' ||
       !Buffer.from(await animation.arrayBuffer()).includes('NETSCAPE2.0')) fail('/', 'missing looping Discord GIF');
   const sitemap = await (await fetch(`${site.url}/sitemap.xml`)).text();
-  for (const path of paths) if (!sitemap.includes(`<loc>https://zeyad.is-a.dev${path}</loc>`)) fail('sitemap.xml', `missing ${path}`);
+  for (const path of paths) if (!sitemap.includes(`<loc>https://zeyad.host${path}</loc>`)) fail('sitemap.xml', `missing ${path}`);
   const home = await (await fetch(`${site.url}/`, { headers: { 'User-Agent': 'Discordbot/2.0' } })).text();
   if (!home.split('</head>')[0].includes('id="discord:component-embed"')) fail('/', 'Discord metadata missing from initial HTML');
   const card = await fetch(site.url + '/share/zeyadhost.png');
@@ -289,7 +292,8 @@ try {
   }
   const rss = await (await fetch(`${site.url}/feed.xml`)).text();
   for (const slug of ['rebuilding-portal-2', 'vibecoding-a-gameboy-emulator']) {
-    if (!posts.includes(`/blog/${slug}/`) || !rss.includes(`<guid>https://zeyad.is-a.dev/blog/${slug}/</guid>`)) fail('feed.xml', `missing post or changed guid for ${slug}`);
+    if (!posts.includes(`/blog/${slug}/`) || !rss.includes(`<link>https://zeyad.host/blog/${slug}/</link>`) ||
+        !rss.includes(`<guid isPermaLink="false">https://zeyad.is-a.dev/blog/${slug}/</guid>`)) fail('feed.xml', `missing post or changed guid for ${slug}`);
   }
   if (!projects.includes('href="https://zeyad.is-a.dev/plistcheck/"')) fail('/projects/', 'no direct link to the independently deployed checker');
   const email = await (await fetch(`${site.url}/email/`)).text();

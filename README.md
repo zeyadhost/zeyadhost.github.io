@@ -1,6 +1,6 @@
 # portofolio
 
-[zeyad.is-a.dev](https://zeyad.is-a.dev/)
+[zeyad.host](https://zeyad.host/)
 
 ## credits
 

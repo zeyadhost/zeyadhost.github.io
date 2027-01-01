@@ -4,7 +4,7 @@ import {join} from 'node:path';
 import projects from '../projects.json' with { type: 'json' };
 
 const ROOT = process.cwd();
-export const SITE_URL = (process.env.SITE_URL || 'https://zeyad.is-a.dev').replace(/\/$/, '');
+export const SITE_URL = new URL(import.meta.env.SITE).origin;
 const SITE_NAME = 'zeyad';
 const AUTHOR = 'Zeyad Bekhet';
 const SAME_AS = ['https://github.com/zeyadhost', 'https://x.com/zeyadhost'];
@@ -123,6 +123,12 @@ function markdown(src, root = '/') {
 
 const rfc822 = date => new Date(`${date}T12:00:00Z`).toUTCString();
 
+// Keep published IDs stable so feed readers don't show these posts twice.
+const originalGuids = new Map([
+  ['/blog/vibecoding-a-gameboy-emulator/', 'https://zeyad.is-a.dev/blog/vibecoding-a-gameboy-emulator/'],
+  ['/blog/rebuilding-portal-2/', 'https://zeyad.is-a.dev/blog/rebuilding-portal-2/'],
+]);
+
 const feed = posts => `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
@@ -136,7 +142,7 @@ ${posts
     p => `    <item>
       <title>${esc(p.title)}</title>
       <link>${SITE_URL}${p.href}</link>
-      <guid>${SITE_URL}${p.href}</guid>
+      <guid isPermaLink="false">${originalGuids.get(p.href) ?? SITE_URL + p.href}</guid>
       <pubDate>${rfc822(p.date)}</pubDate>
       <description>${esc(p.description)}</description>
     </item>`,
